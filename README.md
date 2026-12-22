@@ -117,12 +117,6 @@ Both were timed on the same Windows PC, starting with a 24-megapixel PNG, five t
 
 So Paint-Craft opened it in a bit over half the time, with less than half the memory. This is one PC and one picture, and the clock stops when the picture's name is in the window's title, which may be a moment before you see it. **Brushes and effects haven't been compared.** paint.net runs its effects on the graphics card, so it may well be faster at blurs and other heavy ones.
 
-To compare them on your own PC, install both, close both, and run this in PowerShell in a copy of this repository:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\compare.ps1
-```
-
 These are Paint-Craft's own times for the rest, on a 3840 × 2160 picture with three layers:
 
 | | Paint-Craft |
