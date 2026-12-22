@@ -1027,7 +1027,7 @@ fn dialog(app: &mut App) {
             let r = window(app, 460, 330, "");
             let t = app.ui.t;
             crate::logo::draw(&mut app.ui.c, (r.x + 170) as f32, (r.y + 26) as f32, 120.0, t.accent, t.dark);
-            app.ui.center("Paint-Craft 0.1", Rect::new(r.x, r.y + 152, r.w, 40), 20.0, t.text);
+            app.ui.center("Paint-Craft 0.2", Rect::new(r.x, r.y + 152, r.w, 40), 20.0, t.text);
             app.ui.center("A layered image editor, written in Rattle.", Rect::new(r.x, r.y + 192, r.w, 24), BODY, t.dim);
             app.ui.center("Not affiliated with paint.net or Microsoft.", Rect::new(r.x, r.y + 216, r.w, 24), 12.0, t.faint);
             if buttons(app, r, "Close", "") == 0 { Some(Overlay::About) } else { None }
