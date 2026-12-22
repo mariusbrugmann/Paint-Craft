@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.IO.Pipes;
 using System.Linq;
 using System.Net.Sockets;
 using System.Reflection;
@@ -43,26 +44,63 @@ namespace PaintCraft
 
         static int Main(string[] args)
         {
-            if (args.Length != 2)
+            if (args.Length < 2)
             {
-                Console.Error.WriteLine("Usage: PaintCraft.PluginHost PLUGIN-FOLDER SOCKET");
+                Console.Error.WriteLine("Usage: PaintCraft.PluginHost PLUGIN-FOLDER SOCKET-OR-PIPE [PARENT-PROCESS]");
                 return 2;
             }
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             if (Directory.Exists(args[0]))
                 foreach (var file in Directory.GetFiles(args[0], "*.dll", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
                     Load(file);
-            File.Delete(args[1]);
-            using var server = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-            server.Bind(new UnixDomainSocketEndPoint(args[1]));
-#pragma warning disable CA1416 // Paint-Craft runs only on Linux.
-            // Only this user may ask us to run code.
-            File.SetUnixFileMode(args[1], UnixFileMode.UserRead | UnixFileMode.UserWrite);
-#pragma warning restore CA1416
-            server.Listen(4);
             Console.WriteLine($"{Effects.Count} effects, {Errors.Count} errors");
             foreach (var e in Errors)
                 Console.WriteLine("  " + e);
+            if (args.Length > 2)
+                EndWith(int.Parse(args[2]));
+            if (OperatingSystem.IsWindows())
+                ServePipe(args[1]);
+            else
+                ServeSocket(args[1]);
+            return 0;
+        }
+
+        // Ends this process when the app does, even if the app crashed.
+        static void EndWith(int parent)
+        {
+            System.Diagnostics.Process app;
+            try { app = System.Diagnostics.Process.GetProcessById(parent); }
+            catch (ArgumentException) { Environment.Exit(0); return; }
+            new System.Threading.Thread(() => { app.WaitForExit(); Environment.Exit(0); }) { IsBackground = true }.Start();
+        }
+
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        static void ServePipe(string name)
+        {
+            while (true)
+            {
+                // Only this user may ask us to run code.
+                using var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly, 1 << 16, 1 << 16);
+                try
+                {
+                    pipe.WaitForConnection();
+                    Answer(pipe);
+                    // Otherwise closing the pipe would throw away what the app hasn't read yet.
+                    pipe.WaitForPipeDrain();
+                }
+                catch (IOException) { }
+            }
+        }
+
+        [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+        static void ServeSocket(string path)
+        {
+            File.Delete(path);
+            using var server = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            server.Bind(new UnixDomainSocketEndPoint(path));
+            // Only this user may ask us to run code.
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            server.Listen(4);
             while (true)
             {
                 using var client = server.Accept();

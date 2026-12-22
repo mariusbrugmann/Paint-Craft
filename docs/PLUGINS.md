@@ -1,6 +1,6 @@
 # Plugins
 
-Put files in `~/.config/paintcraft/plugins`, or a folder inside it for `.dll`s, and choose **Plugins > Reload plugins**. There are examples in [`plugins/examples`](../plugins/examples):
+Put files in the plugin folder, which is `%APPDATA%\Paint-Craft\plugins` for the Windows `.exe` and `~/.config/paintcraft/plugins` for the Linux build, or a folder inside it for `.dll`s, and choose **Plugins > Reload plugins**. There are examples in [`plugins/examples`](../plugins/examples):
 
 ```bash
 cp plugins/examples/* ~/.config/paintcraft/plugins/
@@ -21,7 +21,7 @@ Good places to look are the [paint.net plugin forum](https://forums.getpaint.net
 
 ## paint.net effects
 
-These are .NET programs written for paint.net on Windows. Paint-Craft runs them in a separate process, the plugin host, which gives them its own version of paint.net's classic effect interface. It needs the .NET 8 SDK or runtime, and `scripts/paintcraft` starts it when it finds a `.dll`.
+These are .NET programs written for paint.net on Windows. Paint-Craft runs them in a separate process, the plugin host, which gives them its own version of paint.net's classic effect interface. On Windows it's in the release's `.zip` with all that it needs, and the app starts it when it finds a `.dll`. On Linux it needs the .NET 8 SDK or runtime, and `scripts/paintcraft` starts it.
 
 **Expect some plugins not to load.** The host covers a common part of the interface, not all of it:
 

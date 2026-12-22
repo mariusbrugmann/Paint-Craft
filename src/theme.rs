@@ -122,11 +122,7 @@ pub fn config_dir() -> String {
     if let Ok(d) = std::env::var("PAINTCRAFT_HOME") {
         return d;
     }
-    let base = match std::env::var("XDG_CONFIG_HOME") {
-        Ok(d) => d,
-        Err(_) => format!("{}/.config", std::env::var("HOME").unwrap_or(String::from("/tmp"))),
-    };
-    format!("{}/paintcraft", base)
+    crate::system::config_dir()
 }
 
 impl Settings {
@@ -159,6 +155,10 @@ impl Settings {
                     }
                 }
             }
+        }
+        if let Some((dark, accent)) = crate::system::theme() {
+            self.system_dark = dark;
+            self.system_accent = accent.unwrap_or(self.system_accent);
         }
         was.0 != self.system_dark || was.1 != self.system_accent
     }

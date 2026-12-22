@@ -17,9 +17,14 @@ mod plugins;
 mod raster;
 mod resources;
 mod selftest;
+mod system;
 mod theme;
 mod ui;
 mod view;
+#[cfg(windows)]
+mod win32;
+mod window;
+#[cfg(not(windows))]
 mod x11;
 
 const HELP: &str = "Paint-Craft 0.1, a layered image editor in Rattle
@@ -157,7 +162,8 @@ fn run() -> Result<(), String> {
         }
         k += 1;
     }
-    let win = x11::Window::open("Paint-Craft", w, h)?;
+    system::start_host(&plugins::folder());
+    let win = window::Window::open("Paint-Craft", w, h)?;
     let mut app = app::App::new(settings, w, h);
     app.win = Some(win);
     if bench {
@@ -172,8 +178,10 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
+    system::start();
     if let Err(e) = run() {
         eprintln!("paintcraft: {}", e);
+        system::complain(&e);
         std::process::exit(1);
     }
 }

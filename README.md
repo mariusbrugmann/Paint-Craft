@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mariusbrugmann/Paint-Craft/releases/latest"><b>Download for Windows</b></a> ·
   <a href="docs/SETUP.md"><b>Setup guide</b></a> ·
   <a href="docs/PLUGINS.md"><b>Plugins</b></a> ·
   <a href="#status"><b>Status</b></a>
@@ -43,7 +44,16 @@
 
 ## Start
 
-Paint-Craft is a Linux program, since that's what Rattle compiles to. On Windows it runs in WSL 2, as a window like any other. The [setup guide](docs/SETUP.md) goes through it from the start. If you have WSL or Linux with Rust already:
+**On Windows,** get one of these from [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and start it. There is nothing to install:
+
+| | |
+|---|---|
+| `Paint-Craft.exe` | The whole app in one small file |
+| `Paint-Craft-0.1.0-windows-x64.zip` | The same, with what paint.net `.dll` plugins need, and example plugins |
+
+The `.exe` isn't signed, so Windows may say that it protected your PC. **More info > Run anyway** starts it. Rattle can't compile to Windows, so the `.exe` is built from the same source with `rustc`.
+
+**On Linux,** with Rust installed:
 
 ```bash
 git clone https://github.com/mariusbrugmann/Paint-Craft.git && cd Paint-Craft
@@ -53,7 +63,7 @@ git clone https://github.com/mariusbrugmann/Paint-Craft.git && cd Paint-Craft
 scripts/build.sh --rustc && scripts/paintcraft
 ```
 
-That's the quick build with `rustc`, which accepts the same source. The guide has the Rattle build too.
+That's the quick build with `rustc`, which accepts the same source. The [setup guide](docs/SETUP.md) has the Rattle build too.
 
 ## Speed
 
@@ -87,11 +97,13 @@ This is version 0.1. Here is what has been tested, and what hasn't:
 | | |
 |---|---|
 | Quick build with `rustc` | Works. Its self-test passes all 709 checks, and the tools, menus and saving were tried with simulated mouse and keyboard input on a virtual X display |
+| The Windows `.exe` | Its self-test passes the same 709 checks, and painting, menus, saving, the clipboard, resizing, theme changes and a `.dll` plugin were tried in Wine. **Not tried on a real PC yet** |
 | Build with Rattle | **Not confirmed yet.** Bootstrapping its compiler takes hours |
-| Windows with WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
+| The Linux build in WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
 | paint.net `.dll` plugins | Two sample plugins run. [No ready-made one from the forum has been tried](docs/PLUGINS.md#what-was-tested) |
 
 - Rattle is a research preview, and its authors say not to rely on it for security. A Rattle build of Paint-Craft is `--unproved`: nothing about it is verified.
+- On Windows, the app leaves display scaling to the system, so it can look soft at 125% or more.
 - It doesn't read paint.net's own `.pdn` files, or `.psd`, WebP and GIF.
 - Text is edited only until you click elsewhere, as in paint.net. There is no pen pressure.
 
@@ -105,7 +117,7 @@ The brush takes the accent, and its shaft is white in dark mode and black in lig
 
 | | |
 |---|---|
-| [`src`](src) | The app. `main.rs` starts it, `app.rs` has its state and tools, and `view.rs` draws it |
+| [`src`](src) | The app. `main.rs` starts it, `app.rs` has its state and tools, and `view.rs` draws it. `x11.rs` and `win32.rs` are its windows |
 | [`plugin-host`](plugin-host) | The .NET process that runs paint.net effects |
 | [`plugins/examples`](plugins/examples) | A filter, a LUT, brushes and palettes to try |
 | [`scripts`](scripts) | Building, starting, and the Start menu shortcut |

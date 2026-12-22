@@ -9,7 +9,7 @@ use crate::plugins::Plugins;
 use crate::raster::{Canvas, Path, Rect};
 use crate::theme::Settings;
 use crate::ui::{typed, Key, Ui};
-use crate::x11::{self, Event, Window};
+use crate::window::{self, Event, Window};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -179,7 +179,7 @@ pub struct App {
 
 fn font_files() -> Vec<(String, String)> {
     let mut all = vec![(String::from("Interface font"), String::new())];
-    let mut dirs = vec![(format!("{}/fonts", crate::theme::config_dir()), 0), (String::from("/mnt/c/Windows/Fonts"), 0), (String::from("/usr/share/fonts"), 0)];
+    let mut dirs = vec![(format!("{}/fonts", crate::theme::config_dir()), 0), (crate::system::windows_fonts(), 0), (String::from("/usr/share/fonts"), 0)];
     while let Some((d, depth)) = dirs.pop() {
         if let Ok(list) = std::fs::read_dir(d.as_str()) {
             for e in list {
@@ -197,21 +197,6 @@ fn font_files() -> Vec<(String, String)> {
     }
     all[1..].sort_by(|a, b| a.0.cmp(&b.0));
     all
-}
-
-fn start_dir() -> String {
-    if let Ok(users) = std::fs::read_dir("/mnt/c/Users") {
-        for u in users {
-            if let Ok(u) = u {
-                let name = String::from(u.file_name().to_string_lossy());
-                let pictures = format!("/mnt/c/Users/{}/Pictures", name);
-                if name != "Public" && name != "Default" && name != "All Users" && std::fs::read_dir(pictures.as_str()).is_ok() {
-                    return pictures;
-                }
-            }
-        }
-    }
-    std::env::var("HOME").unwrap_or(String::from("/"))
 }
 
 impl App {
@@ -246,7 +231,7 @@ impl App {
             text: None,
             view: Rect::new(0, 0, w, h),
             clip: None,
-            files_dir: start_dir(),
+            files_dir: crate::system::pictures(),
             ring: Rect::empty(),
             ants: 0,
             space: false,
@@ -257,11 +242,26 @@ impl App {
         }
     }
 
+    /// Puts what was copied on the system's clipboard too, where there is one that we reach.
+    fn share_clip(&self) {
+        if let Some(i) = &self.clip {
+            crate::system::copy(i);
+        }
+    }
+    /// Takes the system's picture, if another program copied one since.
+    fn take_clip(&mut self) {
+        if let Some(i) = crate::system::paste() {
+            self.clip = Some(i);
+        }
+    }
+
     pub fn doc(&mut self) -> &mut Doc {
         &mut self.docs[self.at]
     }
 
     pub fn open(&mut self, path: &str) -> Result<(), String> {
+        let path = crate::system::clean(path);
+        let path = path.as_str();
         let file = String::from(path.rsplit('/').next().unwrap_or(path));
         let d = std::fs::read(path).map_err(|e| format!("{} can't be opened: {}.", file, e))?;
         let mut doc = if d.starts_with(b"PK") {
@@ -284,6 +284,8 @@ impl App {
     }
 
     pub fn save(&mut self, path: &str) -> Result<(), String> {
+        let path = crate::system::clean(path);
+        let path = path.as_str();
         let doc = &mut self.docs[self.at];
         doc.refresh();
         let ext = crate::plugins::extension(path);
@@ -323,8 +325,8 @@ impl App {
             ],
             1 => vec![
                 on(item("Undo", "Ctrl+Z", Cmd::Undo), !d.undo.is_empty()), on(item("Redo", "Ctrl+Y", Cmd::Redo), !d.redo.is_empty()), gap(),
-                item("Cut", "Ctrl+X", Cmd::Cut), item("Copy", "Ctrl+C", Cmd::Copy), on(item("Paste as new layer", "Ctrl+V", Cmd::Paste), self.clip.is_some()),
-                on(item("Paste as new picture", "Ctrl+Alt+V", Cmd::PasteNew), self.clip.is_some()), gap(), item("Erase selection", "Del", Cmd::Erase),
+                item("Cut", "Ctrl+X", Cmd::Cut), item("Copy", "Ctrl+C", Cmd::Copy), on(item("Paste as new layer", "Ctrl+V", Cmd::Paste), self.clip.is_some() || crate::system::has_picture()),
+                on(item("Paste as new picture", "Ctrl+Alt+V", Cmd::PasteNew), self.clip.is_some() || crate::system::has_picture()), gap(), item("Erase selection", "Del", Cmd::Erase),
                 item("Fill selection", "Backspace", Cmd::FillSelection), gap(), item("Select all", "Ctrl+A", Cmd::SelectAll),
                 on(item("Deselect", "Ctrl+D", Cmd::Deselect), selected), on(item("Invert selection", "Ctrl+I", Cmd::InvertSelection), selected),
             ],
@@ -413,7 +415,7 @@ impl App {
         };
         // It starts in the picture's own folder.
         let dir = match doc.path.rsplit_once('/') {
-            Some((d, _)) if d.starts_with('/') => String::from(d),
+            Some((d, _)) if crate::system::absolute(&doc.path) => String::from(d),
             _ => self.files_dir.clone(),
         };
         let mut f = Files { saving, dir, list: Vec::new(), scroll: 0, name, error: String::new(), replace: String::new() };
@@ -590,11 +592,13 @@ impl App {
             Cmd::Redo => self.doc().step_forward(),
             Cmd::Copy => {
                 self.clip = Some(self.doc().copy());
+                    self.share_clip();
                 self.note = String::from("Copied");
             }
             Cmd::Cut => {
                 if self.edit_check() {
                     self.clip = Some(self.doc().copy());
+                    self.share_clip();
                     self.doc().fill_selection("Cut", 0);
                 }
             }
@@ -610,6 +614,7 @@ impl App {
                 }
             }
             Cmd::Paste => {
+                self.take_clip();
                 if let Some(i) = self.clip.take() {
                     let d = self.doc();
                     let r = d.selected_bounds();
@@ -628,6 +633,7 @@ impl App {
                 }
             }
             Cmd::PasteNew => {
+                self.take_clip();
                 if let Some(i) = &self.clip {
                     let mut l = Layer::new("Background", 0, 0);
                     l.px = Rc::new(i.px.clone());
@@ -1136,7 +1142,7 @@ impl App {
 
     fn key(&mut self, k: Key) {
         let low = if k.sym >= 0x41 && k.sym <= 0x5a { k.sym + 32 } else { k.sym };
-        if k.sym == x11::ESCAPE && self.menu.is_some() {
+        if k.sym == window::ESCAPE && self.menu.is_some() {
             self.menu = None;
             return;
         }
@@ -1148,11 +1154,11 @@ impl App {
             let mut done = false;
             if let Some(e) = &mut self.text {
                 match k.sym {
-                    x11::ENTER => e.text.push('\n'),
-                    x11::BACKSPACE => {
+                    window::ENTER => e.text.push('\n'),
+                    window::BACKSPACE => {
                         e.text.pop();
                     }
-                    x11::ESCAPE => done = true,
+                    window::ESCAPE => done = true,
                     _ => {
                         if let Some(c) = typed(&k) {
                             e.text.push(c);
@@ -1197,15 +1203,15 @@ impl App {
                 ('0', _) => Cmd::Actual,
                 ('=', _) | ('+', _) => Cmd::ZoomIn,
                 ('-', _) | ('_', _) => Cmd::ZoomOut,
-                _ => if k.sym == x11::DELETE && k.shift { Cmd::DeleteLayer } else { Cmd::None },
+                _ => if k.sym == window::DELETE && k.shift { Cmd::DeleteLayer } else { Cmd::None },
             };
             self.run_command(c);
             return;
         }
         match k.sym {
-            x11::DELETE => return self.run_command(Cmd::Erase),
-            x11::BACKSPACE => return self.run_command(Cmd::FillSelection),
-            x11::ESCAPE => return self.run_command(Cmd::Deselect),
+            window::DELETE => return self.run_command(Cmd::Erase),
+            window::BACKSPACE => return self.run_command(Cmd::FillSelection),
+            window::ESCAPE => return self.run_command(Cmd::Deselect),
             0xffc1 => return self.run_command(Cmd::Rename),
             _ => {}
         }
@@ -1339,6 +1345,7 @@ impl App {
                 }
                 true
             }
+            #[cfg(not(windows))]
             Event::Expose => true,
             Event::Close => {
                 if matches!(self.overlay, Overlay::None) {
@@ -1512,6 +1519,11 @@ impl Files {
         self.list.clear();
         self.scroll = 0;
         self.error = String::new();
+        self.dir = crate::system::clean(&self.dir);
+        if let Some(all) = crate::system::drives(&self.dir) {
+            self.list = all.into_iter().map(|d| (d, true)).collect();
+            return;
+        }
         match std::fs::read_dir(self.dir.as_str()) {
             Ok(all) => {
                 for e in all {

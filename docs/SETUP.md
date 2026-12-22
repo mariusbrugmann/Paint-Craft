@@ -1,16 +1,28 @@
 # Setup guide
 
-Rattle compiles only to Linux on x86-64. So Paint-Craft is a Linux program, and on Windows it runs in WSL 2, which shows its window among your others. There is no native `.exe`.
+## Windows
+
+1. Open [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and download `Paint-Craft.exe`. For paint.net `.dll` plugins, take the `.zip` instead, choose **Extract all**, and keep the folder together.
+2. Start it. It isn't signed, so Windows may say that it protected your PC: choose **More info**, then **Run anyway**. `SHA256SUMS.txt` in the release has the files' checksums.
+3. To have it at hand, right-click it and choose **Pin to Start**.
+
+It needs 64-bit Windows 10 or 11, and nothing else. It keeps its settings and plugins in `%APPDATA%\Paint-Craft`. To remove it, delete the `.exe` and that folder.
+
+The rest of this guide builds Paint-Craft yourself.
+
+## Building it: what you need
+
+Rattle compiles only to Linux on x86-64. So its build runs on Linux, or on Windows in WSL 2, which shows its window among your others. The `.exe` comes from the same source with `rustc`: see [below](#build-the-exe).
 
 | | Needed for |
 |---|---|
-| Windows 11, or Windows 10 22H2, with WSL 2 | Running it on Windows |
-| Any x86-64 Linux with X11 or XWayland | Running it on Linux |
+| Any x86-64 Linux with X11 or XWayland | Running the Linux build |
+| Windows 11, or Windows 10 22H2, with WSL 2 | Running the Linux build on Windows |
 | [Rattle](https://github.com/anthropics/rattle), built from source | The Rattle build |
 | [rustup](https://rustup.rs) | Building Rattle, or the quick build below |
 | .NET 8 SDK | paint.net `.dll` plugins only |
 
-## 1. Windows: turn on WSL
+## 1. On Windows: turn on WSL
 
 In PowerShell as an administrator:
 
@@ -89,6 +101,24 @@ RATTLE=~/rattle/rattle scripts/build.sh
 
 This is an `--unproved` build, which means that Rattle compiles the code and proves nothing about it.
 
+### Build the `.exe`
+
+On Linux or in WSL, with what this installs:
+
+```bash
+sudo apt install -y gcc-mingw-w64-x86-64 zip dotnet-sdk-8.0
+```
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+```
+
+```bash
+scripts/build-windows.sh
+```
+
+The `.exe` and the `.zip` are then in `build/windows`.
+
 ## 4. Check it and start it
 
 ```bash
@@ -99,9 +129,9 @@ build/paintcraft --self-test
 scripts/paintcraft
 ```
 
-Always start it with `scripts/paintcraft`. That's what keeps the colours in step with Windows and runs the plugin host. You can name pictures to open, and Windows paths work too.
+Always start the Linux build with `scripts/paintcraft`. That's what keeps the colours in step with Windows and runs the plugin host. You can name pictures to open, and Windows paths work too.
 
-## 5. Add it to the Start menu
+## 5. Add the Linux build to the Start menu
 
 From Ubuntu, in the Paint-Craft folder. If your distribution has another name, change `Ubuntu`:
 
@@ -113,7 +143,7 @@ powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w scripts/install-short
 
 ## Colours
 
-The app follows Windows: **Settings > Personalization > Colors**, both the mode and the accent. It picks up a change in about six seconds. On GNOME it follows the desktop's mode and accent in the same way.
+The app follows Windows: **Settings > Personalization > Colors**, both the mode and the accent. The `.exe` picks up a change in about two seconds, and the Linux build in six. On GNOME it follows the desktop's mode and accent in the same way.
 
 To choose your own, use the sliders button at the top right, or start it with `--theme light --accent 10893E`.
 
@@ -121,13 +151,13 @@ To choose your own, use the sliders button at the top right, or start it with `-
 
 | What you see | What to do |
 |---|---|
-| "DISPLAY isn't set", or no window on Windows | Run `wsl --update` and then `wsl --shutdown` in PowerShell, and open Ubuntu again |
-| The colours don't follow Windows | Start it with `scripts/paintcraft`. In Ubuntu, `reg.exe /?` has to print help. If not, WSL's interop is off in `/etc/wsl.conf` |
-| Small or blurry text on a high-resolution screen | The app has no scaling of its own, and WSL's is whole steps only |
+| "DISPLAY isn't set", or no window in WSL | Run `wsl --update` and then `wsl --shutdown` in PowerShell, and open Ubuntu again |
+| The colours don't follow Windows in WSL | Start it with `scripts/paintcraft`. In Ubuntu, `reg.exe /?` has to print help. If not, WSL's interop is off in `/etc/wsl.conf` |
+| Small or blurry text on a high-resolution screen | The app has no scaling of its own. For a sharper but smaller `.exe`: right-click it, **Properties > Compatibility > Change high DPI settings**, and let the application do the scaling |
 | A `.dll` plugin isn't in the menu | **Plugins > About plugins** says why. See [PLUGINS.md](PLUGINS.md) |
 | Rattle's bootstrap stops with an error | It is most often memory. Try `JOBS=1 ./bootstrap.sh`, which goes on from where it stopped in the first stage |
 
-Your files:
+The Linux build's files:
 
 | | |
 |---|---|

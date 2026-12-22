@@ -4,7 +4,7 @@ use crate::font::Fonts;
 use crate::icons::Icons;
 use crate::raster::{mix, Canvas, Rect};
 use crate::theme::Theme;
-use crate::x11;
+use crate::window;
 
 #[derive(Clone, Copy)]
 pub struct Key {
@@ -253,20 +253,20 @@ impl Ui {
         if on {
             for k in std::mem::take(&mut self.keys) {
                 match k.sym {
-                    x11::BACKSPACE | x11::DELETE => {
+                    window::BACKSPACE | window::DELETE => {
                         if self.fresh {
                             self.draft = String::new();
-                        } else if k.sym == x11::BACKSPACE {
+                        } else if k.sym == window::BACKSPACE {
                             self.draft.pop();
                         }
                         self.fresh = false;
                     }
-                    x11::ENTER | 0xff8d => {
+                    window::ENTER | 0xff8d => {
                         out = Some(self.draft.clone());
                         self.focus = String::new();
                         self.keys.push(k);
                     }
-                    x11::ESCAPE | x11::TAB => {
+                    window::ESCAPE | window::TAB => {
                         self.focus = String::new();
                     }
                     _ => {

@@ -966,10 +966,10 @@ fn buttons(app: &mut App, r: Rect, main: &str, other: &str) -> i32 {
     }
     if app.ui.focus.is_empty() {
         for k in &app.ui.keys {
-            if k.sym == crate::x11::ENTER {
+            if k.sym == crate::window::ENTER {
                 out = 1;
             }
-            if k.sym == crate::x11::ESCAPE {
+            if k.sym == crate::window::ESCAPE {
                 out = if other.is_empty() { 1 } else { 2 };
             }
         }
@@ -1039,7 +1039,7 @@ fn dialog(app: &mut App) {
             } else if app.ui.button(Rect::new(r.x + 32 + w, y, w, 34), "Don't save", false) {
                 keep = None;
                 app.discard(ending);
-            } else if app.ui.button(Rect::new(r.x + 40 + w * 2, y, w, 34), "Cancel", false) || app.ui.keys.iter().any(|k| k.sym == crate::x11::ESCAPE) {
+            } else if app.ui.button(Rect::new(r.x + 40 + w * 2, y, w, 34), "Cancel", false) || app.ui.keys.iter().any(|k| k.sym == crate::window::ESCAPE) {
                 keep = None;
             }
             keep
@@ -1363,7 +1363,7 @@ fn files_dialog(app: &mut App, mut f: Files) -> Option<Overlay> {
         return None;
     }
     if (b == 1 || open) && !f.name.is_empty() {
-        let path = if f.name.starts_with('/') { f.name.clone() } else { format!("{}/{}", f.dir.trim_end_matches('/'), f.name) };
+        let path = if crate::system::absolute(&f.name) { f.name.clone() } else { format!("{}/{}", f.dir.trim_end_matches('/'), f.name) };
         // Saving over the picture's own file is what Save does anyway. Another file is asked about first.
         if f.saving && path != f.replace && path != app.docs[app.at].path && std::fs::metadata(path.as_str()).is_ok() {
             f.error = format!("{} exists already.", f.name);

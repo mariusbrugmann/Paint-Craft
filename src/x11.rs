@@ -1,25 +1,12 @@
 //! A window, by speaking X11's protocol to its socket. Rattle has no C library to call, so there is
-//! no Xlib or GTK here. On Windows, WSLg is the X server.
+//! no Xlib or GTK here. Under WSL, WSLg is the X server.
 
 use crate::image::{le16, le32};
 use crate::raster::{Canvas, Rect};
+use crate::window::Event;
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::time::Duration;
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Event {
-    /// A key's symbol, and whether Shift, Control and Alt are down.
-    Key(u32, bool, bool, bool),
-    KeyUp(u32),
-    Press(i32, i32, i32, bool, bool),
-    Release(i32, i32, i32),
-    Move(i32, i32, bool, bool),
-    Leave,
-    Resize(i32, i32),
-    Expose,
-    Close,
-}
 
 pub struct Window {
     s: UnixStream,
@@ -39,12 +26,6 @@ pub struct Window {
     utf8: u32,
     shown: Canvas,
 }
-
-pub const BACKSPACE: u32 = 0xff08;
-pub const TAB: u32 = 0xff09;
-pub const ENTER: u32 = 0xff0d;
-pub const ESCAPE: u32 = 0xff1b;
-pub const DELETE: u32 = 0xffff;
 
 fn put16(o: &mut Vec<u8>, v: u32) {
     o.push(v as u8);

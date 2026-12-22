@@ -386,7 +386,7 @@ pub struct Fonts {
 impl Fonts {
     pub fn load() -> Fonts {
         let pick = |file: &str, built_in: &str| -> Font {
-            if let Ok(data) = std::fs::read(format!("/mnt/c/Windows/Fonts/{}", file)) {
+            if let Ok(data) = std::fs::read(format!("{}/{}", crate::system::windows_fonts(), file)) {
                 if let Some(f) = Font::parse(data) {
                     return f;
                 }

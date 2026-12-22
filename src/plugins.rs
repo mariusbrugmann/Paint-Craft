@@ -6,8 +6,6 @@ use crate::factory::Filter;
 use crate::paint::Tip;
 use crate::resources::{Curves, Lut, Palette};
 use std::io::{Read, Write};
-use std::os::unix::net::UnixStream;
-use std::time::Duration;
 
 pub enum Code {
     Factory(Filter),
@@ -36,13 +34,9 @@ pub fn folder() -> String {
     format!("{}/plugins", crate::theme::config_dir())
 }
 
-fn socket() -> String {
-    format!("{}/host.sock", crate::theme::config_dir())
-}
-
 /// Whether a host answers now.
 pub fn host_waits() -> bool {
-    UnixStream::connect(socket().as_str()).is_ok()
+    crate::system::connect_host().is_some()
 }
 
 fn stem(file: &str) -> String {
@@ -210,8 +204,7 @@ impl Plugins {
 /// One question to the host. Its answer is a status byte, a length and the bytes.
 fn request(ask: &str, body: &[u8]) -> Result<Vec<u8>, String> {
     let gone = |_| String::from("The .NET plugin host isn't running, or it stopped.");
-    let mut s = UnixStream::connect(socket().as_str()).map_err(gone)?;
-    let _ = s.set_read_timeout(Some(Duration::from_secs(60)));
+    let mut s = crate::system::connect_host().ok_or(String::from("The .NET plugin host isn't running, or it stopped."))?;
     s.write_all(ask.as_bytes()).map_err(gone)?;
     s.write_all(body).map_err(gone)?;
     let mut head = [0u8; 5];
