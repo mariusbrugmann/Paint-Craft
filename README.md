@@ -111,15 +111,15 @@ paint.net has had twenty years of use and polish, and Paint-Craft is young: it h
 
 | | Paint-Craft | paint.net |
 |---|---|---|
-| Starting, with no picture | 50 to 90 ms | Not measured |
-| Starting with a 24-megapixel PNG | 1.0 to 1.8 s | Not measured |
-| Memory with that PNG open | 202 MB | Not measured |
+| Starting, with no picture | Under 0.2 s | Not measured |
+| Starting with a 24-megapixel PNG | 1.2 to 1.3 s | Not measured |
+| Memory with that PNG open | 215 MB | Not measured |
 | One step of a 12 px brush stroke | 1.1 ms | Not measured |
-| One step of a 200 px brush stroke | 4.2 ms | Not measured |
-| Redrawing the whole window | 11 ms | Not measured |
-| Undoing a stroke | 41 ms | Not measured |
-| Hue and saturation, 8.3 megapixels | 62 ms | Not measured |
-| Gaussian blur of 20 px, 8.3 megapixels | 462 ms | Not measured |
+| One step of a 200 px brush stroke | 4.0 ms | Not measured |
+| Redrawing the whole window | 10 ms | Not measured |
+| Undoing a stroke | 38 ms | Not measured |
+| Hue and saturation, 8.3 megapixels | 60 ms | Not measured |
+| Gaussian blur of 20 px, 8.3 megapixels | 465 ms | Not measured |
 
 They are from the Linux build on a four-core cloud machine with a virtual screen. A frame at 60 Hz lasts 16.7 ms. paint.net couldn't run there, since it needs Windows and a graphics card. It runs its effects on that card, so it may well be faster at blurs and other heavy effects.
 
@@ -172,7 +172,7 @@ This is version 0.4. Here is what has been tested, and what hasn't:
 | | |
 |---|---|
 | The Linux build | Its self-test passes all 22,960 checks. The new tools, menus and dialogs were tried with simulated mouse and keyboard input on a virtual X display |
-| The Windows `.exe` | It installs, passes the same checks, and draws in Wine. The clipboard, file dialogs, display scaling and uninstalling were last tried there in version 0.2. **Not tried on a real PC yet** |
+| The Windows `.exe` | It installs, passes the same checks, draws and uninstalls in Wine. The clipboard, file dialogs and display scaling were last tried there in version 0.2. **Not tried on a real PC yet** |
 | Pen pressure | The brush was tested with made-up pressure. **No real pen has been tried.** The Linux build doesn't read pens |
 | File formats | Compared with ImageMagick where that knows them, and with five real `.pdn` files. About 6,000 damaged files didn't crash it |
 | Languages | The translations were written by an AI. **No native speaker has checked them,** so corrections are welcome: they're in [`src/lang`](src/lang) |
