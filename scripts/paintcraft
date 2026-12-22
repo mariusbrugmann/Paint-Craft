@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Starts Paint-Craft. It also keeps the app's colours in step with Windows (or GNOME) and runs the
+# host for paint.net plugins if there are any.
+set -u
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+app=${PAINTCRAFT_BIN:-$here/build/paintcraft}
+host=${PAINTCRAFT_HOST:-$here/build/plugin-host/PaintCraft.PluginHost.dll}
+config=${PAINTCRAFT_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/paintcraft}
+export PAINTCRAFT_HOME=$config
+
+[ -x "$app" ] || { echo "$app is missing. Build it first: see docs/SETUP.md." >&2; exit 1; }
+mkdir -p "$config/plugins"
+
+# Prints "theme=dark|light" and "accent=RRGGBB", or nothing if this desktop doesn't tell.
+system_theme() {
+  if command -v reg.exe > /dev/null; then
+    local light accent
+    light=$(reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' /v AppsUseLightTheme 2> /dev/null | tr -d '\r' | sed -n 's/.*REG_DWORD *0x//p')
+    accent=$(reg.exe query 'HKCU\Software\Microsoft\Windows\DWM' /v AccentColor 2> /dev/null | tr -d '\r' | sed -n 's/.*REG_DWORD *0x//p')
+    case $light in 0) echo theme=dark ;; 1) echo theme=light ;; esac
+    # Windows stores the accent as AABBGGRR.
+    [ ${#accent} -eq 8 ] && echo "accent=${accent:6:2}${accent:4:2}${accent:2:2}"
+  elif command -v gsettings > /dev/null; then
+    case $(gsettings get org.gnome.desktop.interface color-scheme 2> /dev/null) in
+      *dark*) echo theme=dark ;;
+      *default* | *light*) echo theme=light ;;
+    esac
+    case $(gsettings get org.gnome.desktop.interface accent-color 2> /dev/null) in
+      *blue*) echo accent=3584E4 ;; *teal*) echo accent=2190A4 ;; *green*) echo accent=3A944A ;;
+      *yellow*) echo accent=C88800 ;; *orange*) echo accent=ED5B00 ;; *red*) echo accent=E62D42 ;;
+      *pink*) echo accent=D56199 ;; *purple*) echo accent=9141AC ;; *slate*) echo accent=6F8396 ;;
+    esac
+  fi
+  return 0
+}
+
+sync_theme() {
+  local now
+  now=$(system_theme)
+  if [ -n "$now" ] && [ "$now" != "$(cat "$config/system-theme" 2> /dev/null)" ]; then
+    # A rename, so that the app never reads half of it.
+    printf '%s\n' "$now" > "$config/system-theme.new" && mv "$config/system-theme.new" "$config/system-theme"
+  fi
+}
+
+jobs=()
+trap '[ ${#jobs[@]} -eq 0 ] || kill "${jobs[@]}" 2> /dev/null; [ -z "${ours:-}" ] || rm -f "$config/host.sock"' EXIT
+
+sync_theme
+(while sleep 4; do sync_theme; done) > /dev/null 2>&1 &
+jobs+=($!)
+
+# One host serves every window, so a second one isn't started.
+if [ -n "$(find -L "$config/plugins" -iname '*.dll' -print -quit)" ] && ! pgrep -u "$(id -u)" -f "PaintCraft.PluginHost.dll $config/plugins" > /dev/null; then
+  if [ -f "$host" ] && command -v dotnet > /dev/null; then
+    dotnet "$host" "$config/plugins" "$config/host.sock" > "$config/plugin-host.log" 2>&1 &
+    jobs+=($!)
+    ours=yes
+  else
+    echo "There are .dll plugins, but they need the plugin host and .NET 8: see docs/PLUGINS.md." >&2
+  fi
+fi
+
+# Windows hands over paths such as C:\Pictures\cat.png.
+files=()
+for a in "$@"; do
+  [[ $a == [A-Za-z]:\\* ]] && command -v wslpath > /dev/null && a=$(wslpath "$a")
+  files+=("$a")
+done
+"$app" ${files[@]+"${files[@]}"}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<title>Paint-Craft</title>
+<defs>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="60" y1="126" x2="118" y2="206"><stop stop-color="#ea606d"/><stop offset="1" stop-color="#b43843"/></linearGradient>
+<linearGradient id="s" gradientUnits="userSpaceOnUse" x1="80" y1="216" x2="218" y2="190"><stop stop-color="#ea606d"/><stop offset="1" stop-color="#b43843"/></linearGradient>
+</defs>
+<path fill="#ffffff" d="M225 21 C237 13 246 23 238 34 C212 71 177 108 141 144 L114 117 C150 81 188 46 225 21 Z"/>
+<path fill="url(#b)" d="M106 125 L133 152 C129 188 96 214 30 213 C58 199 58 184 63 163 C69 139 87 126 106 125 Z"/>
+<path fill="url(#s)" d="M66 229 C124 232 182 208 226 146 C209 224 136 262 66 229 Z"/>
+</svg>

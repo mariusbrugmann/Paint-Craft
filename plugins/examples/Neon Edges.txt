@@ -1,0 +1,10 @@
+Category: Stylize
+Title: Neon Edges
+Author: Paint-Craft
+R: max(r * (255 - ctl(1)) / 255, dif(src(x - 1, y, z), src(x + 1, y, z)) * ctl(0) / 32 + dif(src(x, y - 1, z), src(x, y + 1, z)) * ctl(0) / 32)
+G: max(g * (255 - ctl(1)) / 255, dif(src(x - 1, y, z), src(x + 1, y, z)) * ctl(0) / 32 + dif(src(x, y - 1, z), src(x, y + 1, z)) * ctl(0) / 32)
+B: max(b * (255 - ctl(1)) / 255, dif(src(x - 1, y, z), src(x + 1, y, z)) * ctl(0) / 32 + dif(src(x, y - 1, z), src(x, y + 1, z)) * ctl(0) / 32)
+A: a
+
+ctl[0]: Brightness, 160
+ctl[1]: Darken the rest, 215
