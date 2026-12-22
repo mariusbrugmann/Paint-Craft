@@ -1,5 +1,6 @@
 //! `--self-test`: checks the codecs, painting, history, effects and plugins without a window.
 
+use std::path::{Path, PathBuf};
 use crate::doc::{blend, Doc, Layer, BLENDS};
 use crate::effects::{self, Input, EFFECTS};
 use crate::image::{self, Image};
@@ -243,27 +244,41 @@ fn formulas(t: &mut Tests) {
     t.check(factory::load_text("t", &format!("R: {}r\nG: g\nB: b\n", "(".repeat(100_000))).is_err(), "endless nesting is refused");
 }
 
-fn plugins(t: &mut Tests) {
-    let i = picture(64, 48);
-    let input = Input { px: &i.px, w: 64, h: 48, area: Rect::new(0, 0, 64, 48), primary: 0xff000000, secondary: 0xffffffff };
+/// The folder of example plugins: in the repository, or beside the installed app.
+fn examples() -> Option<PathBuf> {
+    let installed = std::env::current_exe().ok().map(|p| p.with_file_name("example-plugins"));
+    [Some(PathBuf::from("plugins/examples")), installed].into_iter().flatten().find(|p| p.is_dir())
+}
+
+fn example_plugins(t: &mut Tests, folder: &Path, i: &Image, input: &Input<'_>) {
+    let text = |name: &str| std::fs::read_to_string(folder.join(name)).unwrap_or_default();
     for r in [
-        factory::load_text("Neon Edges", include_str!("../plugins/examples/Neon Edges.txt")),
-        factory::load_afs("Frosted Glass", include_str!("../plugins/examples/Frosted Glass.afs")),
+        factory::load_text("Neon Edges", &text("Neon Edges.txt")),
+        factory::load_afs("Frosted Glass", &text("Frosted Glass.afs")),
     ] {
         match r {
             Ok(f) => {
                 let v: Vec<f32> = f.params.iter().map(|p| p.value).collect();
-                t.check(!v.is_empty() && f.run(&v, &input) != i.px, &format!("the example {}", f.name));
+                t.check(!v.is_empty() && f.run(&v, input) != i.px, &format!("the example {}", f.name));
             }
             Err(e) => t.check(false, &e),
         }
     }
-    match resources::load_cube(include_str!("../plugins/examples/Golden Hour.cube")) {
+    match resources::load_cube(&text("Golden Hour.cube")) {
         Ok(l) => {
-            t.check(l.run(0.0, &input) == i.px, "a LUT at 0% changes nothing");
-            t.check(distance(&l.run(100.0, &input), &i.px) > 1.0, "a LUT at 100%");
+            t.check(l.run(0.0, input) == i.px, "a LUT at 0% changes nothing");
+            t.check(distance(&l.run(100.0, input), &i.px) > 1.0, "a LUT at 100%");
         }
         Err(e) => t.check(false, &e),
+    }
+}
+
+fn plugins(t: &mut Tests) {
+    let i = picture(64, 48);
+    let input = Input { px: &i.px, w: 64, h: 48, area: Rect::new(0, 0, 64, 48), primary: 0xff000000, secondary: 0xffffffff };
+    match examples() {
+        Some(folder) => example_plugins(t, &folder, &i, &input),
+        None => println!("The example plugins aren't here, so they weren't checked."),
     }
     let same = "LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n";
     t.check(matches!(resources::load_cube(same), Ok(l) if l.run(100.0, &input) == i.px), "an identity LUT");

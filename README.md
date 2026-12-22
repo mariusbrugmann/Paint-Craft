@@ -100,7 +100,7 @@ This is version 0.2. Here is what has been tested, and what hasn't:
 |---|---|
 | Quick build with `rustc` | Works. Its self-test passes all 709 checks, and the tools, menus and saving were tried with simulated mouse and keyboard input on a virtual X display |
 | The Windows `.exe` | Its self-test passes the same 709 checks, and painting, menus, saving, the clipboard, resizing, display scaling, theme changes, a `.dll` plugin, and installing, updating and uninstalling were tried in Wine. **Not tried on a real PC yet** |
-| Build with Rattle | **Not confirmed yet.** Bootstrapping its compiler takes hours |
+| Build with Rattle | Works with the first stage of its compiler. That build passes the same 709 checks, and its window matched the quick build's pixel for pixel after a brush stroke. This stage doesn't optimize, so the app runs 10 to 25 times slower than the speeds above. **The finished compiler, which `scripts/build.sh` uses and which optimizes, hasn't been tried yet** |
 | The Linux build in WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
 | paint.net `.dll` plugins | Two sample plugins run. [No ready-made one from the forum has been tried](docs/PLUGINS.md#what-was-tested) |
 
@@ -123,7 +123,7 @@ The brush takes the accent, and its shaft is white in dark mode and black in lig
 | [`plugins/examples`](plugins/examples) | A filter, a LUT, brushes and palettes to try |
 | [`installer`](installer) | The Windows installer |
 | [`scripts`](scripts) | Building, starting, and the Start menu shortcut |
-| [`assets`](assets), [`docs`](docs) | The logo and font, and the guides |
+| [`assets`](assets), [`docs`](docs) | The logo, and the guides |
 
 After a change, `build/paintcraft --self-test` checks the file formats, painting, history, effects and plugins.
 

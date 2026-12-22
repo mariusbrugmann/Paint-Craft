@@ -397,8 +397,8 @@ impl Fonts {
             Font::parse(base64(built_in)).expect("the embedded font is damaged")
         };
         Fonts {
-            regular: pick("segoeui.ttf", include_str!("../assets/fonts/OpenSans-Regular.ttf.b64")),
-            bold: pick("seguisb.ttf", include_str!("../assets/fonts/OpenSans-Semibold.ttf.b64")),
+            regular: pick("segoeui.ttf", include_str!("fonts/OpenSans-Regular.ttf.b64")),
+            bold: pick("seguisb.ttf", include_str!("fonts/OpenSans-Semibold.ttf.b64")),
         }
     }
 }

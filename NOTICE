@@ -1,8 +1,8 @@
 Paint-Craft
 
-The interface font in assets/fonts is Open Sans, cut down to the characters that the app uses.
+The interface font in src/fonts is Open Sans, cut down to the characters that the app uses.
 Copyright 2010-2011 Google Corporation. Licensed under the Apache License, Version 2.0: see
-assets/fonts/LICENSE.txt.
+src/fonts/LICENSE.txt.
 
 Paint-Craft isn't made, endorsed or supported by the makers of paint.net or Rattle, or by Microsoft,
 Adobe or the GIMP project. Their names say only what it works with. It contains none of their code.
