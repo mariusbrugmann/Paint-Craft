@@ -3,6 +3,8 @@
 use crate::app::{param_kind, App, Cmd, Drag, Files, Item, Menu, Overlay, Preview, Size, Tool, TOOLS};
 use crate::doc::BLENDS;
 use crate::effects::{from_hsv, to_hsv};
+use crate::formats;
+use crate::lang::{fill, raw, tr};
 use crate::raster::{alpha, argb, blue, green, mix, over_opaque, red, with_alpha, Canvas, Paint, Path, Rect};
 use crate::brush::PRESETS;
 use crate::panels::{self, is_brush, is_shape};
@@ -32,6 +34,7 @@ pub fn canvas(app: &mut App, clip: Rect) {
     let r = app.ui.c.pixels(r).intersect(&Rect::new(0, 0, app.ui.c.w, app.ui.c.h));
     let (ox, oy) = app.origin();
     let (ox, oy) = (ox * s, oy * s);
+    let shown = app.matched().1.clone();
     let t = app.ui.t;
     let d = &app.docs[app.at];
     let z = d.zoom * s;
@@ -78,7 +81,6 @@ pub fn canvas(app: &mut App, clip: Rect) {
                 *out = back;
                 continue;
             }
-            let x = r.x + k as i32;
             let mut c = px[line + dx as usize];
             if n > 1 {
                 let mut s = [0u32; 4];
@@ -95,6 +97,20 @@ pub fn canvas(app: &mut App, clip: Rect) {
                 }
                 c = if s[0] == 0 { 0 } else { argb(s[0] / (n * n) as u32, s[1] / s[0], s[2] / s[0], s[3] / s[0]) };
             }
+            *out = c;
+        }
+        // From the picture's own colours to those of the screen.
+        if let Some(c) = &shown {
+            c.row(row);
+        }
+        for (k, out) in row.iter_mut().enumerate() {
+            let dx = xs[k + 1];
+            if dx < 0 {
+                *out = back;
+                continue;
+            }
+            let x = r.x + k as i32;
+            let mut c = *out;
             if alpha(c) < 255 {
                 let check = if (x - ox as i32) / cell + (y - oy as i32) / cell & 1 == 0 { 0xffffffff } else { 0xffd4d4d4 };
                 c = over_opaque(check, c, 255);
@@ -114,6 +130,10 @@ pub fn canvas(app: &mut App, clip: Rect) {
             *out = c;
         }
     });
+    if app.live.is_some() {
+        let v = clip.intersect(&app.view);
+        crate::live::marks(app, v);
+    }
 }
 
 fn ring_size(app: &App) -> f32 {
@@ -158,7 +178,7 @@ pub fn quick(app: &mut App) -> Rect {
     }
     let changed = app.docs[app.at].refresh();
     let mut area = if changed.is_empty() { Rect::empty() } else { app.to_screen(changed) };
-    if matches!(app.drag, Drag::Pan(..) | Drag::Select { .. }) {
+    if matches!(app.drag, Drag::Pan(..) | Drag::Select { .. }) || app.live.is_some() {
         area = app.view;
     }
     if let Drag::Move { .. } = app.drag {
@@ -179,7 +199,7 @@ fn status(app: &mut App) -> Rect {
     let d = &app.docs[app.at];
     let mut s = format!("{} \u{d7} {}", d.w, d.h);
     if let Some(sel) = &d.selection {
-        s.push_str(&format!("      Selection {} \u{d7} {}", sel.bounds.w, sel.bounds.h));
+        s.push_str(&format!("      {}", tr(&fill("Selection {} \u{d7} {}", &[&sel.bounds.w.to_string(), &sel.bounds.h.to_string()]))));
     }
     let scale = app.ui.c.scale;
     let zoom = d.zoom * scale;
@@ -222,6 +242,13 @@ fn status(app: &mut App) -> Rect {
 }
 
 fn hint(app: &App) -> &'static str {
+    if let Some(l) = &app.live {
+        return if l.line {
+            "Drag a point to bend the line. Ctrl+click adds a point. Enter finishes, Del removes."
+        } else {
+            "Drag the handles to change the shape. Shift keeps proportions. Enter finishes, Del removes."
+        };
+    }
     match app.tool {
         Tool::Select | Tool::SelectEllipse | Tool::Lasso => "Drag to select. Shift adds, Ctrl removes, and a click deselects.",
         Tool::Wand => "Click to select similar colors. Shift adds, Ctrl removes.",
@@ -444,7 +471,7 @@ fn options(app: &mut App, r: Rect) {
     let mut icon = "";
     for (k, i, n) in TOOLS.iter() {
         if *k == tool {
-            name = n.split(" (").next().unwrap_or(n);
+            name = tr(n).split(" (").next().unwrap_or(n);
             icon = *i;
         }
     }
@@ -500,7 +527,7 @@ fn options(app: &mut App, r: Rect) {
         app.shape.fill = app.ui.segments(x, y + 5, &["Outline", "Filled", "Both"], app.shape.fill);
         x += 214;
         if crate::shapes::Shape::has_corners(app.kind()) && x + 220 < end {
-            app.shape.corners = app.ui.segments(x, y + 5, &["Square", "Rounded", "Cut"], app.shape.corners);
+            app.shape.corners = app.ui.segments(x, y + 5, &["Square", "Rounded", "Cut off"], app.shape.corners);
             x += 216;
             if app.shape.corners != crate::shapes::SQUARE && x + 260 < end {
                 app.shape.radius = inline(app, x, y, "radius", "Corner size", app.shape.radius, 1.0, 200.0, "").0;
@@ -575,7 +602,7 @@ fn tab_strip(app: &mut App, r: Rect) {
         } else if app.ui.over(&b) {
             app.ui.c.round(b, 6.0, t.hover);
         }
-        let name = if app.docs[k].modified { format!("\u{2022} {}", app.docs[k].name) } else { app.docs[k].name.clone() };
+        let name = if app.docs[k].modified { raw(&format!("\u{2022} {}", app.docs[k].name)) } else { raw(&app.docs[k].name) };
         app.ui.label(&name, Rect::new(b.x + 12, b.y, b.w - 44, 32), BODY, if on { t.text } else { t.dim });
         if app.ui.icon_button(Rect::new(b.right() - 30, b.y + 4, 26, 26), "close", false, true, "") {
             close = Some(k);
@@ -804,8 +831,8 @@ fn layers(app: &mut App, r: Rect) {
                 app.ui.c.px[(py * app.ui.c.w + px) as usize] = over_opaque(check, q, 255);
             }
         }
-        let (name, visible) = (l.name.clone(), l.visible);
-        let detail = if l.blend == 0 && l.opacity == 255 { String::new() } else { format!("{}, {}%", BLENDS[l.blend], (l.opacity * 100 + 127) / 255) };
+        let (name, visible) = (raw(&l.name), l.visible);
+        let detail = if l.blend == 0 && l.opacity == 255 { String::new() } else { raw(&format!("{}, {}%", tr(BLENDS[l.blend]), (l.opacity * 100 + 127) / 255)) };
         app.ui.c.round_border(Rect::new(tx - 1, ty - 1, tw + 2, th + 2), 2.0, t.line);
         let color = if visible { t.text } else { t.faint };
         if detail.is_empty() {
@@ -830,6 +857,7 @@ fn layers(app: &mut App, r: Rect) {
     let v = app.ui.slider("layer-opacity", Rect::new(r.x + 68, y + 3, r.w - 122, 28), opacity as f32, 0.0, 255.0).round() as u32;
     app.ui.label(&format!("{}%", (v * 100 + 127) / 255), Rect::new(r.right() - 48, y + 2, 44, 30), 12.0, t.text);
     if v != opacity {
+        app.finish_text();
         let d = app.doc();
         // A whole drag of the slider is one step to undo.
         let same = match d.undo.last() {
@@ -847,7 +875,7 @@ fn layers(app: &mut App, r: Rect) {
     let b = Rect::new(r.x + 74, y + 34, r.w - 86, 30);
     if app.ui.dropdown(b, BLENDS[blend]) {
         let v = BLENDS.iter().enumerate().map(|(k, n)| choice(n, Cmd::Blend(k))).collect();
-        app.popup(v, b.x, b.y - 30 * 14 - 14, None);
+        app.popup(v, b.x, b.y - 30 * BLENDS.len() as i32 - 14, None);
     }
     if let Some(k) = eye {
         app.finish_text();
@@ -929,19 +957,23 @@ fn menu_width(app: &App, items: &[Item]) -> i32 {
 }
 
 /// Draws a list, and returns the command that was chosen and the entry under the mouse.
-fn menu_list(app: &mut App, items: &[Item], r: Rect, scroll: i32, open: Option<usize>) -> (Option<Cmd>, Option<usize>) {
+fn menu_list(app: &mut App, items: &[Item], r: Rect, columns: i32, scroll: i32, open: Option<usize>) -> (Option<Cmd>, Option<usize>) {
     app.ui.floating(r);
     let t = app.ui.t;
     app.ui.c.set_clip(r.inset(4));
-    let mut y = r.y + 5 - scroll;
+    let (mut x, mut y, w) = (r.x, r.y + 5 - scroll, r.w / columns);
     let mut out = (None, None);
     for (k, i) in items.iter().enumerate() {
+        if columns > 1 && y + 30 > r.bottom() {
+            x += w;
+            y = r.y + 5;
+        }
         if i.name.is_empty() {
-            app.ui.c.fill_rect(Rect::new(r.x + 8, y + 4, r.w - 16, 1), t.line);
+            app.ui.c.fill_rect(Rect::new(x + 8, y + 4, w - 16, 1), t.line);
             y += 9;
             continue;
         }
-        let b = Rect::new(r.x + 5, y, r.w - 10, 28);
+        let b = Rect::new(x + 5, y, w - 10, 28);
         y += 30;
         if b.bottom() < r.y || b.y > r.bottom() {
             continue;
@@ -985,7 +1017,7 @@ fn menus(app: &mut App) {
     if inside && app.ui.wheel != 0 {
         m.scroll = (m.scroll - app.ui.wheel * 60).max(0).min(h - shown);
     }
-    let (mut chosen, over) = menu_list(app, &m.items, r, m.scroll, m.open);
+    let (mut chosen, over) = menu_list(app, &m.items, r, 1, m.scroll, m.open);
     if let Some(k) = over {
         let next = if m.items[k].items.is_empty() { None } else { Some(k) };
         if m.open != next {
@@ -997,7 +1029,17 @@ fn menus(app: &mut App) {
     let mut in_sub = false;
     if let Some(k) = m.open {
         let items = std::mem::take(&mut m.items[k].items);
-        let (w, h) = (menu_width(app, &items), menu_height(&items));
+        let (mut w, mut h) = (menu_width(app, &items), menu_height(&items));
+        // A long one gets columns, if they fit. If not, it scrolls.
+        let mut columns = 1;
+        while h / columns + 30 > sh - 16 {
+            columns += 1;
+        }
+        if columns > 1 && w * columns + r.w < sw {
+            (w, h) = (w * columns, h / columns + 30);
+        } else {
+            columns = 1;
+        }
         let mut at = r.y - m.scroll;
         for i in &m.items[..k] {
             at += if i.name.is_empty() { 9 } else { 30 };
@@ -1010,7 +1052,7 @@ fn menus(app: &mut App) {
         if in_sub && app.ui.wheel != 0 {
             m.sub_scroll = (m.sub_scroll - app.ui.wheel * 60).max(0).min(h - shown);
         }
-        let got = menu_list(app, &items, s, m.sub_scroll, None);
+        let got = menu_list(app, &items, s, columns, m.sub_scroll, None);
         if got.0.is_some() {
             chosen = got.0;
         }
@@ -1080,19 +1122,19 @@ fn buttons(app: &mut App, r: Rect, main: &str, other: &str) -> i32 {
 /// Text over several lines, broken at spaces. Returns where it ends.
 fn paragraph(app: &mut App, s: &str, x: i32, y: i32, w: i32, color: u32) -> i32 {
     let mut y = y;
-    for part in s.split('\n') {
+    for part in tr(s).split('\n') {
         let mut line = String::new();
         for word in part.split(' ') {
             let longer = if line.is_empty() { String::from(word) } else { format!("{} {}", line, word) };
-            if app.ui.width(&longer, BODY) > w && !line.is_empty() {
-                app.ui.text(&line, x, y, BODY, color);
+            if app.ui.width(&raw(&longer), BODY) > w && !line.is_empty() {
+                app.ui.text(&raw(&line), x, y, BODY, color);
                 y += 20;
                 line = String::from(word);
             } else {
                 line = longer;
             }
         }
-        app.ui.text(&line, x, y, BODY, color);
+        app.ui.text(&raw(&line), x, y, BODY, color);
         y += 20;
     }
     y
@@ -1127,7 +1169,7 @@ fn dialog(app: &mut App) {
             let r = window(app, 460, 190, "Save your work?");
             let t = app.ui.t;
             let name = app.docs[app.at].name.clone();
-            app.ui.label(&format!("{} has changes that aren't saved.", name), Rect::new(r.x + 24, r.y + 58, r.w - 48, 30), BODY, t.dim);
+            app.ui.label(&fill("{} has changes that aren't saved.", &[&name]), Rect::new(r.x + 24, r.y + 58, r.w - 48, 30), BODY, t.dim);
             app.ui.c.fill_rect(Rect::new(r.x + 1, r.bottom() - 66, r.w - 2, 1), t.line);
             let w = (r.w - 48 - 16) / 3;
             let y = r.bottom() - 50;
@@ -1160,6 +1202,28 @@ fn dialog(app: &mut App) {
                     None
                 }
                 _ => None,
+            }
+        }
+        Overlay::Options(path, o, error) => options_dialog(app, path, o, error),
+        Overlay::Tone(first, mut t) => {
+            let r = window(app, 440, 270, "HDR tone mapping");
+            let old = t;
+            t.exposure = app.ui.number("exposure", Rect::new(r.x + 24, r.y + 60, r.w - 48, 48), "Exposure", t.exposure * 10.0, -100.0, 100.0) / 10.0;
+            t.highlights = app.ui.number("highlights", Rect::new(r.x + 24, r.y + 116, r.w - 48, 48), "Highlight detail", t.highlights, 0.0, 100.0);
+            let b = buttons(app, r, "OK", "Cancel");
+            if t != old && b != 2 {
+                app.doc().retone(t);
+                app.ui.again = true;
+            }
+            match b {
+                0 => Some(Overlay::Tone(first, t)),
+                1 if t != first => None,
+                _ => {
+                    // Nothing changed, so there is nothing to undo.
+                    app.doc().step_back();
+                    app.doc().redo.clear();
+                    None
+                }
             }
         }
         Overlay::None => None,
@@ -1231,6 +1295,54 @@ fn effect_dialog(app: &mut App, mut p: Preview) -> Option<Overlay> {
     }
 }
 
+/// Asks how to write a file whose kind leaves a choice.
+fn options_dialog(app: &mut App, path: String, mut o: formats::Options, error: String) -> Option<Overlay> {
+    let ext = crate::plugins::extension(&path);
+    let (layers, range) = (app.docs[app.at].layers.len(), app.docs[app.at].hdr.is_some());
+    let r = window(app, 440, if error.is_empty() { 290 } else { 340 }, "Save options");
+    let t = app.ui.t;
+    let file = raw(path.rsplit('/').next().unwrap_or(&path));
+    app.ui.label(&file, Rect::new(r.x + 24, r.y + 52, r.w - 48, 22), BODY, t.dim);
+    let mut y = r.y + 84;
+    if formats::has_quality(&ext) {
+        o.quality = app.ui.number("quality", Rect::new(r.x + 24, y, r.w - 48, 48), "Quality", o.quality, 1.0, 100.0);
+        y += 58;
+    }
+    if formats::animates(&ext) && layers > 1 {
+        o.frames = app.ui.toggle(r.x + 24, y, "Make an animation, with a layer for each frame", o.frames);
+        y += 34;
+        if o.frames {
+            o.delay = app.ui.number("delay", Rect::new(r.x + 24, y, r.w - 48, 48), "Milliseconds a frame", o.delay, 10.0, 2000.0);
+            y += 58;
+        }
+    }
+    if range && matches!(ext.as_str(), "png" | "apng" | "jxl") && !(o.frames && layers > 1) {
+        o.range = app.ui.toggle(r.x + 24, y, "Keep the full range of light (HDR)", o.range);
+        y += 34;
+    }
+    if ext == "dds" {
+        o.packed = app.ui.toggle(r.x + 24, y, "Compress (smaller, but not exact)", o.packed);
+    }
+    if !error.is_empty() {
+        paragraph(app, &error, r.x + 24, r.bottom() - 104, r.w - 48, if t.dark { 0xffff99a4 } else { 0xffc42b1c });
+    }
+    match buttons(app, r, "Save", "Cancel") {
+        1 => match app.write(&path, &o) {
+            Ok(()) => {
+                // Ctrl+S then saves the same way with no question.
+                app.options = o;
+                if !app.asked.contains(&path) {
+                    app.asked.push(path);
+                }
+                None
+            }
+            Err(e) => Some(Overlay::Options(path, o, e)),
+        },
+        2 => None,
+        _ => Some(Overlay::Options(path, o, error)),
+    }
+}
+
 fn size_fields(app: &mut App, r: Rect, s: &mut Size) {
     let t = app.ui.t;
     let w = (r.w - 60) / 2;
@@ -1256,7 +1368,7 @@ fn size_fields(app: &mut App, r: Rect, s: &mut Size) {
 fn size_label(app: &mut App, r: Rect, y: i32, s: &Size) -> bool {
     let ok = crate::image::size_ok(s.w as u32, s.h as u32);
     let c = app.ui.t.faint;
-    let text = if ok { format!("{:.1} MB a layer", s.w as f64 * s.h as f64 * 4.0 / 1048576.0) } else { String::from("That's too large.") };
+    let text = if ok { fill("{} MB a layer", &[&format!("{:.1}", s.w as f64 * s.h as f64 * 4.0 / 1048576.0)]) } else { String::from("That's too large.") };
     app.ui.label(&text, Rect::new(r.x + 24, y, r.w - 48, 20), 12.0, c);
     ok
 }
@@ -1360,7 +1472,7 @@ fn files_dialog(app: &mut App, mut f: Files) -> Option<Overlay> {
             app.ui.c.round(b, 5.0, with_alpha(t.fill, 48));
         }
         app.ui.icons.draw(&mut app.ui.c, if *is_dir { "folder" } else { "picture" }, b.x + 8, b.y + 5, 20, if *is_dir { t.fill } else { t.dim });
-        app.ui.label(name, Rect::new(b.x + 38, b.y, b.w - 44, 30), BODY, t.text);
+        app.ui.label(&raw(name), Rect::new(b.x + 38, b.y, b.w - 44, 30), BODY, t.text);
         if app.ui.clicked(&b) {
             if *is_dir {
                 go = Some(format!("{}/{}", f.dir.trim_end_matches('/'), name));
@@ -1405,7 +1517,7 @@ fn files_dialog(app: &mut App, mut f: Files) -> Option<Overlay> {
         let path = if crate::system::absolute(&f.name) { f.name.clone() } else { format!("{}/{}", f.dir.trim_end_matches('/'), f.name) };
         // Saving over the picture's own file is what Save does anyway. Another file is asked about first.
         if f.saving && path != f.replace && path != app.docs[app.at].path && std::fs::metadata(path.as_str()).is_ok() {
-            f.error = format!("{} exists already.", f.name);
+            f.error = fill("{} exists already.", &[&f.name]);
             f.replace = path;
             app.ui.again = true;
             return Some(Overlay::Files(f));

@@ -117,6 +117,40 @@ struct Header {
     rest: [u32; 6],
 }
 
+/// What Windows knows of a pointer, and of a pen.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Pointer {
+    kind: u32,
+    id: u32,
+    frame: u32,
+    flags: u32,
+    source: Handle,
+    target: Handle,
+    pixel: Point,
+    metric: Point,
+    raw_pixel: Point,
+    raw_metric: Point,
+    time: u32,
+    history: u32,
+    data: i32,
+    keys: u32,
+    count: u64,
+    change: u32,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Pen {
+    pointer: Pointer,
+    /// 1 for the button on its side, 2 when it's upside down, 4 when it erases.
+    flags: u32,
+    /// Which of the numbers below it measures.
+    mask: u32,
+    pressure: u32,
+    turn: u32,
+    tilt: [i32; 2],
+}
+
 #[link(name = "user32")]
 extern "system" {
     fn RegisterClassExW(c: *const Class) -> u16;
@@ -137,6 +171,8 @@ extern "system" {
     fn TrackMouseEvent(t: *mut Track) -> i32;
     fn ScreenToClient(w: Handle, p: *mut Point) -> i32;
     fn GetKeyState(k: i32) -> i16;
+    fn GetPointerType(id: u32, kind: *mut u32) -> i32;
+    fn GetPointerPenInfoHistory(id: u32, n: *mut u32, all: *mut Pen) -> i32;
     fn LoadCursorW(m: Handle, n: usize) -> Handle;
     fn LoadIconW(m: Handle, n: usize) -> Handle;
     fn CreateIconIndirect(i: *const IconInfo) -> Handle;
@@ -182,6 +218,8 @@ extern "system" {
     fn AttachConsole(p: u32) -> i32;
     fn GetLogicalDrives() -> u32;
     fn GetConsoleWindow() -> Handle;
+    fn GetUserDefaultLocaleName(n: *mut u16, len: i32) -> i32;
+    fn GetUserPreferredUILanguages(f: u32, count: *mut u32, all: *mut u16, n: *mut u32) -> i32;
     fn GlobalAlloc(f: u32, n: usize) -> Handle;
     fn GlobalLock(h: Handle) -> *mut u8;
     fn GlobalUnlock(h: Handle) -> i32;
@@ -208,6 +246,8 @@ static WINDOW: AtomicUsize = AtomicUsize::new(0);
 /// The scale that the user asked for, in percent, or 0 to follow the screen's.
 static FORCED: AtomicU32 = AtomicU32::new(0);
 static BUTTONS: AtomicI32 = AtomicI32::new(0);
+/// The button that a pen on the screen stands for, or 0.
+static PEN: Mutex<(i32, i32)> = Mutex::new((0, 0));
 static WHEEL: AtomicI32 = AtomicI32::new(0);
 /// The clipboard's number after our own last copy.
 static OURS: AtomicU32 = AtomicU32::new(0);
@@ -402,6 +442,61 @@ unsafe extern "system" fn call(w: Handle, m: u32, a: usize, b: isize) -> isize {
             tell(Event::Move(x, y, shift, control));
             0
         }
+        // A pen moves, comes down or goes up. A mouse and a finger do what they always did.
+        0x0245..=0x0247 => {
+            let id = (a & 0xffff) as u32;
+            let mut kind = 0;
+            if GetPointerType(id, &mut kind) == 0 || kind != 3 {
+                return DefWindowProcW(w, m, a, b);
+            }
+            let mut all: [Pen; 64] = std::mem::zeroed();
+            let mut n = 64u32;
+            // The points since the last message, with the newest first.
+            if GetPointerPenInfoHistory(id, &mut n, all.as_mut_ptr()) == 0 || n == 0 {
+                return DefWindowProcW(w, m, a, b);
+            }
+            let n = n.min(64) as usize;
+            let (button, _) = PEN.lock().map(|p| *p).unwrap_or((0, 0));
+            for p in all[..n].iter().rev() {
+                let mut at = p.pointer.pixel;
+                ScreenToClient(w, &mut at);
+                let eraser = p.flags & 6 != 0;
+                // Some pens don't measure pressure.
+                let force = if p.mask & 1 == 0 { 1.0 } else { p.pressure as f32 / 1024.0 };
+                tell(Event::Pen(force, eraser));
+                if m == 0x0245 || button != 0 && m == 0x0247 {
+                    tell(Event::Move(at.x, at.y, shift, control));
+                }
+            }
+            let mut at = all[0].pointer.pixel;
+            ScreenToClient(w, &mut at);
+            if m == 0x0246 {
+                let k = if all[0].flags & 1 != 0 { 3 } else { 1 };
+                if let Ok(mut p) = PEN.lock() {
+                    *p = (k, 0);
+                }
+                SetCapture(w);
+                tell(Event::Move(at.x, at.y, shift, control));
+                tell(Event::Press(k, at.x, at.y, shift, control));
+            } else if m == 0x0247 && button != 0 {
+                if let Ok(mut p) = PEN.lock() {
+                    *p = (0, 0);
+                }
+                ReleaseCapture();
+                tell(Event::Release(button, at.x, at.y));
+                tell(Event::Pen(-1.0, false));
+            } else if button == 0 {
+                tell(Event::Pen(-1.0, false));
+            }
+            0
+        }
+        // The pen went away
+        0x024a => {
+            tell(Event::Leave);
+            DefWindowProcW(w, m, a, b)
+        }
+        // No ring for a held pen and no flicks, which would delay the start of strokes.
+        0x02cc => 0x0001_0019,
         // A button goes down: left, right or middle
         0x0201 | 0x0204 | 0x0207 => {
             let k = [1, 3, 2][(m as usize - 0x201) / 3];
@@ -680,22 +775,43 @@ pub fn dropped() -> Vec<String> {
     }
 }
 
+/// The language that Windows' own windows are in, such as `de-DE`.
+pub fn language() -> String {
+    let mut all = [0u16; 512];
+    let (mut count, mut n) = (0u32, all.len() as u32);
+    unsafe {
+        if GetUserPreferredUILanguages(8, &mut count, all.as_mut_ptr(), &mut n) == 0 || count == 0 {
+            all = [0; 512];
+            GetUserDefaultLocaleName(all.as_mut_ptr(), 85);
+        }
+    }
+    String::from_utf16_lossy(all.split(|c| *c == 0).next().unwrap_or(&[]))
+}
+
 /// Windows' own dialog to open or save. It returns no names if the user cancels.
 pub fn choose_files(saving: bool, dir: &str, name: &str) -> Vec<String> {
     // Pairs of a name and its patterns. `\0` parts them all, and two of them end the list.
-    let kinds = [("PNG", "png"), ("JPEG", "jpg"), ("BMP", "bmp"), ("OpenRaster, with layers", "ora")];
+    let kinds: Vec<_> = crate::formats::FORMATS.iter().filter(|f| if saving { f.save } else { f.open }).collect();
+    let list = |ends: &[&str]| ends.iter().filter(|e| !saving || crate::formats::saves(e)).map(|e| format!("*.{}", e)).collect::<Vec<_>>().join(";");
     let mut filter = String::new();
     if !saving {
-        filter.push_str("Pictures\0*.png;*.jpg;*.jpeg;*.bmp;*.ora\0");
+        let all: Vec<String> = kinds.iter().map(|k| list(k.ends)).collect();
+        filter.push_str(&format!("{}\0{}\0", crate::lang::tr("Pictures"), all.join(";")));
     }
-    for (n, e) in kinds {
-        let patterns = if e == "jpg" { String::from("*.jpg;*.jpeg") } else { format!("*.{}", e) };
-        filter.push_str(&format!("{} ({})\0{}\0", n, patterns, patterns));
+    for k in &kinds {
+        filter.push_str(&format!("{} ({})\0{}\0", crate::lang::tr(k.name), list(k.ends), list(k.ends)));
     }
-    let ext = crate::plugins::extension(name).replace("jpeg", "jpg");
-    let at = kinds.iter().position(|k| k.1 == ext).unwrap_or(0);
+    if !saving {
+        filter.push_str(&format!("{} (*.icc;*.icm)\0*.icc;*.icm\0", crate::lang::tr("Color profile")));
+    }
+    let ext = crate::plugins::extension(name);
+    let mut at = kinds.iter().position(|k| k.ends.contains(&ext.as_str())).unwrap_or(0);
+    if name == "*.icc" {
+        at = kinds.len() + 1;
+    }
+    let name = if saving { name } else { "" };
     let filter = wide(&filter);
-    let default = wide(kinds[at].1);
+    let default = wide(kinds.get(at).map_or("", |k| k.ends[0]));
     let dir = wide(&dir.replace('/', "\\"));
     let mut file = wide(name);
     file.resize(32768, 0);
@@ -726,6 +842,9 @@ pub fn choose_files(saving: bool, dir: &str, name: &str) -> Vec<String> {
 pub fn report_crashes() {
     let usual = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |e| {
+        if crate::formats::GUARDED.load(Ordering::SeqCst) > 0 {
+            return;
+        }
         usual(e);
         message(&format!("Paint-Craft has to close because of an error in it. Pictures that you haven't saved are lost.\n\n{}", e));
     }));

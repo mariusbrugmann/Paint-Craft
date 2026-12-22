@@ -1,0 +1,34 @@
+Fil|Rediger|Vis|Bilde|Lag|Justeringer|Effekter|Programtillegg
+Ny|Åpne|Lagre|Lagre som|Lukk bilde|Om Paint-Craft|Avslutt
+Angre|Gjør om|Klipp ut|Kopier|Lim inn som nytt lag|Lim inn som nytt bilde|Slett utvalg|Fyll utvalg|Velg alt|Opphev utvalg|Inverter utvalg
+Zoom inn|Zoom ut|Tilpass til vindu|Faktisk størrelse|Skjul pensel- og formvalg|Vis pensel- og formvalg|Språk|Samme som systemet
+Beskjær til utvalg|Endre størrelse|Lerretsstørrelse|Roter til høyre|Roter til venstre|Vend vannrett|Vend loddrett|Slå sammen til ett lag
+Fargeprofil|HDR-tonetilordning|Nå: {}|Tilordne {}|Tilordne fra en fil|Konverter til {}|Konverter til profilen i en fil
+Legg til lag|Dupliser lag|Slett lag|Slå sammen med laget under|Flytt lag opp|Flytt lag ned|Gi nytt navn til lag
+Ingen tilleggseffekter ennå|Last inn tillegg på nytt|Om programtillegg
+Rektangelutvalg|Ellipseutvalg|Lasso|Tryllestav|Flytt piksler|Panorer|Zoom|Pipette|Malerpensel|Blyant
+Viskelær|Klonestempel|Malingsspann|Fargeovergang|Tekst|Linje|Rektangel|Ellipse|Trekant|Flere former
+Størrelse|Bredde|Høyde|Hardhet|Dekkevne|Flyt|Mellomrom|Vinkel|Rundhet|Utjevning|Spredning
+Varier størrelse|Varier vinkel|Varier flyt|Papirkorn|Drei med strøket|Myke kanter
+Pennetrykk endrer|Ingenting|Begge|Minst|Musens fart som trykk
+Pensel|Form|Spiss|Dynamikk|Bøyning|Gjennom punkter|Mot punkter
+Pilspisser|Ingen|Ingen pil|Start|Slutt|Ender|Flat|Rund|Firkantet|Hjørner|Avrundet|Skåret|Hjørnestørrelse
+Tagger|Sider|Dybde|Tykkelse|Omrissets plassering|Midten|Innenfor|Utenfor|Rotasjon
+Linjetype|Heltrukket|Strek|Prikk|Blandet|Omriss|Fylt
+Toleranse|Bare sammenhengende piksler|Lineær|Radial|Rombe|Konisk|Vanlige størrelser
+Egen pensel|Tilbakestill|Skjul dette panelet|Skjul valgpanelet|Flere valg
+Primærfarge|Sekundærfarge|Bytt farger|Standard|Lysstyrke|Blanding|Blandingsmodus|Historikk|Åpne bilde
+Vis eller skjul|Lagets dekkevne|Lagets synlighet|Bakgrunn|Lag {}|Uten navn {}
+OK|Avbryt|Lukk|Bruk|Opprett|Erstatt|Ikke lagre
+Nytt bilde|Endre bildestørrelse|Behold proporsjoner|Jevn ut (av for pikselkunst)|Hvit|Gjennomsiktig
+Lagre arbeidet?|{} har endringer som ikke er lagret.|{} finnes allerede.|Det er for stort.
+Lagringsvalg|Kvalitet|Lag en animasjon med ett lag for hvert bilde|Millisekunder per bilde|Behold hele lysområdet (HDR)|Komprimer (mindre, men ikke nøyaktig)
+Eksponering|Detaljer i høylys|Navn|En mappe opp|Det er ingen mapper eller bilder her.|Et bilderedigeringsprogram med lag, skrevet i Rust.
+Ikke lagret|Ikke åpnet|Kopiert|Innlimt lag|Åpnet {}|Lagret {}|Velg|Flytt lag
+Venstre knapp maler med primærfargen, høyre knapp med sekundærfargen.|Dra i håndtakene for å endre formen. Skift beholder proporsjonene. Enter fullfører, Del fjerner.|Dra i et punkt for å bøye linjen. Ctrl+klikk legger til et punkt. Enter fullfører, Del fjerner.
+Lys|Farge|Kreativt|Kunstnerisk|Uskarphet|Forvreng|Støy|Foto|Gjengivelse|Stiliser
+Automatiske nivåer|Svart-hvitt|Lysstyrke / Kontrast|Fargetone / Metning|Inverter farger|Nivåer|Posteriser|Sepia|Temperatur / Toning|Terskel
+Automatisk kontrast|Skygger / Høylys|Tonekurve|Automatisk hvitbalanse|Fargebalanse|Erstatt farge|Livlighet
+Gaussisk uskarphet|Bevegelsesuskarphet|Skarphet|Vignett|Slagskygge|Relieff|Skyer|Pikseler|Oljemaleri|Blyantskisse|Akvarell
+Fjern røde øyne|Reduser støy|Legg til støy|Glassmaleri|Speil|Perspektiv|Gammelt foto|Filmkorn
+Kontrast|Fargetone|Metning|Lyshet|Mengde|Styrke|Radius|Avstand|Skala|Rød|Grønn|Blå|Skygger|Mellomtoner|Høylys|Mykhet

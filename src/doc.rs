@@ -1,16 +1,27 @@
 //! An open picture: its layers, selection and history.
 
+use crate::color::{Convert, Icc};
+use crate::hdr::{Source, Tone};
 use crate::raster::{alpha, argb, blue, div255, green, mix, over, red, with_alpha, Rect};
 use std::rc::Rc;
 
-pub const BLENDS: [&str; 14] = [
+pub const BLENDS: [&str; 30] = [
     "Normal", "Multiply", "Additive", "Color Burn", "Color Dodge", "Reflect", "Glow", "Overlay", "Difference", "Negation", "Lighten",
-    "Darken", "Screen", "Xor",
+    "Darken", "Screen", "Xor", "Linear Burn", "Soft Light", "Hard Light", "Vivid Light", "Linear Light", "Pin Light", "Hard Mix", "Exclusion",
+    "Subtract", "Divide", "Darker Color", "Lighter Color", "Hue", "Saturation", "Color", "Luminosity",
 ];
-/// The same modes as OpenRaster names them. The last few have no name there, so a prefix marks them as ours.
-pub const ORA_BLENDS: [&str; 14] = [
+/// The same modes as OpenRaster names them. Those without a name there get a prefix that marks them as ours.
+pub const ORA_BLENDS: [&str; 30] = [
     "svg:src-over", "svg:multiply", "svg:plus", "svg:color-burn", "svg:color-dodge", "paintcraft:reflect", "paintcraft:glow", "svg:overlay",
-    "svg:difference", "paintcraft:negation", "svg:lighten", "svg:darken", "svg:screen", "paintcraft:xor",
+    "svg:difference", "paintcraft:negation", "svg:lighten", "svg:darken", "svg:screen", "paintcraft:xor", "paintcraft:linear-burn",
+    "svg:soft-light", "svg:hard-light", "paintcraft:vivid-light", "paintcraft:linear-light", "paintcraft:pin-light", "paintcraft:hard-mix",
+    "paintcraft:exclusion", "paintcraft:subtract", "paintcraft:divide", "paintcraft:darker-color", "paintcraft:lighter-color", "svg:hue",
+    "svg:saturation", "svg:color", "svg:luminosity",
+];
+/// And as Photoshop does. It lacks four of them, which get the nearest that it has.
+pub const PSD_BLENDS: [&[u8; 4]; 30] = [
+    b"norm", b"mul ", b"lddg", b"idiv", b"div ", b"div ", b"div ", b"over", b"diff", b"diff", b"lite", b"dark", b"scrn", b"diff", b"lbrn",
+    b"sLit", b"hLit", b"vLit", b"lLit", b"pLit", b"hMix", b"smud", b"fsub", b"fdiv", b"dkCl", b"lgCl", b"hue ", b"sat ", b"colr", b"lum ",
 ];
 
 #[derive(Clone)]
@@ -45,6 +56,8 @@ struct State {
     layers: Vec<Layer>,
     active: usize,
     selection: Option<Selection>,
+    profile: Option<Icc>,
+    hdr: Option<Rc<Source>>,
 }
 
 enum Change {
@@ -65,6 +78,10 @@ pub struct Doc {
     pub layers: Vec<Layer>,
     pub active: usize,
     pub selection: Option<Selection>,
+    /// The colour profile of the pixels. Without one they are sRGB.
+    pub profile: Option<Icc>,
+    /// What an HDR picture held when it was opened.
+    pub hdr: Option<Rc<Source>>,
     pub composite: Vec<u32>,
     pub dirty: Rect,
     pub undo: Vec<Entry>,
@@ -102,8 +119,62 @@ fn blend_channel(mode: usize, b: u32, t: u32) -> u32 {
         11 => b.min(t),
         12 => 255 - div255((255 - b) * (255 - t)),
         13 => b ^ t,
+        14 => (b + t).saturating_sub(255),
+        15 => {
+            let (b, t) = (b as f32 / 255.0, t as f32 / 255.0);
+            let r = if t <= 0.5 {
+                b - (1.0 - 2.0 * t) * b * (1.0 - b)
+            } else {
+                let d = if b <= 0.25 { ((16.0 * b - 12.0) * b + 4.0) * b } else { b.sqrt() };
+                b + (2.0 * t - 1.0) * (d - b)
+            };
+            (r * 255.0 + 0.5) as u32
+        }
+        16 => blend_channel(7, t, b),
+        17 => if t < 128 { blend_channel(3, b, 2 * t) } else { blend_channel(4, b, 2 * t - 255) },
+        18 => (b + 2 * t).saturating_sub(255).min(255),
+        19 => if t < 128 { b.min(2 * t) } else { b.max(2 * t - 255) },
+        20 => if b + t >= 255 { 255 } else { 0 },
+        21 => b + t - div255(2 * b * t),
+        22 => b.saturating_sub(t),
+        23 => if t == 0 { 255 } else { (b * 255 / t).min(255) },
         _ => t,
     }
+}
+
+fn light_of(c: [f32; 3]) -> f32 {
+    0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+}
+/// Moves a colour to another lightness, and back into range.
+fn with_light(c: [f32; 3], l: f32) -> [f32; 3] {
+    let d = l - light_of(c);
+    let c = [c[0] + d, c[1] + d, c[2] + d];
+    let (l, lo, hi) = (light_of(c), c[0].min(c[1]).min(c[2]), c[0].max(c[1]).max(c[2]));
+    c.map(|v| {
+        let v = if lo < 0.0 { l + (v - l) * l / (l - lo) } else { v };
+        if hi > 255.0 { l + (v - l) * (255.0 - l) / (hi - l) } else { v }
+    })
+}
+fn spread(c: [f32; 3]) -> f32 {
+    c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2])
+}
+fn with_spread(c: [f32; 3], s: f32) -> [f32; 3] {
+    let (lo, d) = (c[0].min(c[1]).min(c[2]), spread(c));
+    c.map(|v| if d > 0.0 { (v - lo) * s / d } else { 0.0 })
+}
+/// The modes that look at all three channels at once.
+fn blend_color(mode: usize, below: u32, top: u32) -> u32 {
+    let f = |c: u32| [red(c) as f32, green(c) as f32, blue(c) as f32];
+    let (b, t) = (f(below), f(top));
+    let r = match mode {
+        24 => if light_of(t) < light_of(b) { t } else { b },
+        25 => if light_of(t) > light_of(b) { t } else { b },
+        26 => with_light(with_spread(t, spread(b)), light_of(b)),
+        27 => with_light(with_spread(b, spread(t)), light_of(b)),
+        28 => with_light(t, light_of(b)),
+        _ => with_light(b, light_of(t)),
+    };
+    argb(255, (r[0] + 0.5) as u32 & 255, (r[1] + 0.5) as u32 & 255, (r[2] + 0.5) as u32 & 255)
 }
 
 /// Puts `top` onto `below` with a blend mode. Where nothing is below, the top colour shows as it is.
@@ -111,12 +182,16 @@ pub fn blend(mode: usize, below: u32, top: u32, opacity: u32) -> u32 {
     if mode == 0 || alpha(below) == 0 {
         return over(below, top, opacity);
     }
-    let f = argb(
-        255,
-        blend_channel(mode, red(below), red(top)),
-        blend_channel(mode, green(below), green(top)),
-        blend_channel(mode, blue(below), blue(top)),
-    );
+    let f = if mode >= 24 {
+        blend_color(mode, below, top)
+    } else {
+        argb(
+            255,
+            blend_channel(mode, red(below), red(top)),
+            blend_channel(mode, green(below), green(top)),
+            blend_channel(mode, blue(below), blue(top)),
+        )
+    };
     let c = mix(top | 0xff00_0000, f, alpha(below));
     over(below, with_alpha(c, alpha(top)), opacity)
 }
@@ -146,6 +221,8 @@ impl Doc {
             layers,
             active,
             selection: None,
+            profile: None,
+            hdr: None,
             composite: vec![0; size],
             dirty: Rect::new(0, 0, w, h),
             undo: Vec::new(),
@@ -232,7 +309,7 @@ impl Doc {
     }
 
     fn state(&self) -> State {
-        State { w: self.w, h: self.h, layers: self.layers.clone(), active: self.active, selection: self.selection.clone() }
+        State { w: self.w, h: self.h, layers: self.layers.clone(), active: self.active, selection: self.selection.clone(), profile: self.profile.clone(), hdr: self.hdr.clone() }
     }
     fn push(&mut self, name: &str, change: Change) {
         self.undo.push(Entry { name: String::from(name), change });
@@ -306,6 +383,8 @@ impl Doc {
                 self.layers = s.layers;
                 self.active = s.active;
                 self.selection = s.selection;
+                self.profile = s.profile;
+                self.hdr = s.hdr;
                 self.touch_all();
                 Change::State(now)
             }
@@ -435,6 +514,47 @@ impl Doc {
             l.px = Rc::new(crate::image::resize(&l.px, ow, oh, w, h, smooth));
         }
         self.resized(w, h);
+    }
+
+    /// Says that the pixels have another profile, which changes how they look and not their values.
+    pub fn assign_profile(&mut self, p: Option<Icc>) {
+        self.save_state("Assign colour profile");
+        self.profile = p;
+        self.touch_all();
+    }
+    /// Changes the values of all pixels so that they look the same in another profile.
+    pub fn convert_profile(&mut self, p: Option<Icc>) {
+        self.save_state("Convert to colour profile");
+        if let Some(c) = Convert::new(&self.profile, &p) {
+            let w = self.w as usize;
+            for l in self.layers.iter_mut() {
+                c.pixels(l.edit(), w);
+            }
+        }
+        self.profile = p;
+        self.touch_all();
+    }
+    /// The flattened picture in sRGB.
+    pub fn flat_srgb(&self) -> Vec<u32> {
+        let mut px = self.composite.clone();
+        if let Some(c) = Convert::new(&self.profile, &None) {
+            c.pixels(&mut px, self.w as usize);
+        }
+        px
+    }
+    /// Maps an HDR picture's range anew. Pixels that were painted since it opened stay as they are.
+    pub fn retone(&mut self, tone: Tone) {
+        if let Some(s) = self.hdr.clone() {
+            let shown = Rc::new(s.light.map(tone));
+            for l in self.layers.iter_mut() {
+                if l.px.len() == shown.len() {
+                    let out: Vec<u32> = l.px.iter().zip(s.shown.iter().zip(shown.iter())).map(|(p, (old, new))| if p == old { *new } else { *p }).collect();
+                    l.px = Rc::new(out);
+                }
+            }
+            self.hdr = Some(Rc::new(Source { light: s.light.clone(), tone, shown }));
+            self.touch_all();
+        }
     }
 
     /// The selected pixels of the active layer, cut to their bounds.

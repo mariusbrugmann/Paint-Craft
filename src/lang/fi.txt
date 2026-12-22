@@ -1,0 +1,34 @@
+Tiedosto|Muokkaa|Näytä|Kuva|Tasot|Säädöt|Tehosteet|Laajennukset
+Uusi|Avaa|Tallenna|Tallenna nimellä|Sulje kuva|Tietoja Paint-Craftista|Lopeta
+Kumoa|Tee uudelleen|Leikkaa|Kopioi|Liitä uudeksi tasoksi|Liitä uudeksi kuvaksi|Tyhjennä valinta|Täytä valinta|Valitse kaikki|Poista valinta|Käänteinen valinta
+Lähennä|Loitonna|Sovita ikkunaan|Todellinen koko|Piilota siveltimen ja muodon asetukset|Näytä siveltimen ja muodon asetukset|Kieli|Sama kuin järjestelmässä
+Rajaa valintaan|Muuta kokoa|Piirtoalustan koko|Kierrä oikealle|Kierrä vasemmalle|Käännä vaakasuunnassa|Käännä pystysuunnassa|Yhdistä kaikki tasot
+Väriprofiili|HDR-sävykartoitus|Nyt: {}|Määritä {}|Määritä tiedostosta|Muunna: {}|Muunna tiedoston profiiliin
+Lisää taso|Monista taso|Poista taso|Yhdistä alempaan tasoon|Siirrä tasoa ylös|Siirrä tasoa alas|Nimeä taso uudelleen
+Ei vielä laajennustehosteita|Lataa laajennukset uudelleen|Tietoja laajennuksista
+Suorakulmiovalinta|Ellipsivalinta|Lasso|Taikasauva|Siirrä pikseleitä|Käsi|Zoomaus|Pipetti|Sivellin|Lyijykynä
+Pyyhekumi|Kloonausleimasin|Maalisanko|Liukuväri|Teksti|Viiva|Suorakulmio|Ellipsi|Kolmio|Lisää muotoja
+Koko|Leveys|Korkeus|Kovuus|Peittävyys|Virtaus|Väli|Kulma|Pyöreys|Tasoitus|Hajonta
+Vaihtele kokoa|Vaihtele kulmaa|Vaihtele virtausta|Paperin rae|Käänny vedon mukana|Pehmeät reunat
+Kynän paine muuttaa|Ei mitään|Molemmat|Vähintään|Hiiren nopeus paineena
+Pensseli|Muoto|Kärki|Dynamiikka|Taivutus|Pisteiden kautta|Pisteitä kohti
+Nuolenkärjet|Ei yhtään|Ei nuolta|Alku|Loppu|Päät|Tasainen|Pyöreä|Neliö|Kulmat|Pyöristetty|Viistottu|Kulman koko
+Sakarat|Sivut|Syvyys|Paksuus|Ääriviivan paikka|Keskellä|Sisällä|Ulkona|Kierto
+Viivatyyli|Yhtenäinen|Katko|Piste|Sekoitettu|Ääriviiva|Täytetty
+Toleranssi|Vain yhtenäiset pikselit|Lineaarinen|Säteittäinen|Vinoneliö|Kartiomainen|Yleiset koot
+Oma sivellin|Palauta oletukset|Piilota tämä paneeli|Piilota asetuspaneeli|Lisää asetuksia
+Ensisijainen väri|Toissijainen väri|Vaihda värit|Oletus|Kirkkaus|Sekoitus|Sekoitustila|Historia|Avaa kuva
+Näytä tai piilota|Tason peittävyys|Tason näkyvyys|Tausta|Taso {}|Nimetön {}
+OK|Peruuta|Sulje|Käytä|Luo|Korvaa|Älä tallenna
+Uusi kuva|Muuta kuvan kokoa|Säilytä mittasuhteet|Tasoita (pois pikselitaiteelle)|Valkoinen|Läpinäkyvä
+Tallennetaanko työsi?|{} sisältää tallentamattomia muutoksia.|{} on jo olemassa.|Se on liian suuri.
+Tallennusasetukset|Laatu|Tee animaatio, jossa jokainen taso on yksi kuva|Millisekuntia kuvaa kohti|Säilytä koko valoalue (HDR)|Pakkaa (pienempi, mutta ei tarkka)
+Valotus|Huippuvalojen yksityiskohdat|Nimi|Ylempi kansio|Täällä ei ole kansioita eikä kuvia.|Tasoja tukeva kuvankäsittelyohjelma, kirjoitettu Rustilla.
+Ei tallennettu|Ei avattu|Kopioitu|Liitetty taso|Avattiin {}|Tallennettiin {}|Valitse|Siirrä tasoa
+Vasen painike maalaa ensisijaisella värillä, oikea toissijaisella.|Muuta muotoa vetämällä kahvoista. Vaihto säilyttää mittasuhteet. Enter lopettaa, Del poistaa.|Taivuta viivaa vetämällä pisteestä. Ctrl+napsautus lisää pisteen. Enter lopettaa, Del poistaa.
+Valo|Väri|Luovat|Taiteelliset|Sumennukset|Vääristä|Kohina|Valokuva|Hahmonna|Tyylittele
+Automaattiset tasot|Mustavalkoinen|Kirkkaus / Kontrasti|Sävy / Kylläisyys|Käänteiset värit|Sävytasot|Posterisoi|Seepia|Lämpötila / Sävytys|Kynnys
+Automaattinen kontrasti|Varjot / Huippuvalot|Sävykäyrä|Automaattinen valkotasapaino|Väritasapaino|Korvaa väri|Eloisuus
+Gaussin sumennus|Liikesumennus|Terävöitä|Vinjetti|Heittovarjo|Kohokuvio|Pilvet|Pikselöi|Öljymaalaus|Lyijykynäluonnos|Vesiväri
+Poista punasilmäisyys|Vähennä kohinaa|Lisää kohinaa|Lasimaalaus|Peili|Perspektiivi|Vanha valokuva|Filmin rae
+Kontrasti|Sävy|Kylläisyys|Vaaleus|Määrä|Voimakkuus|Säde|Etäisyys|Mittakaava|Punainen|Vihreä|Sininen|Varjot|Keskisävyt|Huippuvalot|Pehmeys

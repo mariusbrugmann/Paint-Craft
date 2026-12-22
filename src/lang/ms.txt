@@ -1,0 +1,34 @@
+Fail|Edit|Paparan|Imej|Lapisan|Pelarasan|Kesan|Pemalam
+Baharu|Buka|Simpan|Simpan sebagai|Tutup imej|Perihal Paint-Craft|Keluar
+Buat asal|Buat semula|Potong|Salin|Tampal sebagai lapisan baharu|Tampal sebagai imej baharu|Padam pilihan|Isi pilihan|Pilih semua|Nyahpilih|Songsangkan pilihan
+Zum masuk|Zum keluar|Muat pada tetingkap|Saiz sebenar|Sembunyikan pilihan berus dan bentuk|Tunjukkan pilihan berus dan bentuk|Bahasa|Sama seperti sistem
+Pangkas kepada pilihan|Ubah saiz|Saiz kanvas|Putar ke kanan|Putar ke kiri|Balikkan mendatar|Balikkan menegak|Ratakan
+Profil warna|Pemetaan ton HDR|Kini: {}|Tetapkan {}|Tetapkan daripada fail|Tukar kepada {}|Tukar kepada profil fail
+Tambah lapisan|Gandakan lapisan|Padam lapisan|Gabung dengan lapisan bawah|Alih lapisan ke atas|Alih lapisan ke bawah|Namakan semula lapisan
+Belum ada kesan pemalam|Muat semula pemalam|Perihal pemalam
+Pilihan segi empat|Pilihan elips|Laso|Tongkat ajaib|Alih piksel|Sorot|Zum|Pemilih warna|Berus cat|Pensel
+Pemadam|Cap klon|Baldi cat|Kecerunan|Teks|Garisan|Segi empat tepat|Elips|Segi tiga|Bentuk lain
+Saiz|Lebar|Tinggi|Kekerasan|Kelegapan|Aliran|Jarak antara titik|Sudut|Kebulatan|Pelicinan|Serakan
+Ubah-ubah saiz|Ubah-ubah sudut|Ubah-ubah aliran|Ira kertas|Berpusing mengikut calitan|Tepi licin
+Tekanan pen mengubah|Tiada apa-apa|Kedua-duanya|Paling ringan|Kelajuan tetikus sebagai tekanan
+Berus|Bentuk|Hujung|Dinamik|Lengkungan|Melalui titik|Ke arah titik
+Kepala anak panah|Tiada|Tiada anak panah|Mula|Tamat|Kedua-dua hujung|Rata|Bulat|Persegi|Bucu|Dibulatkan|Dipotong|Saiz bucu
+Bilangan bucu|Sisi|Kedalaman|Ketebalan|Kedudukan garis luar|Tengah|Di dalam|Di luar|Putaran
+Gaya garisan|Padu|Sempang|Titik|Campuran|Garis luar|Berisi
+Toleransi|Piksel bersambung sahaja|Linear|Jejari|Rombus|Kon|Saiz lazim
+Berus tersuai|Tetapkan semula|Sembunyikan panel ini|Sembunyikan panel pilihan|Lagi pilihan
+Warna utama|Warna kedua|Tukar ganti warna|Lalai|Kecerahan|Adunan|Mod adunan|Sejarah|Buka imej
+Tunjuk atau sembunyi|Kelegapan lapisan|Keterlihatan lapisan|Latar belakang|Lapisan {}|Tanpa tajuk {}
+OK|Batal|Tutup|Guna|Cipta|Ganti|Jangan simpan
+Imej baharu|Ubah saiz imej|Kekalkan perkadaran|Licinkan (matikan untuk seni piksel)|Putih|Lut sinar
+Simpan kerja anda?|{} mempunyai perubahan yang belum disimpan.|{} sudah wujud.|Itu terlalu besar.
+Pilihan simpanan|Kualiti|Buat animasi, dengan satu lapisan bagi setiap bingkai|Milisaat setiap bingkai|Kekalkan julat cahaya penuh (HDR)|Mampatkan (lebih kecil, tetapi tidak tepat)
+Dedahan|Butiran kawasan cerah|Nama|Naik satu folder|Tiada folder atau imej di sini.|Editor imej berlapis, ditulis dalam Rust.
+Tidak disimpan|Tidak dibuka|Disalin|Lapisan ditampal|{} dibuka|{} disimpan|Pilih|Alih lapisan
+Butang kiri mengecat dengan warna utama, butang kanan dengan warna kedua.|Seret pemegang untuk mengubah bentuk. Shift mengekalkan perkadaran. Enter menamatkan, Del membuang.|Seret titik untuk melengkungkan garisan. Ctrl+klik menambah titik. Enter menamatkan, Del membuang.
+Cahaya|Warna|Kreatif|Artistik|Kabur|Herotan|Hingar|Foto|Hasilkan|Gaya
+Aras automatik|Hitam putih|Kecerahan / Kontras|Rona / Ketepuan|Songsangkan warna|Aras|Posterkan|Sepia|Suhu / Seri|Ambang
+Kontras automatik|Bayang / Kawasan cerah|Lengkung ton|Imbangan putih automatik|Imbangan warna|Ganti warna|Kerancakan
+Kabur Gauss|Kabur gerakan|Tajamkan|Vignet|Bayang jatuh|Timbul|Awan|Pikselkan|Lukisan minyak|Lakaran pensel|Cat air
+Buang mata merah|Kurangkan hingar|Tambah hingar|Kaca berwarna|Cermin|Perspektif|Foto lama|Butiran filem
+Kontras|Rona|Ketepuan|Keterangan warna|Jumlah|Kekuatan|Jejari bulatan|Jarak|Skala|Merah|Hijau|Biru|Bayang|Ton tengah|Kawasan cerah|Kelembutan

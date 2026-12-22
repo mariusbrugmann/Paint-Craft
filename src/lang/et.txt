@@ -1,0 +1,34 @@
+Fail|Redigeeri|Vaade|Pilt|Kihid|Kohandused|Efektid|Pistikprogrammid
+Uus|Ava|Salvesta|Salvesta kui|Sulge pilt|Paint-Crafti teave|Välju
+Võta tagasi|Tee uuesti|Lõika|Kopeeri|Kleebi uue kihina|Kleebi uue pildina|Kustuta valik|Täida valik|Vali kõik|Tühista valik|Pööra valik ümber
+Suurenda|Vähenda|Sobita aknasse|Tegelik suurus|Peida pintsli ja kujundi suvandid|Näita pintsli ja kujundi suvandeid|Keel|Sama mis süsteemis
+Kärbi valikuni|Muuda suurust|Lõuendi suurus|Pööra paremale|Pööra vasakule|Peegelda horisontaalselt|Peegelda vertikaalselt|Ühenda üheks kihiks
+Värviprofiil|HDR-toonide vastendus|Praegu: {}|Määra {}|Määra failist|Teisenda: {}|Teisenda faili profiiliks
+Lisa kiht|Tee kihist koopia|Kustuta kiht|Ühenda alumise kihiga|Liiguta kiht üles|Liiguta kiht alla|Nimeta kiht ümber
+Pistikprogrammide efekte veel pole|Laadi pistikprogrammid uuesti|Teave pistikprogrammide kohta
+Ristkülikvalik|Ellipsvalik|Lasso|Võlukepp|Liiguta piksleid|Käsi|Suum|Pipett|Pintsel|Pliiats
+Kustutuskumm|Kloonimistempel|Värviämber|Üleminek|Tekst|Joon|Ristkülik|Ellips|Kolmnurk|Rohkem kujundeid
+Suurus|Laius|Kõrgus|Kõvadus|Läbipaistmatus|Voog|Vahe|Nurk|Ümarus|Silumine|Hajumine
+Muuda suurust juhuslikult|Muuda nurka juhuslikult|Muuda voogu juhuslikult|Paberi tera|Pöördu koos tõmbega|Sujuvad servad
+Pliiatsi surve muudab|Mitte midagi|Mõlemat|Vähim|Hiire kiirus survena
+Pintsli ots|Kujund|Ots|Dünaamika|Painutus|Läbi punktide|Punktide poole
+Nooleotsad|Puuduvad|Nooleta|Algus|Lõpp|Otsad|Lame|Ümar|Kandiline|Nurgad|Ümardatud|Lõigatud|Nurga suurus
+Harud|Küljed|Sügavus|Paksus|Kontuuri asukoht|Keskel|Sees|Väljas|Pööramine
+Joone laad|Pidev|Kriips|Punkt|Segatud|Kontuur|Täidetud
+Tolerants|Ainult ühendatud pikslid|Lineaarne|Radiaalne|Romb|Kooniline|Tavalised suurused
+Oma pintsel|Lähtesta|Peida see paneel|Peida suvandite paneel|Rohkem suvandeid
+Põhivärv|Teisene värv|Vaheta värvid|Vaikimisi|Heledus|Segamine|Segamisrežiim|Ajalugu|Ava pilt
+Näita või peida|Kihi läbipaistmatus|Kihi nähtavus|Taust|Kiht {}|Nimetu {}
+OK|Loobu|Sulge|Rakenda|Loo|Asenda|Ära salvesta
+Uus pilt|Muuda pildi suurust|Säilita proportsioonid|Silu (pikslikunsti jaoks väljas)|Valge|Läbipaistev
+Kas salvestada töö?|{} sisaldab salvestamata muudatusi.|{} on juba olemas.|See on liiga suur.
+Salvestamise suvandid|Kvaliteet|Tee animatsioon, kus iga kiht on kaader|Millisekundit kaadri kohta|Säilita kogu valgusvahemik (HDR)|Tihenda (väiksem, kuid mitte täpne)
+Säritus|Heledate alade detailid|Nimi|Kaust ülespoole|Siin pole kaustu ega pilte.|Kihtidega pilditöötlusprogramm, kirjutatud Rustis.
+Salvestamata|Avamata|Kopeeritud|Kleebitud kiht|Avatud: {}|Salvestatud: {}|Vali|Liiguta kihti
+Vasak nupp maalib põhivärviga, parem teisese värviga.|Kujundi muutmiseks lohista pidemeid. Shift säilitab proportsioonid. Enter lõpetab, Del eemaldab.|Joone painutamiseks lohista punkti. Ctrl+klõps lisab punkti. Enter lõpetab, Del eemaldab.
+Valgus|Värv|Loominguline|Kunstiline|Hägustused|Moonutus|Müra|Foto|Renderdus|Stiliseerimine
+Automaatsed tasemed|Mustvalge|Heledus / Kontrast|Toon / Küllastus|Pööra värvid|Tasemed|Posteriseeri|Seepia|Temperatuur / Varjund|Lävi
+Automaatne kontrast|Varjud / Heledad alad|Toonikõver|Automaatne valge tasakaal|Värvitasakaal|Asenda värv|Elavus
+Gaussi hägustus|Liikumishägu|Teravda|Vinjett|Langev vari|Reljeef|Pilved|Pikselda|Õlimaal|Pliiatsivisand|Akvarell
+Eemalda punasilmsus|Vähenda müra|Lisa müra|Vitraaž|Peegel|Perspektiiv|Vana foto|Filmitera
+Kontrast|Toon|Küllastus|Valgsus|Kogus|Tugevus|Raadius|Kaugus|Mastaap|Punane|Roheline|Sinine|Varjud|Kesktoonid|Heledad alad|Pehmus

@@ -4,12 +4,17 @@ use crate::doc::{Doc, Layer};
 use crate::effects::{Input, Kind, EFFECTS, GROUPS};
 use crate::font::Font;
 use crate::image::Image;
+use crate::color::{Convert, Icc};
+use crate::formats;
+use crate::lang::{fill, tr};
+use crate::live::{Grip, Live};
 use crate::brush::{Brush, Ink, Stroke, MAX_SIZE, PLAIN, PRESETS};
 use crate::paint;
 use crate::panels::is_shape;
 use crate::plugins::Plugins;
 use crate::raster::{Canvas, Path, Rect};
 use crate::shapes::Shape;
+use crate::hdr::Tone;
 use crate::theme::Look;
 use crate::ui::{typed, Key, Ui};
 use crate::window::{self, Event, Window};
@@ -49,7 +54,8 @@ pub const TOOLS: [(Tool, &str, &str); 20] = [
 pub enum Cmd {
     None, New, Open, Save, SaveAs, Close, Quit, Undo, Redo, Cut, Copy, Paste, PasteNew, Erase, FillSelection, SelectAll, Deselect,
     InvertSelection, ZoomIn, ZoomOut, Fit, Actual, Crop, Resize, CanvasSize, RotateLeft, RotateRight, FlipAcross, FlipDown, Flatten, AddLayer,
-    CopyLayer, DeleteLayer, Merge, LayerUp, LayerDown, Rename, About, Reload, PluginFolder, Panel, Effect(usize),
+    CopyLayer, DeleteLayer, Merge, LayerUp, LayerDown, Rename, About, Reload, PluginFolder, Panel, Tone, Assign(usize), Convert(usize),
+    ProfileFile(bool), Language(usize), Effect(usize),
     Plugin(usize), Blend(usize), Tip(usize), Preset(usize), Size(u32), Palette(usize), Font(usize), Param(usize, usize),
 }
 
@@ -120,6 +126,10 @@ pub enum Overlay {
     /// Asks about unsaved work before a picture closes. True if the program is to end after it.
     Unsaved(bool),
     Rename(String),
+    /// How to write the file at this path.
+    Options(String, formats::Options, String),
+    /// An HDR picture's mapping, and what it was before.
+    Tone(Tone, Tone),
 }
 
 pub enum Drag {
@@ -129,7 +139,9 @@ pub enum Drag {
     Select { from: (f32, f32), points: Vec<(f32, f32)>, old: Option<Vec<u8>>, add: bool, remove: bool, moved: bool },
     Move { base: Rc<Vec<u32>>, float: Image, at: Rect, from: (f32, f32), mask: Option<Rc<Vec<u8>>>, last: (i32, i32) },
     Gradient { before: Rc<Vec<u32>>, from: (f32, f32), swap: bool },
-    Shape { before: Rc<Vec<u32>>, from: (f32, f32), last: Rect, color: u32, back: u32 },
+    /// A shape that is being drawn, and then changed by one of its handles.
+    Shape { from: (f32, f32) },
+    Live { grip: Grip, from: (f32, f32), points: Vec<(f32, f32)>, angle: f32 },
     Pick(bool),
 }
 
@@ -175,6 +187,21 @@ pub struct App {
     pub overlay: Overlay,
     pub drag: Drag,
     pub text: Option<TextEdit>,
+    /// The shape that was drawn last, while it can still be changed.
+    pub live: Option<Live>,
+    /// How hard a pen presses, if it's a pen that draws, and whether its other end does.
+    pub force: Option<(f32, bool)>,
+    /// What stands in for pressure when a mouse draws: 1 when it's slow, less when it's fast.
+    pub pace: f32,
+    /// How files are saved, and the ones that this was asked about.
+    pub options: formats::Options,
+    pub asked: Vec<String>,
+    /// A colour profile that is picked next is converted to, and not only assigned.
+    pub convert: bool,
+    /// Whether the dialog for files is there to pick a profile.
+    pub icc: bool,
+    /// The conversions between the picture's colours and the screen's sRGB.
+    pub colors: Option<(Option<Icc>, Option<Convert>, Option<Convert>)>,
     pub view: Rect,
     pub clip: Option<Image>,
     pub files_dir: String,
@@ -191,6 +218,27 @@ pub struct App {
     pub count: i32,
 }
 
+fn languages() -> Vec<Item> {
+    let mut v = vec![item(if crate::lang::chosen() == 0 { "\u{2022} Same as the system" } else { "Same as the system" }, "", Cmd::Language(0)), gap()];
+    for (k, l) in crate::lang::LANGUAGES.iter().enumerate() {
+        let on = crate::lang::chosen() == k + 1;
+        v.push(item(&format!("{}{}", if on { "\u{2022} " } else { "" }, l.1), "", Cmd::Language(k + 1)));
+    }
+    v
+}
+
+/// The box from one corner to the other, on whole pixels. `middle` means that the first is the middle.
+pub fn box_of(a: (f32, f32), b: (f32, f32), square: bool, middle: bool) -> (f32, f32, f32, f32) {
+    let mut b = b;
+    if square {
+        let l = (b.0 - a.0).abs().max((b.1 - a.1).abs());
+        b = (a.0 + if b.0 < a.0 { -l } else { l }, a.1 + if b.1 < a.1 { -l } else { l });
+    }
+    let a = if middle { (a.0 * 2.0 - b.0, a.1 * 2.0 - b.1) } else { a };
+    let (x, y) = (a.0.min(b.0).round(), a.1.min(b.1).round());
+    (x, y, (a.0.max(b.0).round() - x).max(1.0), (a.1.max(b.1).round() - y).max(1.0))
+}
+
 fn font_files() -> Vec<(String, String)> {
     let mut all = vec![(String::from("Interface font"), String::new())];
     let mut dirs = vec![(format!("{}/fonts", crate::theme::config_dir()), 0), (crate::system::windows_fonts(), 0), (String::from("/usr/share/fonts"), 0)];
@@ -200,7 +248,7 @@ fn font_files() -> Vec<(String, String)> {
                 if let Ok(e) = e {
                     let name = String::from(e.file_name().to_string_lossy());
                     let path = format!("{}/{}", d, name);
-                    if name.to_ascii_lowercase().ends_with(".ttf") {
+                    if name.to_ascii_lowercase().ends_with(&[".ttf", ".ttc"][name.to_ascii_lowercase().ends_with(".ttc") as usize]) {
                         all.push((String::from(&name[..name.len() - 4]), path));
                     } else if depth < 4 && e.path().is_dir() {
                         dirs.push((path, depth + 1));
@@ -214,17 +262,22 @@ fn font_files() -> Vec<(String, String)> {
 }
 
 /// The brush, the pencil's size, the shape and whether their panel shows, as the last run left them.
-fn saved_tools() -> (Brush, f32, Shape, bool) {
-    let mut all = (PLAIN, 1.0, Shape::new(), true);
+fn saved_tools() -> (Brush, f32, Shape, bool, f32) {
+    let mut all = (PLAIN, 1.0, Shape::new(), true, formats::OPTIONS.quality);
     let text = std::fs::read_to_string(format!("{}/tools", crate::theme::config_dir())).unwrap_or_default();
+    crate::lang::choose(0);
     for line in text.lines() {
         if let Some((k, v)) = line.split_once('=') {
+            if k == "language" && !v.is_empty() {
+                crate::lang::choose(crate::lang::find(v).map_or(0, |n| n + 1));
+            }
             let v: Vec<f32> = v.split(',').filter_map(|n| n.trim().parse().ok()).collect();
             match k {
                 "brush" => all.0 = Brush::from_numbers(&v).unwrap_or(all.0),
                 "pencil" if v.len() == 1 && v[0] >= 1.0 && v[0] <= 64.0 => all.1 = v[0].round(),
                 "shape" => all.2 = Shape::from_numbers(&v).unwrap_or(all.2),
                 "panel" => all.3 = v != [0.0],
+                "quality" if v.len() == 1 && v[0] >= 1.0 && v[0] <= 100.0 => all.4 = v[0],
                 _ => {}
             }
         }
@@ -235,14 +288,17 @@ fn saved_tools() -> (Brush, f32, Shape, bool) {
 impl App {
     fn save_tools(&self) {
         let list = |v: &[f32]| v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(",");
-        let text = format!("brush={}\npencil={}\nshape={}\npanel={}\n", list(&self.brush.numbers()), self.pencil, list(&self.shape.numbers()), self.dock as u8);
+        let text = format!("brush={}\npencil={}\nshape={}\npanel={}\nlanguage={}\nquality={}\n", list(&self.brush.numbers()), self.pencil, list(&self.shape.numbers()), self.dock as u8, crate::lang::code(crate::lang::chosen()), self.options.quality);
         let _ = std::fs::create_dir_all(crate::theme::config_dir());
         let _ = std::fs::write(format!("{}/tools", crate::theme::config_dir()), text);
     }
 
     pub fn new(looks: Look, w: i32, h: i32, scale: f32) -> App {
+        let (brush, pencil, shape, dock, quality) = saved_tools();
         let ui = Ui::new(w, h, scale, looks.theme());
-        let (brush, pencil, shape, dock) = saved_tools();
+        if !ui.fonts.can(crate::lang::current()) {
+            crate::lang::give_up();
+        }
         App {
             ui,
             win: None,
@@ -274,6 +330,14 @@ impl App {
             overlay: Overlay::None,
             drag: Drag::None,
             text: None,
+            live: None,
+            force: None,
+            pace: 1.0,
+            options: formats::Options { quality, ..formats::OPTIONS },
+            asked: Vec::new(),
+            convert: false,
+            icc: false,
+            colors: None,
             view: Rect::new(0, 0, w, h),
             clip: None,
             files_dir: crate::system::pictures(),
@@ -310,15 +374,14 @@ impl App {
         let path = crate::system::clean(path);
         let path = path.as_str();
         let file = String::from(path.rsplit('/').next().unwrap_or(path));
-        let d = std::fs::read(path).map_err(|e| format!("{} can't be opened: {}.", file, e))?;
-        let mut doc = if d.starts_with(b"PK") {
-            crate::ora::decode(&d, &file)?
-        } else {
-            let i = crate::image::decode(&d)?;
-            let mut l = Layer::new("Background", 0, 0);
-            l.px = Rc::new(i.px);
-            Doc::new(&file, i.w, i.h, vec![l])
-        };
+        let d = std::fs::read(path).map_err(|e| fill("{} can't be opened: {}.", &[&file, &e.to_string()]))?;
+        if matches!(crate::plugins::extension(path).as_str(), "icc" | "icm") {
+            let p = crate::color::profile(&d).ok_or(String::from("This isn't a color profile for RGB pictures."))?;
+            let convert = std::mem::replace(&mut self.convert, false);
+            if convert { self.doc().convert_profile(p) } else { self.doc().assign_profile(p) }
+            return Ok(());
+        }
+        let mut doc = crate::formats::open(&d, &file)?;
         doc.path = String::from(path);
         // The empty picture that the program starts with makes way.
         if self.docs.len() == 1 && self.docs[0].undo.is_empty() && self.docs[0].path.is_empty() && !self.docs[0].modified {
@@ -326,33 +389,52 @@ impl App {
         }
         self.docs.push(doc);
         self.at = self.docs.len() - 1;
-        self.note = format!("Opened {}", file);
+        self.note = fill("Opened {}", &[&file]);
         Ok(())
     }
 
+    /// Whether the kind of file leaves something to choose for this picture.
+    fn has_options(&self, ext: &str) -> bool {
+        let d = &self.docs[self.at];
+        formats::has_quality(ext) || ext == "dds" || (formats::animates(ext) && d.layers.len() > 1) || (matches!(ext, "png" | "apng" | "jxl") && d.hdr.is_some())
+    }
+
+    /// Saves the picture, or first asks how, where there is a choice that wasn't made yet.
     pub fn save(&mut self, path: &str) -> Result<(), String> {
         let path = crate::system::clean(path);
-        let path = path.as_str();
+        let ext = crate::plugins::extension(&path);
+        if !formats::saves(&ext) {
+            return Err(fill("Paint-Craft can't save {} files. End the name with .png, .jpg, .psd or .ora, for example.", &[&if ext.is_empty() { String::from("these") } else { format!(".{}", ext) }]));
+        }
+        if self.has_options(&ext) && !self.asked.contains(&path) {
+            let mut o = self.options;
+            o.range = self.docs[self.at].hdr.is_some();
+            o.frames = formats::animates(&ext) && self.docs[self.at].layers.len() > 1 && self.docs[self.at].layers.iter().all(|l| l.name.starts_with("Frame "));
+            self.overlay = Overlay::Options(path, o, String::new());
+            return Ok(());
+        }
+        let o = self.options;
+        self.write(&path, &o)
+    }
+
+    pub fn write(&mut self, path: &str, o: &formats::Options) -> Result<(), String> {
         let doc = &mut self.docs[self.at];
         doc.refresh();
         let ext = crate::plugins::extension(path);
-        let d = match ext.as_str() {
-            "png" => crate::image::encode_png(doc.w, doc.h, &doc.composite),
-            "jpg" | "jpeg" => crate::jpeg::encode(doc.w, doc.h, &doc.composite, 92),
-            "bmp" => crate::image::encode_bmp(doc.w, doc.h, &doc.composite),
-            "ora" => crate::ora::encode(doc),
-            _ => return Err(String::from("End the name with .png, .jpg, .bmp or .ora. Only .ora keeps layers.")),
-        };
+        let d = formats::save(doc, &ext, o)?;
         // A write that fails halfway must not cost the user the old file.
         let part = format!("{}.part", path);
-        let failed = |e: std::io::Error| format!("The picture can't be saved: {}.", e);
+        let failed = |e: std::io::Error| fill("The picture can't be saved: {}.", &[&e.to_string()]);
         std::fs::write(part.as_str(), &d).map_err(failed)?;
         std::fs::rename(part.as_str(), path).map_err(failed)?;
         doc.path = String::from(path);
         doc.name = String::from(path.rsplit('/').next().unwrap_or(path));
         doc.modified = false;
-        let flat = ext != "ora" && self.docs[self.at].layers.len() > 1;
-        self.note = format!("Saved {}{}", self.docs[self.at].name, if flat { " as one flat picture. To keep the layers, save as .ora too." } else { "" });
+        let flat = !formats::layered(&ext) && !(o.frames && formats::animates(&ext)) && doc.layers.len() > 1;
+        self.note = fill("Saved {}", &[&doc.name]);
+        if flat {
+            self.note += tr(" as one flat picture. To keep the layers, save as .ora or .psd too.");
+        }
         Ok(())
     }
 
@@ -382,12 +464,14 @@ impl App {
                 item("Zoom in", "Ctrl++", Cmd::ZoomIn), item("Zoom out", "Ctrl+-", Cmd::ZoomOut), item("Fit to window", "Ctrl+B", Cmd::Fit),
                 item("Actual size", "Ctrl+0", Cmd::Actual), gap(),
                 item(if self.dock { "Hide brush and shape options" } else { "Show brush and shape options" }, "F5", Cmd::Panel),
+                gap(), Item { items: languages(), ..item("Language", "", Cmd::None) },
             ],
             3 => vec![
                 on(item("Crop to selection", "Ctrl+Shift+X", Cmd::Crop), selected), item("Resize\u{2026}", "Ctrl+R", Cmd::Resize),
                 item("Canvas size\u{2026}", "Ctrl+Shift+R", Cmd::CanvasSize), gap(), item("Rotate right", "Ctrl+H", Cmd::RotateRight),
                 item("Rotate left", "Ctrl+G", Cmd::RotateLeft), item("Flip horizontal", "", Cmd::FlipAcross), item("Flip vertical", "", Cmd::FlipDown),
-                gap(), item("Flatten", "Ctrl+Shift+F", Cmd::Flatten),
+                gap(), item("Flatten", "Ctrl+Shift+F", Cmd::Flatten), gap(), Item { items: self.profiles(), ..item("Color profile", "", Cmd::None) },
+                on(item("HDR tone mapping\u{2026}", "", Cmd::Tone), d.hdr.is_some()),
             ],
             4 => vec![
                 item("Add layer", "Ctrl+Shift+N", Cmd::AddLayer), item("Duplicate layer", "Ctrl+Shift+D", Cmd::CopyLayer),
@@ -395,28 +479,22 @@ impl App {
                 gap(), on(item("Move layer up", "", Cmd::LayerUp), d.active + 1 < d.layers.len()), on(item("Move layer down", "", Cmd::LayerDown), d.active > 0),
                 gap(), item("Rename layer\u{2026}", "F4", Cmd::Rename),
             ],
-            5 => {
+            5 | 6 => {
                 let mut v = Vec::new();
-                for (k, e) in EFFECTS.iter().enumerate() {
-                    if e.group.is_empty() {
-                        v.push(item(e.name, if e.name == "Invert Colors" { "Ctrl+Shift+I" } else { "" }, Cmd::Effect(k)));
-                    }
-                }
-                v
-            }
-            6 => {
-                let mut v = Vec::new();
-                for g in GROUPS {
-                    if g.is_empty() {
-                        continue;
-                    }
-                    let mut i = item(g, "", Cmd::None);
-                    for (k, e) in EFFECTS.iter().enumerate() {
-                        if e.group == g {
-                            i.items.push(item(e.name, "", Cmd::Effect(k)));
+                if k == 5 {
+                    for (n, e) in EFFECTS.iter().enumerate() {
+                        if e.group.is_empty() {
+                            v.push(item(e.name, if e.name == "Invert Colors" { "Ctrl+Shift+I" } else { "" }, Cmd::Effect(n)));
                         }
                     }
-                    v.push(i);
+                    v.push(gap());
+                }
+                // A plus marks the groups of adjustments.
+                for g in GROUPS.iter().filter(|g| !g.is_empty() && g.starts_with('+') == (k == 5)) {
+                    let mut all: Vec<_> = EFFECTS.iter().enumerate().filter(|e| e.1.group == *g).collect();
+                    all.sort_by(|a, b| tr(a.1.name).to_lowercase().cmp(&tr(b.1.name).to_lowercase()));
+                    let items = all.into_iter().map(|(n, e)| item(e.name, "", Cmd::Effect(n))).collect();
+                    v.push(Item { items, ..item(g.trim_start_matches('+'), "", Cmd::None) });
                 }
                 v
             }
@@ -445,6 +523,37 @@ impl App {
         }
     }
 
+    fn profiles(&self) -> Vec<Item> {
+        let now = fill("Now: {}", &[&crate::color::title(&self.docs[self.at].profile)]);
+        let mut v = vec![Item { enabled: false, ..item(&now, "", Cmd::None) }, gap()];
+        for (convert, text, file) in [(false, "Assign {}", "Assign from a file\u{2026}"), (true, "Convert to {}", "Convert to a file's\u{2026}")] {
+            for (k, n) in crate::color::PROFILES.iter().enumerate() {
+                v.push(item(&fill(text, &[n]), "", if convert { Cmd::Convert(k) } else { Cmd::Assign(k) }));
+            }
+            v.push(item(file, "", Cmd::ProfileFile(convert)));
+            if !convert {
+                v.push(gap());
+            }
+        }
+        v
+    }
+
+    /// The colour in the picture's profile that looks like this one on the screen.
+    pub fn ink(&mut self, c: u32) -> u32 {
+        match &self.matched().2 {
+            Some(m) => m.one(c),
+            None => c,
+        }
+    }
+    /// The picture's profile, and the conversions to the screen and back.
+    pub fn matched(&mut self) -> &(Option<Icc>, Option<Convert>, Option<Convert>) {
+        let p = &self.docs[self.at].profile;
+        if self.colors.as_ref().map_or(true, |c| c.0 != *p) {
+            self.colors = Some((p.clone(), Convert::new(p, &None), Convert::new(&None, p)));
+        }
+        self.colors.as_ref().unwrap()
+    }
+
     pub fn popup(&mut self, items: Vec<Item>, x: i32, y: i32, bar: Option<usize>) {
         self.menu = Some(Menu { items, x, y, open: None, bar, scroll: 0, sub_scroll: 0 });
         self.ui.again = true;
@@ -452,15 +561,25 @@ impl App {
 
     // Commands.
 
+    /// What to call the file that a picture is saved in.
+    fn new_name(&self) -> String {
+        let doc = &self.docs[self.at];
+        let stem = doc.name.rsplit_once('.').map_or(doc.name.as_str(), |n| n.0);
+        if doc.path.is_empty() {
+            format!("{}.{}", doc.name, if doc.layers.len() > 1 { "ora" } else { "png" })
+        } else if formats::saves(&crate::plugins::extension(&doc.path)) {
+            doc.name.clone()
+        } else {
+            // A kind that we only read, such as paint.net's own.
+            format!("{}.{}", stem, if doc.layers.len() > 1 { "psd" } else { "png" })
+        }
+    }
+
     fn files(&mut self, saving: bool) {
         let doc = &self.docs[self.at];
-        let name = if !saving {
-            String::new()
-        } else if doc.path.is_empty() {
-            format!("{}.png", doc.name)
-        } else {
-            doc.name.clone()
-        };
+        let name = if saving { self.new_name() } else { String::new() };
+        self.convert = false;
+        self.icc = false;
         // It starts in the picture's own folder.
         let dir = match doc.path.rsplit_once('/') {
             Some((d, _)) if crate::system::absolute(&doc.path) => String::from(d),
@@ -478,9 +597,8 @@ impl App {
     }
 
     fn ask_file(&mut self, saving: bool) {
-        let doc = &self.docs[self.at];
-        let name = if doc.path.is_empty() { format!("{}.png", doc.name) } else { doc.name.clone() };
-        for path in crate::system::choose_files(saving, &self.files_dir, if saving { &name } else { "" }) {
+        let name = self.new_name();
+        for path in crate::system::choose_files(saving, &self.files_dir, if saving { &name } else if self.icc { "*.icc" } else { "" }) {
             let done = if saving { self.save(&path) } else { self.open(&path) };
             if let Err(e) = done {
                 self.overlay = Overlay::Message(String::from(if saving { "Not saved" } else { "Not opened" }), e);
@@ -488,6 +606,15 @@ impl App {
                 self.files_dir = String::from(d);
             }
         }
+    }
+
+    /// What is copied, in sRGB, so that it looks the same wherever it's pasted.
+    fn copied(&mut self) -> Image {
+        let mut i = self.doc().copy();
+        if let Some(c) = &self.matched().1 {
+            c.pixels(&mut i.px, i.w as usize);
+        }
+        i
     }
 
     fn edit_check(&mut self) -> bool {
@@ -521,9 +648,10 @@ impl App {
     /// Runs an effect over the pixels from before, and shows the result in the layer.
     pub fn preview(&mut self, p: &mut Preview) {
         p.stale = false;
+        let (primary, secondary) = (self.ink(self.primary), self.ink(self.secondary));
         let d = &self.docs[self.at];
         let area = d.selected_bounds();
-        let i = Input { px: &p.before[..], w: d.w, h: d.h, area, primary: self.primary, secondary: self.secondary };
+        let i = Input { px: &p.before[..], w: d.w, h: d.h, area, primary, secondary };
         let out = if p.built_in { Ok(crate::effects::run(EFFECTS[p.at].name, &p.values, &i)) } else { self.plugins.run(p.at, &p.values, &i) };
         let mut out = match out {
             Ok(o) => o,
@@ -631,7 +759,10 @@ impl App {
     }
 
     pub fn run_command(&mut self, c: Cmd) {
-        self.finish_text();
+        let looks = matches!(c, Cmd::Size(_) | Cmd::ZoomIn | Cmd::ZoomOut | Cmd::Fit | Cmd::Actual | Cmd::Panel | Cmd::Font(_) | Cmd::Language(_));
+        if !looks {
+            self.finish_text();
+        }
         self.note = String::new();
         match c {
             Cmd::None => {}
@@ -639,8 +770,10 @@ impl App {
             Cmd::Open => self.files(false),
             Cmd::Save => {
                 let path = self.docs[self.at].path.clone();
-                let layered = self.docs[self.at].layers.len() > 1 && !path.ends_with(".ora");
-                if path.is_empty() || layered {
+                let ext = crate::plugins::extension(&path);
+                // Not over the user's only copy with layers or frames without a word.
+                let layered = self.docs[self.at].layers.len() > 1 && !formats::layered(&ext) && !(formats::animates(&ext) && self.asked.contains(&path));
+                if path.is_empty() || layered || !formats::saves(&ext) {
                     self.files(true);
                 } else if let Err(e) = self.save(&path) {
                     self.overlay = Overlay::Message(String::from("Not saved"), e);
@@ -664,13 +797,13 @@ impl App {
             Cmd::Undo => self.doc().step_back(),
             Cmd::Redo => self.doc().step_forward(),
             Cmd::Copy => {
-                self.clip = Some(self.doc().copy());
+                self.clip = Some(self.copied());
                 self.share_clip();
                 self.note = String::from("Copied");
             }
             Cmd::Cut => {
                 if self.edit_check() {
-                    self.clip = Some(self.doc().copy());
+                    self.clip = Some(self.copied());
                     self.share_clip();
                     self.doc().fill_selection("Cut", 0);
                 }
@@ -681,7 +814,7 @@ impl App {
                 }
             }
             Cmd::FillSelection => {
-                let c = self.primary;
+                let c = self.ink(self.primary);
                 if self.edit_check() {
                     self.doc().fill_selection("Fill selection", c);
                 }
@@ -700,7 +833,11 @@ impl App {
                             }
                         }
                     }
-                    d.add_layer("Pasted layer", Some(px));
+                    let w = self.docs[self.at].w as usize;
+                    if let Some(c) = &self.matched().2 {
+                        c.pixels(&mut px, w);
+                    }
+                    self.doc().add_layer("Pasted layer", Some(px));
                     self.clip = Some(i);
                     self.tool = Tool::Move;
                 }
@@ -827,6 +964,29 @@ impl App {
                     *s = n as f32;
                 }
             }
+            Cmd::Tone => {
+                if let Some(s) = &self.docs[self.at].hdr {
+                    let t = s.tone;
+                    self.doc().save_state("HDR tone mapping");
+                    self.overlay = Overlay::Tone(t, t);
+                }
+            }
+            Cmd::Assign(k) => self.doc().assign_profile(crate::color::built_in(k)),
+            Cmd::Convert(k) => self.doc().convert_profile(crate::color::built_in(k)),
+            Cmd::ProfileFile(convert) => {
+                self.files(false);
+                self.convert = convert;
+                self.icc = true;
+            }
+            Cmd::Language(k) => {
+                crate::lang::choose(k);
+                self.ui.fonts.need(crate::lang::current());
+                if !self.ui.fonts.can(crate::lang::current()) {
+                    crate::lang::give_up();
+                    self.note = String::from("No font for this language is installed, so the interface stays in English.");
+                }
+                self.save_tools();
+            }
             Cmd::Palette(p) => self.palette = p,
             Cmd::Font(k) => {
                 self.font = k;
@@ -866,10 +1026,11 @@ impl App {
     // Tools.
 
     fn stroke(&mut self, x: f32, y: f32, right: bool) {
-        let color = if right { self.secondary } else { self.primary };
+        let color = self.ink(if right { self.secondary } else { self.primary });
         let pencil = self.tool == Tool::Pencil;
         let ink = match self.tool {
             Tool::Eraser => Ink::Erase,
+            _ if self.force.map_or(false, |f| f.1) => Ink::Erase,
             Tool::Clone => match self.source {
                 Some(s) => Ink::Clone((s.0 - x) as i32, (s.1 - y) as i32),
                 None => {
@@ -884,8 +1045,13 @@ impl App {
             _ => None,
         };
         let d = &mut self.docs[self.at];
-        let mut s = if pencil { Stroke::pencil(d, self.pencil, ink, x, y) } else { Stroke::new(d, self.brush, ink, tip, x, y) };
-        s.to(d, x, y);
+        let pressed = self.force.is_some() || self.brush.speed;
+        self.pace = 1.0;
+        let mut s = if pencil { Stroke::pencil(d, self.pencil, ink, x, y) } else if pressed { Stroke::pen(d, self.brush, ink, tip, x, y) } else { Stroke::new(d, self.brush, ink, tip, x, y) };
+        match self.force {
+            Some((f, _)) => s.press(d, x, y, f),
+            None => s.to(d, x, y),
+        }
         self.drag = Drag::Stroke(s);
     }
 
@@ -899,6 +1065,12 @@ impl App {
             return;
         }
         let paints = !matches!(self.tool, Tool::Select | Tool::SelectEllipse | Tool::Lasso | Tool::Wand | Tool::Zoom | Tool::Picker);
+        if self.live.is_some() {
+            if self.press_live(x, y) {
+                return;
+            }
+            self.finish_text();
+        }
         if self.text.is_some() {
             self.finish_text();
             if self.tool == Tool::Text {
@@ -928,7 +1100,7 @@ impl App {
                 self.drag = Drag::Pick(right);
             }
             Tool::Fill => {
-                let color = if right { self.secondary } else { self.primary };
+                let color = self.ink(if right { self.secondary } else { self.primary });
                 let d = self.doc();
                 let before = d.layers[d.active].px.clone();
                 let mask = paint::similar(&before, d.w, d.h, px, py, tolerance, joined);
@@ -983,10 +1155,8 @@ impl App {
                 self.draw_text();
             }
             _ => {
-                let (color, back) = if right { (self.secondary, self.primary) } else { (self.primary, self.secondary) };
-                let d = self.doc();
-                let before = d.layers[d.active].px.clone();
-                self.drag = Drag::Shape { before, from: p, last: Rect::empty(), color, back };
+                self.begin_live(p, right);
+                self.drag = Drag::Shape { from: p };
             }
         }
     }
@@ -994,7 +1164,10 @@ impl App {
     fn pick(&mut self, x: i32, y: i32, right: bool) {
         let d = self.doc();
         if x >= 0 && y >= 0 && x < d.w && y < d.h {
-            let c = d.composite[(y * d.w + x) as usize];
+            let mut c = d.composite[(y * d.w + x) as usize];
+            if let Some(m) = &self.matched().1 {
+                c = m.one(c);
+            }
             if right {
                 self.secondary = c;
             } else {
@@ -1031,44 +1204,14 @@ impl App {
         }
     }
 
-    /// The outline from one corner to the other. `middle` means that the first is the middle.
-    pub fn outline(&self, a: (f32, f32), b: (f32, f32), square: bool, middle: bool) -> Path {
-        let mut b = b;
+    /// A selection's outline from one corner to the other.
+    pub fn outline(&self, a: (f32, f32), b: (f32, f32), square: bool) -> Path {
         let mut p = Path::new();
-        if self.tool == Tool::Line {
-            if square {
-                // Turns by steps of 15 degrees.
-                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-                let n = (dy.atan2(dx) / 0.261_799_4).round() * 0.261_799_4;
-                let l = (dx * dx + dy * dy).sqrt();
-                b = (a.0 + l * n.cos(), a.1 + l * n.sin());
-            }
-            let a = if middle { (a.0 * 2.0 - b.0, a.1 * 2.0 - b.1) } else { a };
-            p.move_to(a.0, a.1);
-            p.line_to(b.0, b.1);
-            return p;
-        }
-        if square {
-            let l = (b.0 - a.0).abs().max((b.1 - a.1).abs());
-            b = (a.0 + if b.0 < a.0 { -l } else { l }, a.1 + if b.1 < a.1 { -l } else { l });
-        }
-        let a = if middle { (a.0 * 2.0 - b.0, a.1 * 2.0 - b.1) } else { a };
-        let (x, y) = (a.0.min(b.0).round(), a.1.min(b.1).round());
-        let (w, h) = ((a.0.max(b.0).round() - x).max(1.0), (a.1.max(b.1).round() - y).max(1.0));
-        match self.tool {
-            Tool::SelectEllipse => p.ellipse(x + w / 2.0, y + h / 2.0, w / 2.0, h / 2.0),
-            Tool::Select => p.rect(x, y, w, h),
-            _ => {
-                p = self.shape.outline(self.kind(), x, y, w, h);
-                if self.shape.angle % 360.0 != 0.0 {
-                    let (s, k) = self.shape.angle.to_radians().sin_cos();
-                    let (mx, my) = (x + w / 2.0, y + h / 2.0);
-                    for v in p.contours[0].iter_mut() {
-                        let (dx, dy) = (v.0 - mx, v.1 - my);
-                        *v = (mx + dx * k - dy * s, my + dx * s + dy * k);
-                    }
-                }
-            }
+        let (x, y, w, h) = box_of(a, b, square, false);
+        if self.tool == Tool::SelectEllipse {
+            p.ellipse(x + w / 2.0, y + h / 2.0, w / 2.0, h / 2.0);
+        } else {
+            p.rect(x, y, w, h);
         }
         p
     }
@@ -1084,8 +1227,15 @@ impl App {
                 self.hold_view();
             }
             Drag::Stroke(s) => {
+                // A fast mouse makes a thin line, as a fast pen would.
+                let far = (p.0 - s.goal.0).hypot(p.1 - s.goal.1) * self.docs[self.at].zoom;
+                self.pace += ((1.15 - far / 45.0).max(0.12).min(1.0) - self.pace) * 0.35;
                 let d = &mut self.docs[self.at];
-                s.to(d, p.0, p.1);
+                match self.force {
+                    Some((f, _)) => s.press(d, p.0, p.1, f),
+                    None if self.brush.speed => s.press(d, p.0, p.1, self.pace),
+                    None => s.to(d, p.0, p.1),
+                }
             }
             Drag::Pick(right) => {
                 let r = *right;
@@ -1097,7 +1247,7 @@ impl App {
                     points.push(p);
                     Path { contours: vec![points.clone()] }
                 } else {
-                    self.outline(*from, p, shift && !*add, false)
+                    self.outline(*from, p, shift && !*add)
                 };
                 let d = &mut self.docs[self.at];
                 let new = paint::path_mask(&path, d.w, d.h);
@@ -1132,20 +1282,15 @@ impl App {
                 *last = (dx, dy);
             }
             Drag::Gradient { before, from, swap } => {
-                let (mut a, mut b) = (self.primary, self.secondary);
+                let (mut a, mut b) = (self.ink(self.primary), self.ink(self.secondary));
                 if *swap {
                     std::mem::swap(&mut a, &mut b);
                 }
                 let kind = self.gradient;
                 paint::gradient(&mut self.docs[self.at], before, kind, *from, p, a, b);
             }
-            Drag::Shape { before, from, last, color, back } => {
-                let path = self.outline(*from, p, shift, self.ui.control);
-                let line = self.tool == Tool::Line;
-                let d = &mut self.docs[self.at];
-                paint::restore(d, before, *last);
-                *last = self.shape.draw(d, before, &path, line, *color, *back);
-            }
+            Drag::Shape { from } => self.span_live(*from, p, shift, self.ui.control),
+            Drag::Live { grip, from, points, angle } => self.drag_live(p, *grip, *from, points, *angle),
             Drag::None => {}
         }
         self.drag = drag;
@@ -1154,7 +1299,6 @@ impl App {
     fn drop_drag(&mut self) {
         let drag = std::mem::replace(&mut self.drag, Drag::None);
         let tool = self.tool;
-        let name = if tool == Tool::Line { "Line" } else { crate::shapes::KINDS[self.kind()] };
         let d = &mut self.docs[self.at];
         match drag {
             Drag::Stroke(mut s) => {
@@ -1187,7 +1331,12 @@ impl App {
                     d.save_pixels("Gradient", &before, r);
                 }
             }
-            Drag::Shape { before, last, .. } => d.save_pixels(name, &before, last),
+            Drag::Shape { .. } => {
+                // A click with no drag draws nothing.
+                if self.live.as_ref().map_or(false, |l| l.points.len() < 2) {
+                    self.live = None;
+                }
+            }
             _ => {}
         }
     }
@@ -1198,7 +1347,7 @@ impl App {
             None => return,
         };
         let size = self.text_size;
-        let color = self.primary;
+        let color = self.ink(self.primary);
         let font = match &self.loaded_font {
             Some(f) => f,
             None => &self.ui.fonts.regular,
@@ -1222,13 +1371,15 @@ impl App {
         self.text = Some(e);
     }
 
+    /// Ends what is still being typed or shaped.
     pub fn finish_text(&mut self) {
+        self.finish_live();
         if let Some(e) = &self.text {
             let empty = e.text.is_empty();
             let (before, last, at, text) = (e.before.clone(), e.last, e.at, e.text.clone());
             self.text = None;
             let size = self.text_size;
-            let color = self.primary;
+            let color = self.ink(self.primary);
             let font = match &self.loaded_font {
                 Some(f) => f,
                 None => &self.ui.fonts.regular,
@@ -1279,6 +1430,18 @@ impl App {
         }
         if !matches!(self.drag, Drag::None) {
             return;
+        }
+        if self.live.is_some() && !k.control {
+            let by = if k.shift { 10.0 } else { 1.0 };
+            match k.sym {
+                window::ENTER | window::ESCAPE => return self.finish_live(),
+                window::DELETE | window::BACKSPACE => return self.remove_live(),
+                0xff51 => return self.nudge_live(-by, 0.0),
+                0xff52 => return self.nudge_live(0.0, -by),
+                0xff53 => return self.nudge_live(by, 0.0),
+                0xff54 => return self.nudge_live(0.0, by),
+                _ => {}
+            }
         }
         let ch = char::from_u32(low).unwrap_or(' ');
         if k.control {
@@ -1343,6 +1506,7 @@ impl App {
             _ => &[],
         };
         if !group.is_empty() {
+            self.finish_text();
             let next = match group.iter().position(|t| *t == self.tool) {
                 Some(i) => (i + 1) % group.len(),
                 None => 0,
@@ -1377,9 +1541,14 @@ impl App {
                 self.ui.control = control;
                 if !matches!(self.drag, Drag::None) {
                     self.drag_to(x, y);
-                    return matches!(self.drag, Drag::Pick(_));
+                    return matches!(self.drag, Drag::Pick(_) | Drag::Live { grip: Grip::Turn, .. });
                 }
                 !self.on_canvas(x, y) || self.ui.down
+            }
+            #[cfg(windows)]
+            Event::Pen(force, eraser) => {
+                self.force = if force < 0.0 { None } else { Some((force, eraser)) };
+                false
             }
             Event::Leave => {
                 if matches!(self.drag, Drag::None) && !self.ui.down {
@@ -1496,8 +1665,11 @@ impl App {
     pub fn frame(&mut self) {
         for _ in 0..3 {
             self.ui.again = false;
+            self.sync_live();
             crate::view::draw(self);
             self.ui.end();
+            // The panels may have changed how the shape looks.
+            self.ui.again |= self.sync_live();
             if !self.ui.again {
                 break;
             }
@@ -1567,7 +1739,7 @@ impl App {
                 self.ants += 1;
                 if !full && self.menu.is_none() && matches!(self.overlay, Overlay::None) {
                     let b = self.docs[self.at].selected_bounds();
-                    let r = self.to_screen(b);
+                    let r = if self.live.is_some() { self.view } else { self.to_screen(b) };
                     crate::view::canvas(self, r);
                     area = area.union(&r);
                 }
@@ -1674,7 +1846,7 @@ impl Files {
                         let name = String::from(e.file_name().to_string_lossy());
                         let ext = crate::plugins::extension(&name);
                         let dir = e.path().is_dir();
-                        if !name.starts_with('.') && (dir || ["png", "jpg", "jpeg", "bmp", "ora"].contains(&ext.as_str())) {
+                        if !name.starts_with('.') && (dir || formats::opens(&ext) || matches!(ext.as_str(), "icc" | "icm")) {
                             self.list.push((name, dir));
                         }
                     }

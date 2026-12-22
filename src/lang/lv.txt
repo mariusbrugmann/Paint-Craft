@@ -1,0 +1,34 @@
+Fails|Rediģēt|Skats|Attēls|Slāņi|Korekcijas|Efekti|Spraudņi
+Jauns|Atvērt|Saglabāt|Saglabāt kā|Aizvērt attēlu|Par Paint-Craft|Iziet
+Atsaukt|Atcelt atsaukšanu|Izgriezt|Kopēt|Ielīmēt kā jaunu slāni|Ielīmēt kā jaunu attēlu|Dzēst atlasi|Aizpildīt atlasi|Atlasīt visu|Noņemt atlasi|Apvērst atlasi
+Tuvināt|Tālināt|Ietilpināt logā|Faktiskais izmērs|Slēpt otas un formas opcijas|Rādīt otas un formas opcijas|Valoda|Kā sistēmā
+Apgriezt pēc atlases|Mainīt izmēru|Audekla izmērs|Pagriezt pa labi|Pagriezt pa kreisi|Apmest horizontāli|Apmest vertikāli|Apvienot vienā slānī
+Krāsu profils|HDR toņu kartēšana|Tagad: {}|Piešķirt {}|Piešķirt no faila|Pārvērst par {}|Pārvērst par faila profilu
+Pievienot slāni|Dublēt slāni|Dzēst slāni|Sapludināt ar slāni zemāk|Pārvietot slāni augšup|Pārvietot slāni lejup|Pārdēvēt slāni
+Spraudņu efektu vēl nav|Pārlādēt spraudņus|Par spraudņiem
+Taisnstūra atlase|Elipses atlase|Laso|Burvju nūjiņa|Pārvietot pikseļus|Roka|Tālummaiņa|Pipete|Ota|Zīmulis
+Dzēšgumija|Klonēšanas zīmogs|Krāsas spainis|Krāsu pāreja|Teksts|Līnija|Taisnstūris|Elipse|Trīsstūris|Citas formas
+Izmērs|Platums|Augstums|Cietība|Necaurredzamība|Plūsma|Atstarpe|Leņķis|Apaļums|Nogludināšana|Izkliede
+Mainīgs izmērs|Mainīgs leņķis|Mainīga plūsma|Papīra grauds|Griezties līdzi vilcienam|Gludas malas
+Pildspalvas spiediens maina|Neko|Abus|Vismazāk|Peles ātrums kā spiediens
+Otas gals|Forma|Gals|Dinamika|Izliekums|Caur punktiem|Punktu virzienā
+Bultu gali|Nav|Bez bultas|Sākums|Beigas|Gali|Plakans|Apaļš|Kvadrātveida|Stūri|Noapaļoti|Nošķelti|Stūra izmērs
+Stari|Malas|Dziļums|Biezums|Kontūras novietojums|Centrs|Iekšpusē|Ārpusē|Pagriešana
+Līnijas stils|Nepārtraukta|Svītra|Punkts|Jaukta|Kontūra|Aizpildīts
+Pielaide|Tikai savienotie pikseļi|Lineāra|Radiāla|Rombs|Koniska|Parastie izmēri
+Pielāgota ota|Atiestatīt|Slēpt šo paneli|Slēpt opciju paneli|Citas opcijas
+Primārā krāsa|Sekundārā krāsa|Apmainīt krāsas|Noklusējums|Spilgtums|Sapludināšana|Sapludināšanas režīms|Vēsture|Atvērt attēlu
+Rādīt vai slēpt|Slāņa necaurredzamība|Slāņa redzamība|Fons|Slānis {}|Bez nosaukuma {}
+Labi|Atcelt|Aizvērt|Lietot|Izveidot|Aizstāt|Nesaglabāt
+Jauns attēls|Mainīt attēla izmēru|Saglabāt proporcijas|Nogludināt (izslēdziet pikseļu mākslai)|Balts|Caurspīdīgs
+Vai saglabāt darbu?|{} satur nesaglabātas izmaiņas.|{} jau pastāv.|Tas ir par lielu.
+Saglabāšanas opcijas|Kvalitāte|Izveidot animāciju, kur katrs slānis ir kadrs|Milisekundes uz kadru|Saglabāt visu gaismas diapazonu (HDR)|Saspiest (mazāks, bet ne precīzs)
+Ekspozīcija|Detaļas gaišajos toņos|Nosaukums|Mapi augstāk|Šeit nav mapju vai attēlu.|Attēlu redaktors ar slāņiem, rakstīts valodā Rust.
+Nav saglabāts|Nav atvērts|Nokopēts|Ielīmēts slānis|Atvērts: {}|Saglabāts: {}|Atlasīt|Pārvietot slāni
+Kreisā poga krāso ar primāro krāsu, labā ar sekundāro.|Velciet turus, lai mainītu formu. Shift saglabā proporcijas. Enter pabeidz, Del noņem.|Velciet punktu, lai izliektu līniju. Ctrl+klikšķis pievieno punktu. Enter pabeidz, Del noņem.
+Gaisma|Krāsa|Radoši|Mākslinieciski|Izpludināšana|Deformēšana|Troksnis|Fotoattēls|Atveide|Stilizēšana
+Automātiski līmeņi|Melnbalts|Spilgtums / Kontrasts|Nokrāsa / Piesātinājums|Apvērst krāsas|Līmeņi|Posterizēt|Sēpija|Temperatūra / Tonis|Slieksnis
+Automātisks kontrasts|Ēnas / Gaišie toņi|Toņu līkne|Automātisks baltā balanss|Krāsu balanss|Aizstāt krāsu|Dzīvīgums
+Gausa izpludināšana|Kustības izpludināšana|Asināt|Vinjete|Krītoša ēna|Reljefs|Mākoņi|Pikselēt|Eļļas glezna|Zīmuļa skice|Akvarelis
+Noņemt sarkanās acis|Mazināt troksni|Pievienot troksni|Vitrāža|Spogulis|Perspektīva|Sena fotogrāfija|Filmas grauds
+Kontrasts|Nokrāsa|Piesātinājums|Gaišums|Daudzums|Stiprums|Rādiuss|Attālums|Mērogs|Sarkans|Zaļš|Zils|Ēnas|Vidējie toņi|Gaišie toņi|Maigums

@@ -1,0 +1,34 @@
+Bestand|Bewerken|Beeld|Afbeelding|Lagen|Aanpassingen|Effecten|Plug-ins
+Nieuw|Openen|Opslaan|Opslaan als|Afbeelding sluiten|Over Paint-Craft|Afsluiten
+Ongedaan maken|Opnieuw|Knippen|Kopiëren|Plakken als nieuwe laag|Plakken als nieuwe afbeelding|Selectie wissen|Selectie vullen|Alles selecteren|Selectie opheffen|Selectie omkeren
+Inzoomen|Uitzoomen|Aan venster aanpassen|Ware grootte|Penseel- en vormopties verbergen|Penseel- en vormopties tonen|Taal|Zoals het systeem
+Bijsnijden tot selectie|Formaat wijzigen|Canvasgrootte|Rechtsom draaien|Linksom draaien|Horizontaal spiegelen|Verticaal spiegelen|Samenvoegen tot één laag
+Kleurprofiel|HDR-toonmapping|Nu: {}|{} toewijzen|Toewijzen uit bestand|Omzetten naar {}|Omzetten naar dat van een bestand
+Laag toevoegen|Laag dupliceren|Laag verwijderen|Samenvoegen met laag eronder|Laag omhoog|Laag omlaag|Laag hernoemen
+Nog geen plug-ineffecten|Plug-ins opnieuw laden|Over plug-ins
+Rechthoekselectie|Ellipsselectie|Lasso|Toverstaf|Pixels verplaatsen|Hand|Zoom|Pipet|Penseel|Potlood
+Gum|Kloonstempel|Verfemmer|Kleurverloop|Tekst|Lijn|Rechthoek|Ellips|Driehoek|Meer vormen
+Grootte|Breedte|Hoogte|Hardheid|Dekking|Stroom|Tussenruimte|Hoek|Rondheid|Afvlakking|Spreiding
+Grootte variëren|Hoek variëren|Stroom variëren|Papierkorrel|Meedraaien met de streek|Vloeiende randen
+Pendruk verandert|Niets|Beide|Minimum|Muissnelheid als druk
+Kwast|Vorm|Punt|Dynamiek|Buiging|Door punten|Naar punten toe
+Pijlpunten|Geen|Geen pijl|Begin|Einde|Uiteinden|Plat|Rond|Vierkant|Hoeken|Afgerond|Afgesneden|Hoekgrootte
+Punten|Zijden|Diepte|Dikte|Plaats van omtrek|Midden|Binnen|Buiten|Draaiing
+Lijnstijl|Doorgetrokken|Streep|Stip|Gemengd|Omtrek|Gevuld
+Tolerantie|Alleen aangrenzende pixels|Lineair|Radiaal|Ruit|Conisch|Gangbare formaten
+Eigen penseel|Terugzetten|Dit paneel verbergen|Optiepaneel verbergen|Meer opties
+Primaire kleur|Secundaire kleur|Kleuren wisselen|Standaard|Helderheid|Mengen|Mengmodus|Geschiedenis|Afbeelding openen
+Tonen of verbergen|Laagdekking|Zichtbaarheid van laag|Achtergrond|Laag {}|Naamloos {}
+OK|Annuleren|Sluiten|Toepassen|Maken|Vervangen|Niet opslaan
+Nieuwe afbeelding|Afbeeldingsformaat wijzigen|Verhoudingen behouden|Vloeiend (uit voor pixelart)|Wit|Transparant
+Uw werk opslaan?|{} bevat wijzigingen die niet zijn opgeslagen.|{} bestaat al.|Dat is te groot.
+Opslagopties|Kwaliteit|Animatie maken, met een laag per beeld|Milliseconden per beeld|Volledig lichtbereik behouden (HDR)|Comprimeren (kleiner, maar niet exact)
+Belichting|Detail in hooglichten|Naam|Map omhoog|Hier zijn geen mappen of afbeeldingen.|Een afbeeldingseditor met lagen, geschreven in Rust.
+Niet opgeslagen|Niet geopend|Gekopieerd|Geplakte laag|{} geopend|{} opgeslagen|Selecteren|Laag verplaatsen
+De linkerknop schildert met de primaire kleur, de rechterknop met de secundaire.|Sleep de grepen om de vorm te wijzigen. Shift behoudt de verhoudingen. Enter voltooit, Del verwijdert.|Sleep een punt om de lijn te buigen. Ctrl+klik voegt een punt toe. Enter voltooit, Del verwijdert.
+Licht|Kleur|Creatief|Artistiek|Vervagen|Vervormen|Ruis|Foto|Renderen|Stileren
+Automatische niveaus|Zwart-wit|Helderheid / Contrast|Kleurtoon / Verzadiging|Kleuren omkeren|Niveaus|Posteriseren|Sepia|Temperatuur / Tint|Drempelwaarde
+Automatisch contrast|Schaduwen / Hooglichten|Toonkromme|Automatische witbalans|Kleurbalans|Kleur vervangen|Levendigheid
+Gaussiaans vervagen|Bewegingsonscherpte|Verscherpen|Vignet|Slagschaduw|Reliëf|Wolken|Pixelen|Olieverf|Potloodschets|Aquarel
+Rode ogen verwijderen|Ruis verminderen|Ruis toevoegen|Glas-in-lood|Spiegel|Perspectief|Oude foto|Filmkorrel
+Contrast|Kleurtoon|Verzadiging|Lichtheid|Hoeveelheid|Sterkte|Straal|Afstand|Schaal|Rood|Groen|Blauw|Schaduwen|Middentonen|Hooglichten|Zachtheid

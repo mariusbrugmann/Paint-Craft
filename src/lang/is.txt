@@ -1,0 +1,34 @@
+Skrá|Breyta|Skoða|Mynd|Lög|Stillingar|Brellur|Viðbætur
+Nýtt|Opna|Vista|Vista sem|Loka mynd|Um Paint-Craft|Hætta
+Afturkalla|Endurgera|Klippa|Afrita|Líma sem nýtt lag|Líma sem nýja mynd|Eyða vali|Fylla val|Velja allt|Afvelja|Snúa vali við
+Stækka|Minnka|Passa í glugga|Raunstærð|Fela valkosti bursta og forma|Sýna valkosti bursta og forma|Tungumál|Sama og kerfið
+Skera að vali|Breyta stærð|Stærð striga|Snúa til hægri|Snúa til vinstri|Spegla lárétt|Spegla lóðrétt|Fletja saman
+Litasnið|HDR-tónvörpun|Nú: {}|Úthluta {}|Úthluta úr skrá|Umbreyta í {}|Umbreyta í snið skrár
+Bæta við lagi|Tvöfalda lag|Eyða lagi|Sameina laginu fyrir neðan|Færa lag upp|Færa lag niður|Endurnefna lag
+Engar viðbótarbrellur enn|Endurhlaða viðbætur|Um viðbætur
+Ferhyrningsval|Sporöskjuval|Snaraval|Töfrasproti|Færa díla|Hliðra|Aðdráttur|Litaplokkari|Málningarbursti|Blýantur
+Strokleður|Klónunarstimpill|Málningarfata|Litstigull|Texti|Lína|Ferhyrningur|Sporaskja|Þríhyrningur|Fleiri form
+Stærð|Breidd|Hæð|Harka|Þekja|Flæði|Bil|Horn|Kringla|Jöfnun|Dreifing
+Breytileg stærð|Breytilegt horn|Breytilegt flæði|Pappírsáferð|Snúa með strokunni|Mjúkar brúnir
+Þrýstingur penna breytir|Engu|Báðum|Minnst|Hraði músar sem þrýstingur
+Bursti|Form|Oddur|Hreyfing|Sveigja|Gegnum punkta|Í átt að punktum
+Örvaroddar|Engir|Engin ör|Upphaf|Endir|Endar|Flatt|Kringlótt|Ferkantað|Hornin|Rúnnuð|Sneidd|Stærð horna
+Oddar|Hliðar|Dýpt|Þykkt|Staða útlínu|Miðja|Innan|Utan|Snúningur
+Línugerð|Heil|Strik|Punktur|Blandað|Útlína|Fyllt
+Vikmörk|Aðeins samliggjandi dílar|Línulegt|Geislað|Tígull|Keilulaga|Algengar stærðir
+Eigin bursti|Endurstilla|Fela þetta spjald|Fela valkostaspjaldið|Fleiri valkostir
+Aðallitur|Aukalitur|Víxla litum|Sjálfgefið|Birta|Blöndun|Blöndunarhamur|Ferill|Opna mynd
+Sýna eða fela|Þekja lags|Sýnileiki lags|Bakgrunnur|Lag {}|Ónefnt {}
+Í lagi|Hætta við|Loka|Beita|Búa til|Skipta út|Ekki vista
+Ný mynd|Breyta stærð myndar|Halda hlutföllum|Mýkja (slökkt fyrir dílalist)|Hvítt|Gegnsætt
+Vista verkið?|{} er með óvistaðar breytingar.|{} er þegar til.|Þetta er of stórt.
+Vistunarvalkostir|Gæði|Búa til hreyfimynd, með lagi fyrir hvern ramma|Millisekúndur á ramma|Halda öllu ljóssviðinu (HDR)|Þjappa (minna, en ekki nákvæmt)
+Lýsing|Smáatriði í hálýsingu|Heiti|Upp um möppu|Hér eru engar möppur eða myndir.|Myndvinnsluforrit með lögum, skrifað í Rust.
+Ekki vistað|Ekki opnað|Afritað|Límt lag|Opnaði {}|Vistaði {}|Velja|Færa lag
+Vinstri hnappur málar með aðallitnum, hægri með aukalitnum.|Dragðu í handföngin til að breyta forminu. Shift heldur hlutföllum. Enter lýkur, Del fjarlægir.|Dragðu í punkt til að sveigja línuna. Ctrl+smellur bætir við punkti. Enter lýkur, Del fjarlægir.
+Ljós|Litur|Skapandi|Listrænt|Móða|Afmynda|Suð|Ljósmynd|Myndgera|Stílfæra
+Sjálfvirk litstig|Svarthvítt|Birta / Birtuskil|Litblær / Mettun|Umsnúa litum|Litstig|Fækka litum|Brúntóna|Hitastig / Blær|Þröskuldur
+Sjálfvirk birtuskil|Skuggar / Hálýsing|Tónkúrfa|Sjálfvirk hvítjöfnun|Litajafnvægi|Skipta út lit|Líflegir litir
+Gauss-móða|Hreyfimóða|Skerpa|Dökkir jaðrar|Fallskuggi|Upphleypt|Ský|Dílagera|Olíumálverk|Blýantsskissa|Vatnslitir
+Fjarlægja rauð augu|Minnka suð|Bæta við suði|Steindur gluggi|Spegill|Fjarvídd|Gömul ljósmynd|Filmukorn
+Birtuskil|Litblær|Mettun|Ljósleiki|Magn|Styrkur|Geisli|Fjarlægð|Kvarði|Rauður|Grænn|Blár|Skuggar|Miðtónar|Hálýsing|Mýkt

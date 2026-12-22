@@ -1,0 +1,34 @@
+Plik|Edycja|Widok|Obraz|Warstwy|Korekty|Efekty|Wtyczki
+Nowy|Otwórz|Zapisz|Zapisz jako|Zamknij obraz|O programie Paint-Craft|Zakończ
+Cofnij|Ponów|Wytnij|Kopiuj|Wklej jako nową warstwę|Wklej jako nowy obraz|Wyczyść zaznaczenie|Wypełnij zaznaczenie|Zaznacz wszystko|Usuń zaznaczenie|Odwróć zaznaczenie
+Powiększ|Pomniejsz|Dopasuj do okna|Rzeczywisty rozmiar|Ukryj opcje pędzla i kształtu|Pokaż opcje pędzla i kształtu|Język|Jak w systemie
+Przytnij do zaznaczenia|Zmień rozmiar|Rozmiar płótna|Obróć w prawo|Obróć w lewo|Odbij w poziomie|Odbij w pionie|Spłaszcz
+Profil kolorów|Mapowanie tonów HDR|Teraz: {}|Przypisz {}|Przypisz z pliku|Konwertuj na {}|Konwertuj na profil z pliku
+Dodaj warstwę|Powiel warstwę|Usuń warstwę|Scal z warstwą poniżej|Przenieś warstwę wyżej|Przenieś warstwę niżej|Zmień nazwę warstwy
+Brak efektów z wtyczek|Wczytaj wtyczki ponownie|O wtyczkach
+Zaznaczenie prostokątne|Zaznaczenie eliptyczne|Lasso|Magiczna różdżka|Przesuń piksele|Przesuwanie widoku|Lupa|Próbnik kolorów|Pędzel|Ołówek
+Gumka|Stempel klonujący|Wiadro z farbą|Gradient|Tekst|Linia|Prostokąt|Elipsa|Trójkąt|Więcej kształtów
+Rozmiar|Szerokość|Wysokość|Twardość|Krycie|Przepływ|Odstępy|Kąt|Okrągłość|Wygładzanie|Rozproszenie
+Zmienny rozmiar|Zmienny kąt|Zmienny przepływ|Ziarno papieru|Obracaj z pociągnięciem|Gładkie krawędzie
+Nacisk pióra zmienia|Nic|Oba|Najmniej|Szybkość myszy jako nacisk
+Końcówka pędzla|Kształt|Końcówka|Dynamika|Wygięcie|Przez punkty|W stronę punktów
+Groty strzałek|Brak|Bez strzałki|Początek|Koniec|Zakończenia|Płaskie|Okrągłe|Kwadratowe|Narożniki|Zaokrąglone|Ścięte|Rozmiar narożnika
+Ramiona|Boki|Głębokość|Grubość|Położenie konturu|Środek|Wewnątrz|Na zewnątrz|Obrót
+Styl linii|Ciągła|Kreska|Kropka|Mieszana|Kontur|Wypełniony
+Tolerancja|Tylko połączone piksele|Liniowy|Promienisty|Romb|Stożkowy|Typowe rozmiary
+Własny pędzel|Przywróć domyślne|Ukryj ten panel|Ukryj panel opcji|Więcej opcji
+Kolor podstawowy|Kolor dodatkowy|Zamień kolory|Domyślne|Jasność|Mieszanie|Tryb mieszania|Historia|Otwórz obraz
+Pokaż lub ukryj|Krycie warstwy|Widoczność warstwy|Tło|Warstwa {}|Bez nazwy {}
+OK|Anuluj|Zamknij|Zastosuj|Utwórz|Zastąp|Nie zapisuj
+Nowy obraz|Zmień rozmiar obrazu|Zachowaj proporcje|Wygładź (wyłącz dla pixel artu)|Biały|Przezroczysty
+Zapisać pracę?|{} zawiera niezapisane zmiany.|{} już istnieje.|To jest za duże.
+Opcje zapisu|Jakość|Utwórz animację, w której każda warstwa to klatka|Milisekundy na klatkę|Zachowaj pełny zakres światła (HDR)|Kompresuj (mniejszy, ale niedokładny)
+Ekspozycja|Szczegóły w światłach|Nazwa|Folder wyżej|Nie ma tu folderów ani obrazów.|Edytor obrazów z warstwami, napisany w języku Rust.
+Nie zapisano|Nie otwarto|Skopiowano|Wklejona warstwa|Otwarto {}|Zapisano {}|Zaznacz|Przenieś warstwę
+Lewy przycisk maluje kolorem podstawowym, prawy dodatkowym.|Przeciągnij uchwyty, aby zmienić kształt. Shift zachowuje proporcje. Enter kończy, Del usuwa.|Przeciągnij punkt, aby wygiąć linię. Ctrl+kliknięcie dodaje punkt. Enter kończy, Del usuwa.
+Światło|Kolor|Kreatywne|Artystyczne|Rozmycia|Zniekształcenia|Szum|Zdjęcie|Renderowanie|Stylizacja
+Automatyczne poziomy|Czarno-biały|Jasność / Kontrast|Odcień / Nasycenie|Odwróć kolory|Poziomy|Posteryzacja|Sepia|Temperatura / Tinta|Próg
+Automatyczny kontrast|Cienie / Światła|Krzywa tonalna|Automatyczny balans bieli|Balans kolorów|Zamień kolor|Jaskrawość
+Rozmycie gaussowskie|Rozmycie ruchu|Wyostrz|Winieta|Cień|Płaskorzeźba|Chmury|Pikseluj|Obraz olejny|Szkic ołówkiem|Akwarela
+Usuń efekt czerwonych oczu|Zmniejsz szum|Dodaj szum|Witraż|Lustro|Perspektywa|Stare zdjęcie|Ziarno filmu
+Kontrast|Odcień|Nasycenie|Jasność barwy|Ilość|Siła|Promień|Odległość|Skala|Czerwony|Zielony|Niebieski|Cienie|Półcienie|Światła|Miękkość

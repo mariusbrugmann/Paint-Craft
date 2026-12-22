@@ -1,0 +1,34 @@
+Tệp|Chỉnh sửa|Xem|Ảnh|Lớp|Điều chỉnh|Hiệu ứng|Phần bổ trợ
+Mới|Mở|Lưu|Lưu thành|Đóng ảnh|Giới thiệu Paint-Craft|Thoát
+Hoàn tác|Làm lại|Cắt|Sao chép|Dán thành lớp mới|Dán thành ảnh mới|Xóa vùng chọn|Tô vùng chọn|Chọn tất cả|Bỏ chọn|Đảo vùng chọn
+Phóng to|Thu nhỏ|Vừa cửa sổ|Kích thước thực|Ẩn tùy chọn cọ và hình|Hiện tùy chọn cọ và hình|Ngôn ngữ|Giống hệ thống
+Cắt theo vùng chọn|Đổi kích thước|Kích thước khung vẽ|Xoay phải|Xoay trái|Lật ngang|Lật dọc|Gộp thành một lớp
+Hồ sơ màu|Ánh xạ tông HDR|Hiện tại: {}|Gán {}|Gán từ tệp|Chuyển sang {}|Chuyển sang hồ sơ của tệp
+Thêm lớp|Nhân đôi lớp|Xóa lớp|Gộp với lớp dưới|Chuyển lớp lên|Chuyển lớp xuống|Đổi tên lớp
+Chưa có hiệu ứng bổ trợ|Tải lại phần bổ trợ|Giới thiệu phần bổ trợ
+Chọn hình chữ nhật|Chọn hình elip|Chọn tự do|Đũa thần|Di chuyển điểm ảnh|Kéo khung nhìn|Thu phóng|Lấy màu|Cọ vẽ|Bút chì
+Tẩy|Dấu nhân bản|Thùng sơn|Chuyển màu|Văn bản|Đường thẳng|Hình chữ nhật|Hình elip|Hình tam giác|Hình khác
+Kích thước|Chiều rộng|Chiều cao|Độ cứng|Độ đục|Lưu lượng|Khoảng cách|Góc|Độ tròn|Làm mượt|Phân tán
+Thay đổi kích thước|Thay đổi góc|Thay đổi lưu lượng|Vân giấy|Xoay theo nét vẽ|Cạnh mượt
+Lực nhấn bút thay đổi|Không gì cả|Cả hai|Nhẹ nhất|Tốc độ chuột làm lực nhấn
+Cọ|Hình|Đầu cọ|Động lực|Uốn cong|Qua các điểm|Hướng tới các điểm
+Đầu mũi tên|Không có|Không mũi tên|Đầu|Cuối|Hai đầu|Phẳng|Tròn|Vuông|Các góc|Bo tròn|Vát|Kích thước góc
+Số cánh|Số cạnh|Độ sâu|Độ dày|Vị trí đường viền|Giữa|Bên trong|Bên ngoài|Xoay
+Kiểu đường|Liền|Gạch|Chấm|Hỗn hợp|Đường viền|Tô đặc
+Dung sai|Chỉ các điểm ảnh liền kề|Tuyến tính|Tỏa tròn|Hình thoi|Hình nón|Kích thước thường dùng
+Cọ tùy chỉnh|Đặt lại|Ẩn bảng này|Ẩn bảng tùy chọn|Tùy chọn khác
+Màu chính|Màu phụ|Hoán đổi màu|Mặc định|Độ sáng|Hòa trộn|Chế độ hòa trộn|Lịch sử|Mở ảnh
+Hiện hoặc ẩn|Độ đục của lớp|Hiển thị lớp|Nền|Lớp {}|Chưa đặt tên {}
+OK|Hủy|Đóng|Áp dụng|Tạo|Thay thế|Không lưu
+Ảnh mới|Đổi kích thước ảnh|Giữ tỷ lệ|Làm mượt (tắt với tranh pixel)|Trắng|Trong suốt
+Lưu công việc của bạn?|{} có thay đổi chưa được lưu.|{} đã tồn tại.|Như vậy là quá lớn.
+Tùy chọn lưu|Chất lượng|Tạo ảnh động, mỗi lớp là một khung hình|Mili giây mỗi khung hình|Giữ toàn bộ dải sáng (HDR)|Nén (nhỏ hơn, nhưng không chính xác)
+Phơi sáng|Chi tiết vùng sáng|Tên|Lên một thư mục|Không có thư mục hay ảnh nào ở đây.|Trình chỉnh sửa ảnh có lớp, viết bằng Rust.
+Chưa lưu|Chưa mở|Đã sao chép|Lớp đã dán|Đã mở {}|Đã lưu {}|Chọn|Di chuyển lớp
+Nút trái vẽ bằng màu chính, nút phải vẽ bằng màu phụ.|Kéo các tay nắm để thay đổi hình. Shift giữ tỷ lệ. Enter để kết thúc, Del để xóa.|Kéo một điểm để uốn đường. Ctrl+nhấp để thêm điểm. Enter để kết thúc, Del để xóa.
+Ánh sáng|Màu|Sáng tạo|Nghệ thuật|Làm mờ|Biến dạng|Nhiễu|Ảnh chụp|Kết xuất|Cách điệu
+Tự động cân mức|Đen trắng|Độ sáng / Tương phản|Sắc độ / Bão hòa|Đảo màu|Mức|Giảm số màu|Nâu đỏ|Nhiệt độ / Sắc thái|Ngưỡng
+Tự động tương phản|Vùng tối / Vùng sáng|Đường cong tông|Tự động cân bằng trắng|Cân bằng màu|Thay màu|Độ rực
+Làm mờ Gauss|Làm mờ chuyển động|Làm sắc nét|Tối góc|Đổ bóng|Chạm nổi|Mây|Tạo ô điểm ảnh|Tranh sơn dầu|Phác thảo bút chì|Màu nước
+Xóa mắt đỏ|Giảm nhiễu|Thêm nhiễu|Kính màu|Gương|Phối cảnh|Ảnh cũ|Hạt phim
+Tương phản|Sắc độ|Bão hòa|Độ sáng màu|Lượng|Cường độ|Bán kính|Độ dài|Tỷ lệ|Đỏ|Lục|Lam|Vùng tối|Tông giữa|Vùng sáng|Độ mềm

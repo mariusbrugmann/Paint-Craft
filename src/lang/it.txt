@@ -1,0 +1,34 @@
+File|Modifica|Visualizza|Immagine|Livelli|Regolazioni|Effetti|Plugin
+Nuovo|Apri|Salva|Salva con nome|Chiudi immagine|Informazioni su Paint-Craft|Esci
+Annulla azione|Ripeti|Taglia|Copia|Incolla come nuovo livello|Incolla come nuova immagine|Cancella selezione|Riempi selezione|Seleziona tutto|Deseleziona|Inverti selezione
+Ingrandisci|Riduci|Adatta alla finestra|Dimensioni reali|Nascondi opzioni pennello e forma|Mostra opzioni pennello e forma|Lingua|Come il sistema
+Ritaglia alla selezione|Ridimensiona|Dimensioni area di lavoro|Ruota a destra|Ruota a sinistra|Rifletti in orizzontale|Rifletti in verticale|Appiattisci
+Profilo colore|Mappatura dei toni HDR|Attuale: {}|Assegna {}|Assegna da un file|Converti in {}|Converti in quello di un file
+Aggiungi livello|Duplica livello|Elimina livello|Unisci al livello inferiore|Sposta livello su|Sposta livello giù|Rinomina livello
+Ancora nessun effetto dei plugin|Ricarica plugin|Informazioni sui plugin
+Selezione rettangolare|Selezione ellittica|Lazo|Bacchetta magica|Sposta pixel|Mano|Zoom|Contagocce|Pennello|Matita
+Gomma|Timbro clone|Secchiello|Sfumatura|Testo|Linea|Rettangolo|Ellisse|Triangolo|Altre forme
+Dimensione|Larghezza|Altezza|Durezza|Opacità|Flusso|Spaziatura|Angolo|Rotondità|Levigatura|Dispersione
+Varia dimensione|Varia angolo|Varia flusso|Grana della carta|Ruota con il tratto|Bordi morbidi
+La pressione della penna cambia|Niente|Entrambi|Minimo|Velocità del mouse come pressione
+Setola|Forma|Punta|Dinamica|Curvatura|Attraverso i punti|Verso i punti
+Punte di freccia|Nessuna|Senza freccia|Inizio|Fine|Estremità|Piatto|Rotondo|Quadrato|Angoli|Arrotondato|Smussato|Dimensione angoli
+Punte|Lati|Profondità|Spessore|Posizione del contorno|Centro|Dentro|Fuori|Rotazione
+Stile linea|Continua|Tratto|Punto|Mista|Contorno|Pieno
+Tolleranza|Solo pixel contigui|Lineare|Radiale|Rombo|Conico|Dimensioni comuni
+Pennello personalizzato|Ripristina|Nascondi questo pannello|Nascondi il pannello delle opzioni|Altre opzioni
+Colore primario|Colore secondario|Scambia colori|Predefinito|Luminosità|Fusione|Metodo di fusione|Cronologia|Apri immagine
+Mostra o nascondi|Opacità livello|Visibilità livello|Sfondo|Livello {}|Senza titolo {}
+OK|Annulla|Chiudi|Applica|Crea|Sostituisci|Non salvare
+Nuova immagine|Ridimensiona immagine|Mantieni proporzioni|Leviga (disattiva per la pixel art)|Bianco|Trasparente
+Salvare il lavoro?|{} contiene modifiche non salvate.|{} esiste già.|È troppo grande.
+Opzioni di salvataggio|Qualità|Crea un'animazione, con un livello per fotogramma|Millisecondi per fotogramma|Mantieni l'intera gamma di luce (HDR)|Comprimi (più piccolo, ma non esatto)
+Esposizione|Dettaglio nelle alte luci|Nome|Cartella superiore|Qui non ci sono cartelle né immagini.|Un editor di immagini a livelli, scritto in Rust.
+Non salvato|Non aperto|Copiato|Livello incollato|{} aperto|{} salvato|Seleziona|Sposta livello
+Il pulsante sinistro dipinge con il colore primario, il destro con il secondario.|Trascina le maniglie per cambiare la forma. Maiusc mantiene le proporzioni. Invio termina, Canc rimuove.|Trascina un punto per curvare la linea. Ctrl+clic aggiunge un punto. Invio termina, Canc rimuove.
+Luce|Colore|Creativo|Artistico|Sfocature|Distorsione|Disturbo|Foto|Rendering|Stilizza
+Livelli automatici|Bianco e nero|Luminosità / Contrasto|Tonalità / Saturazione|Inverti colori|Livelli tonali|Posterizza|Seppia|Temperatura / Tinta|Soglia
+Contrasto automatico|Ombre / Alte luci|Curva dei toni|Bilanciamento del bianco automatico|Bilanciamento colore|Sostituisci colore|Vividezza
+Sfocatura gaussiana|Sfocatura movimento|Nitidezza|Vignettatura|Ombra esterna|Rilievo|Nuvole|Effetto pixel|Pittura a olio|Schizzo a matita|Acquerello
+Rimuovi occhi rossi|Riduci disturbo|Aggiungi disturbo|Vetrata|Specchio|Prospettiva|Foto antica|Grana della pellicola
+Contrasto|Tonalità|Saturazione|Chiarezza|Quantità|Intensità|Raggio|Distanza|Scala|Rosso|Verde|Blu|Ombre|Mezzitoni|Alte luci|Morbidezza

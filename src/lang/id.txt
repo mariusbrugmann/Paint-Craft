@@ -1,0 +1,34 @@
+Berkas|Sunting|Tampilan|Gambar|Lapisan|Penyesuaian|Efek|Plugin
+Baru|Buka|Simpan|Simpan sebagai|Tutup gambar|Tentang Paint-Craft|Keluar
+Urungkan|Ulangi|Potong|Salin|Tempel sebagai lapisan baru|Tempel sebagai gambar baru|Hapus seleksi|Isi seleksi|Pilih semua|Batalkan seleksi|Balikkan seleksi
+Perbesar|Perkecil|Paskan ke jendela|Ukuran sebenarnya|Sembunyikan opsi kuas dan bentuk|Tampilkan opsi kuas dan bentuk|Bahasa|Sama dengan sistem
+Pangkas ke seleksi|Ubah ukuran|Ukuran kanvas|Putar ke kanan|Putar ke kiri|Balik horizontal|Balik vertikal|Ratakan
+Profil warna|Pemetaan nada HDR|Sekarang: {}|Tetapkan {}|Tetapkan dari berkas|Konversi ke {}|Konversi ke profil berkas
+Tambah lapisan|Gandakan lapisan|Hapus lapisan|Gabung dengan lapisan di bawah|Naikkan lapisan|Turunkan lapisan|Ganti nama lapisan
+Belum ada efek plugin|Muat ulang plugin|Tentang plugin
+Seleksi persegi panjang|Seleksi elips|Laso|Tongkat ajaib|Pindahkan piksel|Geser|Zum|Pemilih warna|Kuas|Pensil
+Penghapus|Stempel klon|Ember cat|Gradien|Teks|Garis|Persegi panjang|Elips|Segitiga|Bentuk lainnya
+Ukuran|Lebar|Tinggi|Kekerasan|Opasitas|Aliran|Jarak antartitik|Sudut|Kebulatan|Penghalusan|Sebaran
+Variasi ukuran|Variasi sudut|Variasi aliran|Serat kertas|Berputar mengikuti goresan|Tepi halus
+Tekanan pena mengubah|Tidak ada|Keduanya|Paling ringan|Kecepatan mouse sebagai tekanan
+Ujung kuas|Bentuk|Ujung|Dinamika|Lengkungan|Melalui titik|Menuju titik
+Mata panah|Tanpa|Tanpa panah|Awal|Akhir|Kedua ujung|Datar|Bulat|Kotak|Sudut-sudut|Membulat|Terpotong|Ukuran sudut
+Jumlah ujung|Sisi|Kedalaman|Ketebalan|Letak garis tepi|Tengah|Di dalam|Di luar|Rotasi
+Gaya garis|Utuh|Putus-putus|Titik|Campuran|Garis tepi|Terisi
+Toleransi|Hanya piksel yang tersambung|Linear|Radial|Belah ketupat|Kerucut|Ukuran umum
+Kuas khusus|Atur ulang|Sembunyikan panel ini|Sembunyikan panel opsi|Opsi lainnya
+Warna primer|Warna sekunder|Tukar warna|Bawaan|Kecerahan|Campuran warna|Mode campuran|Riwayat|Buka gambar
+Tampilkan atau sembunyikan|Opasitas lapisan|Visibilitas lapisan|Latar belakang|Lapisan {}|Tanpa judul {}
+OK|Batal|Tutup|Terapkan|Buat|Ganti|Jangan simpan
+Gambar baru|Ubah ukuran gambar|Pertahankan proporsi|Haluskan (matikan untuk seni piksel)|Putih|Transparan
+Simpan pekerjaan Anda?|{} memiliki perubahan yang belum disimpan.|{} sudah ada.|Itu terlalu besar.
+Opsi penyimpanan|Kualitas|Buat animasi, dengan satu lapisan untuk tiap bingkai|Milidetik per bingkai|Pertahankan seluruh rentang cahaya (HDR)|Kompres (lebih kecil, tetapi tidak persis)
+Pajanan|Detail area terang|Nama|Naik satu folder|Tidak ada folder atau gambar di sini.|Penyunting gambar berlapis, ditulis dalam Rust.
+Tidak disimpan|Tidak dibuka|Disalin|Lapisan tempelan|Membuka {}|Menyimpan {}|Pilih|Pindahkan lapisan
+Tombol kiri melukis dengan warna primer, tombol kanan dengan warna sekunder.|Seret gagang untuk mengubah bentuk. Shift menjaga proporsi. Enter menyelesaikan, Del menghapus.|Seret titik untuk melengkungkan garis. Ctrl+klik menambah titik. Enter menyelesaikan, Del menghapus.
+Cahaya|Warna|Kreatif|Artistik|Keburaman|Distorsi|Derau|Foto|Render|Gaya
+Level otomatis|Hitam putih|Kecerahan / Kontras|Rona / Saturasi|Balikkan warna|Level nada|Posterisasi|Sepia|Suhu / Corak|Ambang
+Kontras otomatis|Bayangan / Area terang|Kurva nada|Keseimbangan putih otomatis|Keseimbangan warna|Ganti warna|Kesemarakan
+Buram Gauss|Buram gerakan|Pertajam|Vinyet|Bayangan jatuh|Timbul|Awan|Pikselkan|Lukisan minyak|Sketsa pensil|Cat air
+Hapus mata merah|Kurangi derau|Tambah derau|Kaca patri|Cermin|Perspektif|Foto lama|Butiran film
+Kontras|Rona|Saturasi|Keterangan warna|Jumlah|Kekuatan|Radius|Jarak|Skala|Merah|Hijau|Biru|Bayangan|Nada tengah|Area terang|Kelembutan

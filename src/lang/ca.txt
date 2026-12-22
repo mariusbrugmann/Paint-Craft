@@ -1,0 +1,34 @@
+Fitxer|Edita|Visualitza|Imatge|Capes|Ajustos|Efectes|Connectors
+Nou|Obre|Desa|Anomena i desa|Tanca la imatge|Quant al Paint-Craft|Surt
+Desfés|Refés|Retalla|Copia|Enganxa com a capa nova|Enganxa com a imatge nova|Esborra la selecció|Omple la selecció|Selecciona-ho tot|Desselecciona|Inverteix la selecció
+Apropa|Allunya|Ajusta a la finestra|Mida real|Amaga les opcions de pinzell i forma|Mostra les opcions de pinzell i forma|Llengua|Igual que el sistema
+Escapça a la selecció|Redimensiona|Mida del llenç|Gira a la dreta|Gira a l'esquerra|Capgira horitzontalment|Capgira verticalment|Aplana
+Perfil de color|Mapatge de tons HDR|Ara: {}|Assigna {}|Assigna des d'un fitxer|Converteix a {}|Converteix al d'un fitxer
+Afegeix una capa|Duplica la capa|Suprimeix la capa|Fusiona amb la capa inferior|Mou la capa amunt|Mou la capa avall|Canvia el nom de la capa
+Encara no hi ha efectes de connectors|Torna a carregar els connectors|Quant als connectors
+Selecció rectangular|Selecció el·líptica|Llaç|Vareta màgica|Mou els píxels|Mà|Zoom|Comptagotes|Pinzell|Llapis
+Goma|Tampó de clonar|Cubell de pintura|Degradat|Text|Línia|Rectangle|El·lipse|Triangle|Més formes
+Mida|Amplada|Alçada|Duresa|Opacitat|Flux|Espaiat|Angle|Rodonesa|Suavitzat|Dispersió
+Varia la mida|Varia l'angle|Varia el flux|Gra del paper|Gira amb el traç|Vores suaus
+La pressió del llapis canvia|Res|Tots dos|Mínim|Velocitat del ratolí com a pressió
+Brotxa|Forma|Punta|Dinàmica|Curvatura|Pels punts|Cap als punts
+Puntes de fletxa|Cap|Sense fletxa|Inici|Final|Extrems|Pla|Rodó|Quadrat|Cantonades|Arrodonit|Bisellat|Mida de la cantonada
+Puntes|Costats|Profunditat|Gruix|Posició del contorn|Centre|Dins|Fora|Rotació
+Estil de línia|Contínua|Guió|Punt|Mixta|Contorn|Ple
+Tolerància|Només píxels contigus|Lineal|Radial|Rombe|Cònic|Mides habituals
+Pinzell personalitzat|Restableix|Amaga aquest tauler|Amaga el tauler d'opcions|Més opcions
+Color primari|Color secundari|Intercanvia els colors|Per defecte|Brillantor|Barreja|Mode de barreja|Historial|Obre una imatge
+Mostra o amaga|Opacitat de la capa|Visibilitat de la capa|Fons|Capa {}|Sense títol {}
+D'acord|Cancel·la|Tanca|Aplica|Crea|Reemplaça|No desis
+Imatge nova|Redimensiona la imatge|Mantén les proporcions|Suavitza (desactiveu-ho per a pixel art)|Blanc|Transparent
+Voleu desar la feina?|{} té canvis sense desar.|{} ja existeix.|És massa gran.
+Opcions de desament|Qualitat|Crea una animació, amb una capa per fotograma|Mil·lisegons per fotograma|Conserva tot el rang de llum (HDR)|Comprimeix (més petit, però no exacte)
+Exposició|Detall als clars|Nom|Carpeta superior|Aquí no hi ha carpetes ni imatges.|Un editor d'imatges amb capes, escrit en Rust.
+No desat|No obert|Copiat|Capa enganxada|S'ha obert {}|S'ha desat {}|Selecciona|Mou la capa
+El botó esquerre pinta amb el color primari i el dret amb el secundari.|Arrossegueu les nanses per canviar la forma. Maj manté les proporcions. Retorn acaba, Supr elimina.|Arrossegueu un punt per corbar la línia. Ctrl+clic afegeix un punt. Retorn acaba, Supr elimina.
+Llum|Color|Creatiu|Artístic|Desenfocaments|Distorsiona|Soroll|Foto|Genera|Estilitza
+Nivells automàtics|Blanc i negre|Brillantor / Contrast|To / Saturació|Inverteix els colors|Nivells|Posteritza|Sèpia|Temperatura / Tint|Llindar
+Contrast automàtic|Ombres / Clars|Corba de tons|Balanç de blancs automàtic|Balanç de color|Reemplaça un color|Vivesa
+Desenfocament gaussià|Desenfocament de moviment|Enfoca|Vinyeta|Ombra projectada|Relleu|Núvols|Pixelitza|Pintura a l'oli|Esbós a llapis|Aquarel·la
+Elimina els ulls vermells|Redueix el soroll|Afegeix soroll|Vitrall|Mirall|Perspectiva|Foto antiga|Gra de pel·lícula
+Contrast|To|Saturació|Lluminositat|Quantitat|Intensitat|Radi|Distància|Escala|Vermell|Verd|Blau|Ombres|Tons mitjans|Clars|Suavitat

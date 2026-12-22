@@ -1,0 +1,34 @@
+Fichier|Édition|Affichage|Image|Calques|Réglages|Effets|Modules
+Nouveau|Ouvrir|Enregistrer|Enregistrer sous|Fermer l'image|À propos de Paint-Craft|Quitter
+Annuler l'action|Rétablir|Couper|Copier|Coller comme nouveau calque|Coller comme nouvelle image|Effacer la sélection|Remplir la sélection|Tout sélectionner|Désélectionner|Inverser la sélection
+Zoom avant|Zoom arrière|Ajuster à la fenêtre|Taille réelle|Masquer les options de pinceau et de forme|Afficher les options de pinceau et de forme|Langue|Comme le système
+Rogner à la sélection|Redimensionner|Taille du canevas|Rotation à droite|Rotation à gauche|Retourner horizontalement|Retourner verticalement|Aplatir
+Profil de couleur|Mappage tonal HDR|Actuel : {}|Attribuer {}|Attribuer depuis un fichier|Convertir en {}|Convertir au profil d'un fichier
+Ajouter un calque|Dupliquer le calque|Supprimer le calque|Fusionner avec le calque inférieur|Monter le calque|Descendre le calque|Renommer le calque
+Aucun effet de module|Recharger les modules|À propos des modules
+Sélection rectangulaire|Sélection elliptique|Lasso|Baguette magique|Déplacer les pixels|Main|Zoom|Pipette|Pinceau|Crayon
+Gomme|Tampon de clonage|Pot de peinture|Dégradé|Texte|Ligne|Rectangle|Ellipse|Triangle|Autres formes
+Taille|Largeur|Hauteur|Dureté|Opacité|Flux|Espacement|Angle|Rondeur|Lissage|Dispersion
+Varier la taille|Varier l'angle|Varier le flux|Grain du papier|Tourner avec le trait|Bords lissés
+La pression du stylet modifie|Rien|Les deux|Minimum|Vitesse de la souris comme pression
+Brosse|Forme|Pointe|Dynamique|Courbure|Par les points|Vers les points
+Pointes de flèche|Aucune|Sans flèche|Début|Fin|Extrémités|Plat|Rond|Carré|Coins|Arrondi|Biseauté|Taille des coins
+Pointes|Côtés|Profondeur|Épaisseur|Position du contour|Centre|Intérieur|Extérieur|Rotation
+Style de ligne|Continu|Tiret|Point|Mixte|Contour|Rempli
+Tolérance|Pixels contigus uniquement|Linéaire|Radial|Losange|Conique|Tailles courantes
+Pinceau personnalisé|Réinitialiser|Masquer ce panneau|Masquer le panneau d'options|Plus d'options
+Couleur primaire|Couleur secondaire|Permuter les couleurs|Par défaut|Luminosité|Fusion|Mode de fusion|Historique|Ouvrir une image
+Afficher ou masquer|Opacité du calque|Visibilité du calque|Arrière-plan|Calque {}|Sans titre {}
+OK|Annuler|Fermer|Appliquer|Créer|Remplacer|Ne pas enregistrer
+Nouvelle image|Redimensionner l'image|Conserver les proportions|Lisser (désactiver pour le pixel art)|Blanc|Transparent
+Enregistrer votre travail ?|{} contient des modifications non enregistrées.|{} existe déjà.|C'est trop grand.
+Options d'enregistrement|Qualité|Créer une animation, avec un calque par image|Millisecondes par image|Conserver toute la plage de lumière (HDR)|Compresser (plus petit, mais pas exact)
+Exposition|Détail des hautes lumières|Nom|Dossier parent|Il n'y a ni dossier ni image ici.|Un éditeur d'images à calques, écrit en Rust.
+Non enregistré|Non ouvert|Copié|Calque collé|{} ouvert|{} enregistré|Sélectionner|Déplacer le calque
+Le bouton gauche peint avec la couleur primaire, le droit avec la secondaire.|Faites glisser les poignées pour modifier la forme. Maj conserve les proportions. Entrée termine, Suppr supprime.|Faites glisser un point pour courber la ligne. Ctrl+clic ajoute un point. Entrée termine, Suppr supprime.
+Lumière|Couleur|Créatif|Artistique|Flous|Déformation|Bruit|Photo|Rendu|Styliser
+Niveaux automatiques|Noir et blanc|Luminosité / Contraste|Teinte / Saturation|Inverser les couleurs|Niveaux|Postériser|Sépia|Température / Nuance|Seuil
+Contraste automatique|Ombres / Hautes lumières|Courbe de tons|Balance des blancs automatique|Balance des couleurs|Remplacer une couleur|Vibrance
+Flou gaussien|Flou de mouvement|Accentuer|Vignettage|Ombre portée|Estampage|Nuages|Pixelliser|Peinture à l'huile|Croquis au crayon|Aquarelle
+Supprimer les yeux rouges|Réduire le bruit|Ajouter du bruit|Vitrail|Miroir|Perspective|Photo ancienne|Grain de film
+Contraste|Teinte|Saturation|Clarté des couleurs|Quantité|Intensité|Rayon|Distance|Échelle|Rouge|Vert|Bleu|Ombres|Tons moyens|Hautes lumières|Douceur

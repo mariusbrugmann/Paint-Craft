@@ -1,0 +1,34 @@
+Arkiv|Redigera|Visa|Bild|Lager|Justeringar|Effekter|Insticksprogram
+Ny|Öppna|Spara|Spara som|Stäng bild|Om Paint-Craft|Avsluta
+Ångra|Gör om|Klipp ut|Kopiera|Klistra in som nytt lager|Klistra in som ny bild|Radera markering|Fyll markering|Markera allt|Avmarkera|Invertera markering
+Zooma in|Zooma ut|Anpassa till fönster|Verklig storlek|Dölj pensel- och formalternativ|Visa pensel- och formalternativ|Språk|Samma som systemet
+Beskär till markering|Ändra storlek|Arbetsytans storlek|Rotera åt höger|Rotera åt vänster|Vänd vågrätt|Vänd lodrätt|Slå ihop till ett lager
+Färgprofil|HDR-tonmappning|Nu: {}|Tilldela {}|Tilldela från en fil|Konvertera till {}|Konvertera till en fils profil
+Lägg till lager|Duplicera lager|Ta bort lager|Slå ihop med lagret under|Flytta lager uppåt|Flytta lager nedåt|Byt namn på lager
+Inga insticksprogram ännu|Läs in insticksprogram igen|Om insticksprogram
+Rektangelmarkering|Ellipsmarkering|Lasso|Trollstav|Flytta pixlar|Panorera|Zoom|Pipett|Målarpensel|Blyertspenna
+Suddgummi|Klonstämpel|Färghink|Övertoning|Text|Linje|Rektangel|Ellips|Triangel|Fler former
+Storlek|Bredd|Höjd|Hårdhet|Opacitet|Flöde|Mellanrum|Vinkel|Rundhet|Utjämning|Spridning
+Variera storlek|Variera vinkel|Variera flöde|Papperskorn|Vrid med draget|Mjuka kanter
+Penntryck ändrar|Ingenting|Båda|Minst|Musens fart som tryck
+Pensel|Form|Spets|Dynamik|Böjning|Genom punkter|Mot punkter
+Pilspetsar|Inga|Ingen pil|Början|Slut|Ändar|Platt|Rund|Fyrkantig|Hörn|Rundade|Fasade|Hörnstorlek
+Uddar|Sidor|Djup|Tjocklek|Konturens läge|Mitten|Innanför|Utanför|Rotation
+Linjestil|Heldragen|Streck|Prick|Blandad|Kontur|Fylld
+Tolerans|Endast sammanhängande pixlar|Linjär|Radiell|Romb|Konisk|Vanliga storlekar
+Egen pensel|Återställ|Dölj den här panelen|Dölj alternativpanelen|Fler alternativ
+Primärfärg|Sekundärfärg|Byt plats på färger|Standard|Ljusstyrka|Blandning|Blandningsläge|Historik|Öppna bild
+Visa eller dölj|Lagrets opacitet|Lagrets synlighet|Bakgrund|Lager {}|Namnlös {}
+OK|Avbryt|Stäng|Använd|Skapa|Ersätt|Spara inte
+Ny bild|Ändra bildstorlek|Behåll proportioner|Jämna ut (av för pixelkonst)|Vit|Genomskinlig
+Spara ditt arbete?|{} har ändringar som inte är sparade.|{} finns redan.|Det är för stort.
+Alternativ för att spara|Kvalitet|Gör en animering med ett lager för varje bildruta|Millisekunder per bildruta|Behåll hela ljusomfånget (HDR)|Komprimera (mindre, men inte exakt)
+Exponering|Detaljer i högdagrar|Namn|En mapp upp|Här finns inga mappar eller bilder.|En bildredigerare med lager, skriven i Rust.
+Inte sparad|Inte öppnad|Kopierat|Inklistrat lager|Öppnade {}|Sparade {}|Markera|Flytta lager
+Vänster knapp målar med primärfärgen, höger knapp med sekundärfärgen.|Dra i handtagen för att ändra formen. Skift behåller proportionerna. Retur avslutar, Del tar bort.|Dra i en punkt för att böja linjen. Ctrl+klick lägger till en punkt. Retur avslutar, Del tar bort.
+Ljus|Färg|Kreativt|Konstnärligt|Oskärpa|Förvräng|Brus|Foto|Rendera|Stilisera
+Automatiska nivåer|Svartvitt|Ljusstyrka / Kontrast|Nyans / Mättnad|Invertera färger|Nivåer|Posterisera|Sepia|Temperatur / Ton|Tröskel
+Automatisk kontrast|Skuggor / Högdagrar|Tonkurva|Automatisk vitbalans|Färgbalans|Ersätt färg|Lyster
+Gaussisk oskärpa|Rörelseoskärpa|Skärpa|Vinjett|Slagskugga|Relief|Moln|Pixla|Oljemålning|Blyertsskiss|Akvarell
+Ta bort röda ögon|Minska brus|Lägg till brus|Målat glas|Spegel|Perspektiv|Gammalt foto|Filmkorn
+Kontrast|Nyans|Mättnad|Ljushet|Mängd|Styrka|Radie|Avstånd|Skala|Röd|Grön|Blå|Skuggor|Mellantoner|Högdagrar|Mjukhet

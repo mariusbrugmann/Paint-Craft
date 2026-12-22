@@ -1,0 +1,34 @@
+Súbor|Úpravy|Zobraziť|Obrázok|Vrstvy|Korekcie|Efekty|Zásuvné moduly
+Nový|Otvoriť|Uložiť|Uložiť ako|Zavrieť obrázok|O aplikácii Paint-Craft|Ukončiť
+Späť|Znova|Vystrihnúť|Kopírovať|Prilepiť ako novú vrstvu|Prilepiť ako nový obrázok|Vymazať výber|Vyplniť výber|Vybrať všetko|Zrušiť výber|Obrátiť výber
+Priblížiť|Oddialiť|Prispôsobiť oknu|Skutočná veľkosť|Skryť možnosti štetca a tvaru|Zobraziť možnosti štetca a tvaru|Jazyk|Podľa systému
+Orezať podľa výberu|Zmeniť veľkosť|Veľkosť plátna|Otočiť doprava|Otočiť doľava|Preklopiť vodorovne|Preklopiť zvisle|Zlúčiť do jednej vrstvy
+Farebný profil|Mapovanie tónov HDR|Teraz: {}|Priradiť {}|Priradiť zo súboru|Previesť na {}|Previesť na profil zo súboru
+Pridať vrstvu|Duplikovať vrstvu|Odstrániť vrstvu|Zlúčiť s vrstvou pod|Posunúť vrstvu nahor|Posunúť vrstvu nadol|Premenovať vrstvu
+Zatiaľ žiadne efekty z modulov|Znova načítať moduly|O zásuvných moduloch
+Obdĺžnikový výber|Eliptický výber|Laso|Čarovný prútik|Presunúť pixely|Posun|Lupa|Kvapkadlo|Štetec|Ceruzka
+Guma|Klonovacia pečiatka|Plechovka farby|Prechod|Text|Čiara|Obdĺžnik|Elipsa|Trojuholník|Ďalšie tvary
+Veľkosť|Šírka|Výška|Tvrdosť|Krytie|Tok|Rozostup|Uhol|Okrúhlosť|Vyhladenie|Rozptyl
+Meniť veľkosť|Meniť uhol|Meniť tok|Zrno papiera|Otáčať s ťahom|Hladké okraje
+Prítlak pera mení|Nič|Oboje|Najmenej|Rýchlosť myši ako prítlak
+Stopa štetca|Tvar|Hrot|Dynamika|Ohyb|Cez body|Smerom k bodom
+Šípky|Žiadne|Bez šípky|Začiatok|Koniec|Konce|Ploché|Okrúhle|Hranaté|Rohy|Zaoblené|Skosené|Veľkosť rohu
+Cípy|Strany|Hĺbka|Hrúbka|Umiestnenie obrysu|Stred|Vnútri|Vonku|Otočenie
+Štýl čiary|Plná|Čiarka|Bodka|Zmiešaná|Obrys|Vyplnený
+Tolerancia|Iba spojené pixely|Lineárny|Radiálny|Kosoštvorec|Kónický|Bežné veľkosti
+Vlastný štetec|Obnoviť predvolené|Skryť tento panel|Skryť panel možností|Ďalšie možnosti
+Primárna farba|Sekundárna farba|Vymeniť farby|Predvolené|Jas|Prelínanie|Režim prelínania|História|Otvoriť obrázok
+Zobraziť alebo skryť|Krytie vrstvy|Viditeľnosť vrstvy|Pozadie|Vrstva {}|Bez názvu {}
+OK|Zrušiť|Zavrieť|Použiť|Vytvoriť|Nahradiť|Neuložiť
+Nový obrázok|Zmeniť veľkosť obrázka|Zachovať pomer strán|Vyhladiť (vypnite pre pixel art)|Biela|Priehľadná
+Uložiť prácu?|{} obsahuje neuložené zmeny.|{} už existuje.|To je príliš veľké.
+Možnosti uloženia|Kvalita|Vytvoriť animáciu, kde každá vrstva je snímka|Milisekúnd na snímku|Zachovať celý rozsah svetla (HDR)|Komprimovať (menšie, ale nepresné)
+Expozícia|Detail vo svetlách|Názov|O priečinok vyššie|Nie sú tu žiadne priečinky ani obrázky.|Editor obrázkov s vrstvami, napísaný v jazyku Rust.
+Neuložené|Neotvorené|Skopírované|Prilepená vrstva|Otvorené: {}|Uložené: {}|Vybrať|Presunúť vrstvu
+Ľavé tlačidlo maľuje primárnou farbou, pravé sekundárnou.|Ťahaním úchytov zmeníte tvar. Shift zachová pomer strán. Enter dokončí, Del odstráni.|Ťahaním bodu čiaru ohnete. Ctrl+kliknutie pridá bod. Enter dokončí, Del odstráni.
+Svetlo|Farba|Kreatívne|Umelecké|Rozostrenie|Deformácia|Šum|Fotografia|Vykreslenie|Štylizácia
+Automatické úrovne|Čiernobiela|Jas / Kontrast|Odtieň / Sýtosť|Invertovať farby|Úrovne|Posterizovať|Sépia|Teplota / Zafarbenie|Prah
+Automatický kontrast|Tiene / Svetlá|Tónová krivka|Automatické vyváženie bielej|Vyváženie farieb|Nahradiť farbu|Živosť
+Gaussovské rozostrenie|Rozmazanie pohybom|Zaostriť|Vinetácia|Vrhnutý tieň|Reliéf|Oblaky|Pixelizovať|Olejomaľba|Skica ceruzkou|Akvarel
+Odstrániť červené oči|Znížiť šum|Pridať šum|Vitráž|Zrkadlo|Perspektíva|Stará fotografia|Filmové zrno
+Kontrast|Odtieň|Sýtosť|Svetlosť|Množstvo|Sila|Polomer|Vzdialenosť|Mierka|Červená|Zelená|Modrá|Tiene|Stredné tóny|Svetlá|Mäkkosť

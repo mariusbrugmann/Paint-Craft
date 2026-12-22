@@ -2,7 +2,8 @@
 
 use crate::deflate::{inflate, Crc};
 use crate::doc::{Doc, Layer, ORA_BLENDS};
-use crate::image::{decode_png, encode_png, le16, le32, resize, size_ok};
+use crate::formats::encode_png;
+use crate::image::{decode_png, le16, le32, resize, size_ok};
 use std::rc::Rc;
 
 struct Zip {
@@ -95,14 +96,14 @@ pub fn encode(doc: &Doc) -> Vec<u8> {
             if l.visible { "visible" } else { "hidden" },
             ORA_BLENDS[l.blend]
         ));
-        z.add(&format!("data/layer{}.png", i), &encode_png(doc.w, doc.h, &l.px));
+        z.add(&format!("data/layer{}.png", i), &encode_png(doc.w, doc.h, &l.px, &doc.profile));
     }
     xml.push_str("</stack>\n</image>\n");
     z.add("stack.xml", xml.as_bytes());
     let most = doc.w.max(doc.h).max(1);
     let (tw, th) = if most > 256 { ((doc.w * 256 / most).max(1), (doc.h * 256 / most).max(1)) } else { (doc.w, doc.h) };
-    z.add("Thumbnails/thumbnail.png", &encode_png(tw, th, &resize(&doc.composite, doc.w, doc.h, tw, th, true)));
-    z.add("mergedimage.png", &encode_png(doc.w, doc.h, &doc.composite));
+    z.add("Thumbnails/thumbnail.png", &encode_png(tw, th, &resize(&doc.flat_srgb(), doc.w, doc.h, tw, th, true), &None));
+    z.add("mergedimage.png", &encode_png(doc.w, doc.h, &doc.composite, &doc.profile));
     z.finish()
 }
 
@@ -130,6 +131,7 @@ pub fn decode(d: &[u8], name: &str) -> Result<Doc, String> {
     let xml = String::from_utf8(unzip(d, "stack.xml").ok_or_else(bad)?).map_err(|_| bad())?;
     let mut size = (0i32, 0i32);
     let mut layers: Vec<Layer> = Vec::new();
+    let mut profile = None;
     for tag in xml.split('<') {
         let number = |k: &str, other: f32| attribute(tag, k).and_then(|v| v.parse::<f32>().ok()).unwrap_or(other);
         if tag.starts_with("image") {
@@ -139,7 +141,11 @@ pub fn decode(d: &[u8], name: &str) -> Result<Doc, String> {
             }
         } else if tag.starts_with("layer") {
             let src = attribute(tag, "src").ok_or_else(bad)?;
-            let i = decode_png(&unzip(d, &src).ok_or_else(bad)?)?;
+            let file = unzip(d, &src).ok_or_else(bad)?;
+            let i = decode_png(&file)?;
+            if layers.is_empty() {
+                profile = crate::formats::png_info(&file).0;
+            }
             if size.0 == 0 {
                 return Err(bad());
             }
@@ -169,5 +175,7 @@ pub fn decode(d: &[u8], name: &str) -> Result<Doc, String> {
     if layers.is_empty() {
         return Err(bad());
     }
-    Ok(Doc::new(name, size.0, size.1, layers))
+    let mut doc = Doc::new(name, size.0, size.1, layers);
+    doc.profile = profile;
+    Ok(doc)
 }

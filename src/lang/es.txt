@@ -1,0 +1,34 @@
+Archivo|Editar|Ver|Imagen|Capas|Ajustes|Efectos|Complementos
+Nuevo|Abrir|Guardar|Guardar como|Cerrar imagen|Acerca de Paint-Craft|Salir
+Deshacer|Rehacer|Cortar|Copiar|Pegar como capa nueva|Pegar como imagen nueva|Borrar selección|Rellenar selección|Seleccionar todo|Anular selección|Invertir selección
+Acercar|Alejar|Ajustar a la ventana|Tamaño real|Ocultar opciones de pincel y forma|Mostrar opciones de pincel y forma|Idioma|Igual que el sistema
+Recortar a la selección|Cambiar tamaño|Tamaño del lienzo|Girar a la derecha|Girar a la izquierda|Voltear horizontalmente|Voltear verticalmente|Acoplar
+Perfil de color|Mapeo tonal HDR|Actual: {}|Asignar {}|Asignar desde un archivo|Convertir a {}|Convertir al de un archivo
+Añadir capa|Duplicar capa|Eliminar capa|Combinar con la capa inferior|Subir capa|Bajar capa|Cambiar nombre de capa
+Aún no hay efectos de complementos|Recargar complementos|Acerca de los complementos
+Selección rectangular|Selección elíptica|Lazo|Varita mágica|Mover píxeles|Mano|Zoom|Cuentagotas|Pincel|Lápiz
+Borrador|Tampón de clonar|Bote de pintura|Degradado|Texto|Línea|Rectángulo|Elipse|Triángulo|Más formas
+Tamaño|Ancho|Alto|Dureza|Opacidad|Flujo|Espaciado|Ángulo|Redondez|Suavizado|Dispersión
+Variar tamaño|Variar ángulo|Variar flujo|Grano de papel|Girar con el trazo|Bordes suaves
+La presión del lápiz cambia|Nada|Ambos|Mínimo|Velocidad del ratón como presión
+Brocha|Forma|Punta|Dinámica|Curvatura|Por los puntos|Hacia los puntos
+Puntas de flecha|Ninguna|Sin flecha|Inicio|Fin|Extremos|Plano|Redondo|Cuadrado|Esquinas|Redondeado|Biselado|Tamaño de esquina
+Puntas|Lados|Profundidad|Grosor|Posición del contorno|Centro|Dentro|Fuera|Rotación
+Estilo de línea|Continua|Raya|Punto|Mixta|Contorno|Relleno
+Tolerancia|Solo píxeles contiguos|Lineal|Radial|Rombo|Cónico|Tamaños habituales
+Pincel personalizado|Restablecer|Ocultar este panel|Ocultar el panel de opciones|Más opciones
+Color primario|Color secundario|Intercambiar colores|Predeterminado|Brillo|Fusión|Modo de fusión|Historial|Abrir imagen
+Mostrar u ocultar|Opacidad de capa|Visibilidad de capa|Fondo|Capa {}|Sin título {}
+Aceptar|Cancelar|Cerrar|Aplicar|Crear|Reemplazar|No guardar
+Imagen nueva|Cambiar tamaño de imagen|Mantener proporciones|Suavizar (desactivar para pixel art)|Blanco|Transparente
+¿Guardar su trabajo?|{} tiene cambios sin guardar.|{} ya existe.|Es demasiado grande.
+Opciones de guardado|Calidad|Crear una animación, con una capa por fotograma|Milisegundos por fotograma|Conservar todo el rango de luz (HDR)|Comprimir (más pequeño, pero no exacto)
+Exposición|Detalle en luces altas|Nombre|Carpeta superior|No hay carpetas ni imágenes aquí.|Un editor de imágenes con capas, escrito en Rust.
+No guardado|No abierto|Copiado|Capa pegada|{} abierto|{} guardado|Seleccionar|Mover capa
+El botón izquierdo pinta con el color primario y el derecho con el secundario.|Arrastre los controles para cambiar la forma. Mayús mantiene las proporciones. Intro termina, Supr elimina.|Arrastre un punto para curvar la línea. Ctrl+clic añade un punto. Intro termina, Supr elimina.
+Luz|Color|Creativo|Artístico|Desenfoques|Distorsionar|Ruido|Foto|Generar|Estilizar
+Niveles automáticos|Blanco y negro|Brillo / Contraste|Tono / Saturación|Invertir colores|Niveles|Posterizar|Sepia|Temperatura / Matiz|Umbral
+Contraste automático|Sombras / Luces|Curva de tonos|Balance de blancos automático|Balance de color|Reemplazar color|Intensidad de color
+Desenfoque gaussiano|Desenfoque de movimiento|Enfocar|Viñeta|Sombra paralela|Relieve|Nubes|Pixelar|Pintura al óleo|Boceto a lápiz|Acuarela
+Quitar ojos rojos|Reducir ruido|Añadir ruido|Vidriera|Espejo|Perspectiva|Foto antigua|Grano de película
+Contraste|Tono|Saturación|Luminosidad|Cantidad|Intensidad|Radio|Distancia|Escala|Rojo|Verde|Azul|Sombras|Tonos medios|Luces|Suavidad

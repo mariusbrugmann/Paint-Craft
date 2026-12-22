@@ -1,0 +1,34 @@
+Datoteka|Urejanje|Pogled|Slika|Plasti|Prilagoditve|Učinki|Vtičniki
+Novo|Odpri|Shrani|Shrani kot|Zapri sliko|O programu Paint-Craft|Izhod
+Razveljavi|Uveljavi|Izreži|Kopiraj|Prilepi kot novo plast|Prilepi kot novo sliko|Izbriši izbor|Zapolni izbor|Izberi vse|Prekliči izbor|Obrni izbor
+Povečaj|Pomanjšaj|Prilagodi oknu|Dejanska velikost|Skrij možnosti čopiča in oblike|Pokaži možnosti čopiča in oblike|Jezik|Kot sistem
+Obreži na izbor|Spremeni velikost|Velikost platna|Zavrti desno|Zavrti levo|Prezrcali vodoravno|Prezrcali navpično|Združi v eno plast
+Barvni profil|Preslikava tonov HDR|Zdaj: {}|Dodeli {}|Dodeli iz datoteke|Pretvori v {}|Pretvori v profil iz datoteke
+Dodaj plast|Podvoji plast|Izbriši plast|Združi s spodnjo plastjo|Premakni plast gor|Premakni plast dol|Preimenuj plast
+Učinkov iz vtičnikov še ni|Znova naloži vtičnike|O vtičnikih
+Pravokotni izbor|Eliptični izbor|Laso|Čarobna palica|Premakni piksle|Premikanje|Povečava|Kapalka|Čopič|Svinčnik
+Radirka|Štampiljka za kloniranje|Vedro barve|Preliv|Besedilo|Črta|Pravokotnik|Elipsa|Trikotnik|Več oblik
+Velikost|Širina|Višina|Trdota|Prekrivnost|Pretok|Razmik|Kot|Okroglost|Glajenje|Razpršitev
+Spreminjaj velikost|Spreminjaj kot|Spreminjaj pretok|Zrno papirja|Obračaj s potezo|Gladki robovi
+Pritisk peresa spreminja|Nič|Oboje|Najmanj|Hitrost miške kot pritisk
+Konica čopiča|Oblika|Konica|Dinamika|Upogib|Skozi točke|Proti točkam
+Puščične konice|Brez|Brez puščice|Začetek|Konec|Konca|Ravno|Okroglo|Kvadratno|Vogali|Zaobljeno|Prirezano|Velikost vogala
+Kraki|Stranice|Globina|Debelina|Lega obrisa|Sredina|Znotraj|Zunaj|Zasuk
+Slog črte|Polna|Črtica|Pika|Mešano|Obris|Zapolnjeno
+Toleranca|Samo povezani piksli|Linearno|Radialno|Romb|Stožčasto|Običajne velikosti
+Lasten čopič|Ponastavi|Skrij to ploščo|Skrij ploščo z možnostmi|Več možnosti
+Primarna barva|Sekundarna barva|Zamenjaj barvi|Privzeto|Svetlost|Mešanje|Način mešanja|Zgodovina|Odpri sliko
+Pokaži ali skrij|Prekrivnost plasti|Vidnost plasti|Ozadje|Plast {}|Brez naslova {}
+V redu|Prekliči|Zapri|Uporabi|Ustvari|Zamenjaj|Ne shrani
+Nova slika|Spremeni velikost slike|Ohrani razmerje|Zgladi (izklopite za pixel art)|Bela|Prozorna
+Želite shraniti delo?|{} vsebuje neshranjene spremembe.|{} že obstaja.|To je preveliko.
+Možnosti shranjevanja|Kakovost|Ustvari animacijo, s plastjo za vsako sličico|Milisekund na sličico|Ohrani celoten razpon svetlobe (HDR)|Stisni (manjše, vendar ne natančno)
+Osvetlitev|Podrobnosti v svetlih delih|Ime|Mapo višje|Tukaj ni map ali slik.|Urejevalnik slik s plastmi, napisan v Rustu.
+Ni shranjeno|Ni odprto|Kopirano|Prilepljena plast|Odprto: {}|Shranjeno: {}|Izberi|Premakni plast
+Levi gumb slika s primarno barvo, desni s sekundarno.|Povlecite ročice, da spremenite obliko. Shift ohrani razmerje. Enter konča, Del odstrani.|Povlecite točko, da upognete črto. Ctrl+klik doda točko. Enter konča, Del odstrani.
+Svetloba|Barva|Ustvarjalno|Umetniško|Zameglitve|Popačenje|Šum|Fotografija|Upodabljanje|Slogi
+Samodejne ravni|Črno-belo|Svetlost / Kontrast|Odtenek / Nasičenost|Obrni barve|Ravni|Posterizacija|Sepija|Temperatura / Obarvanje|Prag
+Samodejni kontrast|Sence / Svetli deli|Krivulja tonov|Samodejno ravnovesje beline|Barvno ravnovesje|Zamenjaj barvo|Živahnost
+Gaussova zameglitev|Zameglitev gibanja|Izostri|Vinjeta|Padajoča senca|Relief|Oblaki|Pikseliziraj|Oljna slika|Skica s svinčnikom|Akvarel
+Odstrani rdeče oči|Zmanjšaj šum|Dodaj šum|Vitraž|Zrcalo|Perspektiva|Stara fotografija|Filmsko zrno
+Kontrast|Odtenek|Nasičenost|Svetlina|Količina|Moč|Polmer|Razdalja|Merilo|Rdeča|Zelena|Modra|Sence|Srednji toni|Svetli deli|Mehkoba

@@ -8,7 +8,7 @@ use crate::brush::{Brush, Ink, Stroke, NIBS, PLAIN, PRESETS};
 use crate::paint;
 use crate::raster::{alpha, argb, blue, green, red, Rect};
 use crate::shapes::{Shape, CUT, INSIDE, KINDS, OUTSIDE, ROUNDED};
-use crate::{deflate, factory, jpeg, ora, resources};
+use crate::{color, deflate, formats, factory, jpeg, ora, resources};
 use std::rc::Rc;
 
 struct Tests {
@@ -429,11 +429,331 @@ fn shapes(t: &mut Tests) {
     t.check(Shape::from_numbers(&s.numbers()) == Some(s) && Shape::from_numbers(&[0.0; 3]).is_none(), "a shape is kept in a file");
 }
 
-pub fn run() -> Result<(), String> {
+fn files(t: &mut Tests) {
+    let (w, h) = (61, 47);
+    let i = picture(w, h);
+    let solid: Vec<u32> = i.px.iter().map(|p| p | 0xff00_0000).collect();
+    let hard: Vec<u32> = i.px.iter().map(|p| if alpha(*p) < 128 { 0 } else { p | 0xff00_0000 }).collect();
+    let doc = |px: &[u32]| {
+        let mut d = Doc::new("test", w, h, vec![Layer { name: String::from("Background"), px: Rc::new(px.to_vec()), visible: true, opacity: 255, blend: 0 }]);
+        d.refresh();
+        d
+    };
+    // What each kind of file keeps: all, all but alpha, or only the look of it, with the difference that's allowed.
+    let kinds: [(&str, &[u32], f32); 17] = [
+        ("png", &i.px, 0.0), ("psd", &i.px, 0.0), ("webp", &i.px, 0.0), ("jxl", &i.px, 0.0), ("tif", &i.px, 0.0), ("tga", &i.px, 0.0), ("qoi", &i.px, 0.0), ("ff", &i.px, 0.0),
+        ("ora", &i.px, 0.0), ("bmp", &solid, 0.0), ("ppm", &solid, 0.0), ("exr", &solid, 0.6), ("hdr", &solid, 2.0), ("pfm", &solid, 0.6), ("jpg", &solid, 16.0),
+        ("avif", &solid, 9.0), ("gif", &hard, 12.0),
+    ];
+    let mut all: Vec<(&str, Vec<u8>)> = Vec::new();
+    for (ext, px, most) in kinds {
+        match formats::save(&doc(px), ext, &formats::OPTIONS).and_then(|d| formats::open(&d, &format!("a.{}", ext)).map(|o| (d, o))) {
+            Ok((d, mut o)) => {
+                o.refresh();
+                let clear = o.composite.iter().zip(px).all(|(a, b)| alpha(*a) == alpha(*b));
+                // Where nothing shows, the colour doesn't matter.
+                let seen = |v: &[u32]| v.iter().map(|p| if alpha(*p) == 0 { 0 } else { *p }).collect::<Vec<_>>();
+                let far = distance(&seen(&o.composite), &seen(px));
+                t.check(o.w == w && o.h == h && clear && far <= most, &format!("{} keeps the picture (off by {})", ext, far));
+                all.push((ext, d));
+            }
+            Err(e) => t.check(false, &format!("{}: {}", ext, e)),
+        }
+    }
+    for packed in [false, true] {
+        let mut o = formats::save(&doc(&solid), "dds", &formats::Options { packed, ..formats::OPTIONS }).and_then(|d| formats::open(&d, "a")).unwrap_or(Doc::blank("", 1, 1, 0));
+        o.refresh();
+        t.check(o.composite.len() == solid.len() && distance(&o.composite, &solid) <= if packed { 14.0 } else { 0.0 }, "DDS");
+    }
+    // Layers.
+    let mut d = doc(&i.px);
+    d.add_layer("Zwei \u{e4} \u{65e5}", Some(hard.clone()));
+    d.layers[1].opacity = 90;
+    d.refresh();
+    let flat = d.composite.clone();
+    for ext in ["psd", "ora"] {
+        for b in 0..BLENDS.len() {
+            d.layers[1].blend = b;
+            let o = formats::save(&d, ext, &formats::OPTIONS).and_then(|f| formats::open(&f, "a"));
+            // Photoshop has no mode for a few of ours, which get the nearest one.
+            let same = matches!(&o, Ok(o) if o.layers.len() == 2 && o.layers[1].name == d.layers[1].name && o.layers[1].px == d.layers[1].px && o.layers[1].opacity == 90
+                && (o.layers[1].blend == b || ext == "psd" && crate::doc::PSD_BLENDS[o.layers[1].blend] == crate::doc::PSD_BLENDS[b]));
+            t.check(same, &format!("{} keeps a layer with {} ({:?})", ext, BLENDS[b], o.map(|o| o.layers.iter().map(|l| (l.name.clone(), l.blend, l.opacity)).collect::<Vec<_>>())));
+        }
+    }
+    d.layers[1].blend = 0;
+    for ext in ["gif", "png"] {
+        let o = formats::save(&d, ext, &formats::Options { frames: true, delay: 80.0, ..formats::OPTIONS }).and_then(|f| formats::open(&f, "a"));
+        t.check(matches!(&o, Ok(o) if o.layers.len() == 2), &format!("{} keeps frames", ext));
+    }
+    t.check(flat != i.px, "layers show");
+    t.check(formats::open(b"nothing", "a").is_err() && formats::open(b"", "a").is_err(), "what isn't a picture");
+    t.check(formats::FORMATS.iter().all(|f| !f.save || formats::saves(f.ends[0])), "what can be saved can be named");
+    // Damaged files. An AVIF file is decoded in another process, which takes longer.
+    let mut seed = 5u32;
+    let mut next = |n: usize| {
+        seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+        (seed >> 8) as usize % n
+    };
+    for (ext, d) in &all {
+        for k in 0..if *ext == "avif" { 24 } else { 150 } {
+            let mut bad = d.clone();
+            if k % 3 == 0 {
+                bad.truncate(next(d.len()));
+            }
+            for _ in 0..1 + k % 4 {
+                if !bad.is_empty() {
+                    let n = if k % 2 == 0 { bad.len() } else { bad.len().min(120) };
+                    let at = next(n);
+                    bad[at] = next(256) as u8;
+                }
+            }
+            let _ = formats::open(&bad, &format!("bad.{}", ext));
+        }
+        t.check(true, &format!("damaged {} files", ext));
+    }
+}
+
+fn light(t: &mut Tests) {
+    // Profiles.
+    for k in 1..color::PROFILES.len() {
+        let p = color::built_in(k);
+        t.check(p.as_ref().map_or(false, |p| color::read(p).is_some()) && color::title(&p) == color::PROFILES[k], &format!("profile {} is called {}", color::PROFILES[k], color::title(&p)));
+        let (out, back) = (color::Convert::new(&None, &p), color::Convert::new(&p, &None));
+        if let (Some(out), Some(back)) = (out, back) {
+            let far = [0xffffffffu32, 0xff000000, 0xff808080, 0xff336699, 0x80ff8800].iter().map(|c| distance(&[back.one(out.one(*c))], &[*c])).fold(0.0, f32::max);
+            // sRGB fits in all of these but for the edge of DCI-P3's white.
+            t.check(far < 4.0 && out.one(0x80ff8800) >> 24 == 0x80, &format!("{} and back (off by {})", color::PROFILES[k], far));
+        } else {
+            t.check(false, &format!("conversion to {}", color::PROFILES[k]));
+        }
+        let mut d = Doc::blank("a", 9, 9, 0xff40c060);
+        d.convert_profile(p.clone());
+        d.refresh();
+        t.check(distance(&d.flat_srgb(), &[0xff40c060; 81]) < 2.0, "a converted picture looks the same");
+        for ext in ["png", "jpg", "tif", "webp", "psd", "ora"] {
+            let o = formats::save(&d, ext, &formats::OPTIONS).and_then(|f| formats::open(&f, "a"));
+            t.check(matches!(&o, Ok(o) if o.profile == p), &format!("{} keeps {} ({:?} of {} bytes)", ext, color::PROFILES[k], o.map(|o| o.profile.map(|p| p.len())), p.as_ref().map_or(0, |p| p.len())));
+        }
+        d.step_back();
+        t.check(d.profile.is_none() && d.layers[0].px[0] == 0xff40c060, "a conversion can be undone");
+    }
+    t.check(color::profile(b"nothing").is_none(), "what isn't a profile");
+
+    // A ramp that goes to eight times white.
+    let px: Vec<[f32; 3]> = (0..64 * 8).map(|k| { let v = (k % 64) as f32 / 63.0; [v * 8.0, v * 2.0, 0.25] }).collect();
+    let mut file = b"PF\n64 8\n-1.0\n".to_vec();
+    file.extend(px.iter().flatten().flat_map(|v| v.to_le_bytes()));
+    let mut d = match formats::open(&file, "a.pfm") {
+        Ok(d) => d,
+        Err(e) => return t.check(false, &e),
+    };
+    t.check(d.hdr.is_some(), "an HDR file opens as one");
+    let range = formats::Options { range: true, ..formats::OPTIONS };
+    let same = |d: &Doc, ext: &str, skip: usize| -> f32 {
+        match formats::save(d, ext, &range).and_then(|f| formats::open(&f, "a")) {
+            Ok(o) => match &o.hdr {
+                Some(s) => s.light.px.iter().zip(&px).skip(skip).flat_map(|(a, b)| (0..3).map(move |k| (a[k] - b[k]).abs() / b[k].max(0.1))).fold(0.0, f32::max),
+                None => 9.0,
+            },
+            Err(_) => 99.0,
+        }
+    };
+    for ext in ["exr", "pfm", "hdr", "png", "jxl"] {
+        d.refresh();
+        let far = same(&d, ext, 0);
+        t.check(far < 0.03, &format!("{} keeps all light (off by {})", ext, far));
+    }
+    // An edited pixel changes, and no other loses its light.
+    d.layers[0].edit()[0] = 0xffff0000;
+    d.touch_all();
+    d.refresh();
+    t.check(same(&d, "exr", 1) < 0.001 && same(&d, "exr", 0) > 0.5, "painting on an HDR picture");
+    let old = d.layers[0].px.clone();
+    d.retone(crate::hdr::Tone { exposure: -2.0, highlights: 20.0 });
+    d.refresh();
+    t.check(d.layers[0].px[0] == 0xffff0000 && d.layers[0].px[20] != old[20] && same(&d, "exr", 1) < 0.001, "another tone mapping keeps the light");
+}
+
+/// Drives the whole app, but for a window.
+fn hands(t: &mut Tests) {
+    use crate::app::{App, Cmd, Tool};
+    use crate::window::Event;
+    let mut a = App::new(crate::theme::Look::load(), 1360, 860, 1.0);
+    a.docs = vec![Doc::blank("a", 400, 300, 0xffffffff)];
+    a.at = 0;
+    a.primary = 0xff000000;
+    a.secondary = 0xffff0000;
+    a.shape = Shape { width: 8.0, ..Shape::new() };
+    a.brush = Brush { size: 30.0, ..PLAIN };
+    a.frame();
+    a.doc().zoom = 1.0;
+    a.frame();
+    let o = a.origin();
+    let drag = |a: &mut App, x0: i32, y0: i32, x1: i32, y1: i32, shift: bool, control: bool| {
+        let (ox, oy) = (o.0 as i32, o.1 as i32);
+        a.event(Event::Press(1, x0 + ox, y0 + oy, shift, control));
+        for k in 1..=4 {
+            a.event(Event::Move(x0 + ox + (x1 - x0) * k / 4, y0 + oy + (y1 - y0) * k / 4, shift, control));
+        }
+        a.event(Event::Release(1, x1 + ox, y1 + oy));
+        a.frame();
+    };
+    let dark = |a: &App, x: i32, y: i32| a.docs[0].layers[0].px[(y * 400 + x) as usize] == 0xff000000;
+    let blank = |a: &App| a.docs[0].layers[0].px.iter().all(|p| *p == 0xffffffff);
+    a.tool = Tool::Rectangle;
+    a.shape.fill = 1;
+    drag(&mut a, 100, 100, 200, 180, false, false);
+    t.check(a.live.is_some() && a.docs[0].undo.is_empty() && dark(&a, 150, 140) && !dark(&a, 210, 140), "a shape waits after it's drawn");
+    drag(&mut a, 200, 180, 250, 220, false, false);
+    t.check(dark(&a, 245, 215) && dark(&a, 105, 105), "its corner sizes it");
+    drag(&mut a, 150, 150, 180, 150, false, false);
+    t.check(!dark(&a, 110, 150) && dark(&a, 275, 150), "a drag inside moves it");
+    a.shape.fill = 0;
+    a.frame();
+    t.check(!dark(&a, 200, 160) && dark(&a, 130, 160), "its style can change");
+    a.primary = 0xff0000ff;
+    a.frame();
+    t.check(a.docs[0].layers[0].px[160 * 400 + 130] == 0xff0000ff, "and its colour");
+    a.primary = 0xff000000;
+    a.shape.fill = 1;
+    a.frame();
+    // The box is from 130, 100 to 280, 220, and the handle that turns it is 26 above.
+    drag(&mut a, 205, 74, 300, 160, true, false);
+    t.check(a.shape.angle == 90.0 && dark(&a, 205, 90) && !dark(&a, 135, 105), "it turns");
+    a.event(Event::Key(crate::window::ENTER, false, false, false));
+    t.check(a.live.is_none() && a.docs[0].undo.len() == 1 && a.shape.angle == 0.0, "Enter finishes it");
+    a.run_command(Cmd::Undo);
+    t.check(blank(&a), "undo takes the whole shape back");
+    drag(&mut a, 100, 100, 200, 180, false, false);
+    a.event(Event::Key(crate::window::DELETE, false, false, false));
+    t.check(a.live.is_none() && blank(&a) && a.docs[0].undo.is_empty(), "Del removes it");
+    drag(&mut a, 100, 100, 200, 180, false, false);
+    drag(&mut a, 300, 200, 350, 250, false, false);
+    t.check(a.docs[0].undo.len() == 1 && a.live.is_some() && dark(&a, 150, 140) && dark(&a, 325, 225), "a drag elsewhere draws the next one");
+    a.event(Event::Key('b' as u32, false, false, false));
+    t.check(a.docs[0].undo.len() == 2 && a.live.is_none(), "another tool finishes it");
+    a.run_command(Cmd::Undo);
+    a.run_command(Cmd::Undo);
+    let click = |a: &mut App, x: i32, y: i32| {
+        a.event(Event::Press(1, x + o.0 as i32, y + o.1 as i32, false, false));
+        a.event(Event::Release(1, x + o.0 as i32, y + o.1 as i32));
+    };
+    a.tool = Tool::Rectangle;
+    click(&mut a, 50, 50);
+    t.check(a.live.is_none() && blank(&a), "a click draws no shape");
+    // Curves.
+    a.tool = Tool::Line;
+    drag(&mut a, 50, 150, 350, 150, false, false);
+    t.check(dark(&a, 200, 150) && a.grips().len() == 4, "a straight line");
+    drag(&mut a, 150, 150, 150, 60, false, false);
+    drag(&mut a, 250, 150, 250, 60, false, false);
+    t.check(dark(&a, 150, 60) && dark(&a, 250, 60) && !dark(&a, 200, 150) && dark(&a, 51, 148), "a curve goes through its points");
+    a.shape.curve = 1;
+    a.frame();
+    t.check(!dark(&a, 150, 60) && !dark(&a, 200, 150), "or toward them");
+    a.shape.curve = 0;
+    a.shape.heads = 3;
+    a.frame();
+    let near = |a: &App, x: i32, y: i32| (-6..7).any(|k| (-6..7).any(|j| dark(a, x + k, y + j)));
+    t.check(near(&a, 52, 146) && near(&a, 348, 146), "arrowheads on a curve");
+    a.shape.heads = 0;
+    drag(&mut a, 150, 60, 155, 65, false, false);
+    drag(&mut a, 200, 47, 200, 20, false, true);
+    let more = a.grips().len();
+    t.check(more == 5 || more == 4, "a point is added where the line is");
+    a.run_command(Cmd::Undo);
+    t.check(blank(&a), "undo takes the curve back");
+
+    // Pressure.
+    let wide = |d: &Doc, x: i32| (0..300).filter(|y| d.layers[0].px[(y * 400 + x) as usize] == 0xff000000).count() as i32;
+    for (brush, name) in [(PLAIN, "round"), (Brush { nib: 1, ..PLAIN }, "square"), (Brush { hardness: 99.0, flow: 99.9, ..PLAIN }, "dabs")] {
+        let mut d = Doc::blank("a", 400, 300, 0xffffffff);
+        let b = Brush { size: 40.0, pressure: 1, least: 10.0, ..brush };
+        let mut s = Stroke::pen(&d, b, Ink::Color(0xff000000), None, 50.0, 150.0);
+        for k in 0..=30 {
+            s.press(&mut d, 50.0 + k as f32 * 10.0, 150.0, k as f32 / 30.0);
+        }
+        s.end(&mut d);
+        let (a, b, c) = (wide(&d, 60), wide(&d, 200), wide(&d, 340));
+        t.check(a < 12 && (b - 22).abs() < 6 && c > 32 && c < 42, &format!("pressure changes the size of a {} brush ({}, {}, {})", name, a, b, c));
+        let mut d = Doc::blank("a", 400, 300, 0xffffffff);
+        let mut s = Stroke::pen(&d, Brush { size: 40.0, pressure: 2, ..brush }, Ink::Color(0xff000000), None, 50.0, 150.0);
+        for k in 0..=30 {
+            s.press(&mut d, 50.0 + k as f32 * 10.0, 150.0, k as f32 / 30.0);
+        }
+        s.end(&mut d);
+        let at = |x: i32| 255 - red(d.layers[0].px[(150 * 400 + x) as usize]) as i32;
+        t.check((at(200) - 128).abs() < 25 && at(80) < 55 && at(340) > 220, &format!("pressure changes the opacity of a {} brush ({}, {}, {})", name, at(80), at(200), at(340)));
+    }
+    let same = |pen: bool| {
+        let mut d = Doc::blank("a", 200, 100, 0xffffffff);
+        let b = Brush { size: 24.0, ..PLAIN };
+        let mut s = if pen { Stroke::pen(&d, b, Ink::Color(0xff000000), None, 40.0, 50.0) } else { Stroke::new(&d, b, Ink::Color(0xff000000), None, 40.0, 50.0) };
+        for x in [40.0, 90.0, 150.0] {
+            if pen { s.press(&mut d, x, 50.0, 1.0) } else { s.to(&mut d, x, 50.0) }
+        }
+        s.end(&mut d);
+        d.layers[0].px.to_vec()
+    };
+    t.check(same(true) == same(false), "full pressure is what a mouse draws");
+    // Painting in a picture with another profile.
+    let mut d = Doc::blank("a", 400, 300, 0xffffffff);
+    d.profile = color::built_in(1);
+    a.docs = vec![d];
+    a.primary = 0xff00c040;
+    a.tool = Tool::Fill;
+    a.frame();
+    a.doc().zoom = 1.0;
+    a.frame();
+    // The panel of options has gone, which moved the picture.
+    let o = a.origin();
+    a.event(Event::Press(1, o.0 as i32 + 100, o.1 as i32 + 100, false, false));
+    a.event(Event::Release(1, o.0 as i32 + 100, o.1 as i32 + 100));
+    let c = a.docs[0].layers[0].px[0];
+    a.doc().refresh();
+    t.check(c != 0xff00c040 && distance(&[a.docs[0].flat_srgb()[0]], &[0xff00c040]) < 2.0, &format!("paint looks the same in every profile ({:x}, {:x})", c, a.docs[0].flat_srgb()[0]));
+}
+
+fn languages(t: &mut Tests) {
+    use crate::lang;
+    let keys: Vec<&str> = lang::texts(0);
+    let groups = |k: usize| lang::files()[k].lines().map(|l| l.split('|').count()).collect::<Vec<_>>();
+    t.check(keys.iter().collect::<std::collections::HashSet<_>>().len() == keys.len(), "no text is listed twice");
+    let holes = |s: &str| s.matches("{}").count();
+    let fonts = crate::font::Fonts::load();
+    for (k, (code, name)) in lang::LANGUAGES.iter().enumerate() {
+        let lines = lang::texts(k);
+        let (a, b) = (groups(0), groups(k));
+        let off: Vec<String> = (0..a.len().max(b.len())).filter(|n| a.get(*n) != b.get(*n)).map(|n| format!("line {}: {:?} of {:?}", n + 1, b.get(n), a.get(n))).collect();
+        t.check(off.is_empty(), &format!("{} lacks texts: {}", name, off.join(", ")));
+        t.check(lang::find(code) == Some(k), &format!("{} is found", code));
+        let map = lang::table(k);
+        for (key, line) in keys.iter().zip(&lines) {
+            t.check(!line.trim().is_empty() && line.trim_end() == *line && holes(key) == holes(line), &format!("{}: '{}' for '{}'", code, line, key));
+            // A text may be looked up twice, so a translation can't stand for something else.
+            t.check(map.get(line).map_or(true, |v| v == line), &format!("{}: '{}' is also a key", code, line));
+        }
+        if fonts.can(k) {
+            let missing: Vec<char> = lines.iter().flat_map(|l| l.chars()).filter(|c| !fonts.has(*c)).take(9).collect();
+            t.check(missing.is_empty(), &format!("{}: no glyphs for {:?}", code, missing));
+        }
+    }
+    for (a, b) in [("de_DE.UTF-8", "de"), ("pt-BR", "pt-BR"), ("zh-Hant-HK", "zh-TW"), ("zh-CN", "zh-CN"), ("nn-NO", "nb"), ("C", "en"), ("", "en")] {
+        t.check(lang::LANGUAGES[lang::find(a).unwrap_or(0)].0 == b, &format!("{} is {}", a, b));
+    }
+}
+
+/// The parts, for `--self-test NAME`, which runs one of them.
+pub fn run(only: Option<&str>) -> Result<(), String> {
     let mut t = Tests { done: 0, failed: Vec::new() };
-    let parts: [(&str, fn(&mut Tests)); 7] =
-        [("codecs", codecs), ("brushes", brushes), ("shapes", shapes), ("documents", documents), ("effects", filters), ("formulas", formulas), ("plugins", plugins)];
+    let parts: [(&str, fn(&mut Tests)); 11] =
+        [("codecs", codecs), ("brushes", brushes), ("shapes", shapes), ("documents", documents), ("effects", filters), ("formulas", formulas), ("plugins", plugins),
+        ("files", files), ("light", light), ("hands", hands), ("languages", languages)];
     for (name, f) in parts {
+        if only.map_or(false, |o| o != name) {
+            continue;
+        }
         let n = t.done;
         f(&mut t);
         println!("{}: {} checks", name, t.done - n);

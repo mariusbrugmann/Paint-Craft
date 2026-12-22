@@ -72,6 +72,12 @@ pub struct Brush {
     /// Turns with the stroke.
     pub follow: bool,
     pub smooth_edges: bool,
+    /// What a pen's pressure changes: nothing, the size, the opacity, or both.
+    pub pressure: usize,
+    /// The size at the lightest touch, in percent.
+    pub least: f32,
+    /// Lets the speed of a mouse stand in for pressure.
+    pub speed: bool,
 }
 
 pub const PLAIN: Brush = Brush {
@@ -91,9 +97,12 @@ pub const PLAIN: Brush = Brush {
     smoothing: 0.0,
     follow: false,
     smooth_edges: true,
+    pressure: 1,
+    least: 10.0,
+    speed: false,
 };
 
-pub const PRESETS: [(&str, Brush); 14] = [
+pub const PRESETS: [(&str, Brush); 18] = [
     ("Hard round", PLAIN),
     ("Soft round", Brush { size: 40.0, hardness: 0.0, ..PLAIN }),
     ("Square", Brush { nib: 1, size: 20.0, ..PLAIN }),
@@ -108,20 +117,26 @@ pub const PRESETS: [(&str, Brush); 14] = [
     ("Dots", Brush { size: 12.0, spacing: 180.0, ..PLAIN }),
     ("Dashes", Brush { nib: 1, size: 18.0, spacing: 160.0, roundness: 35.0, follow: true, ..PLAIN }),
     ("Star scatter", Brush { nib: 5, size: 30.0, spacing: 90.0, scatter: 120.0, size_jitter: 70.0, angle_jitter: 100.0, ..PLAIN }),
+    ("Brush pen", Brush { size: 18.0, least: 4.0, smoothing: 45.0, speed: true, ..PLAIN }),
+    ("Pencil sketch", Brush { size: 5.0, hardness: 50.0, flow: 55.0, spacing: 10.0, scatter: 12.0, grain: 90.0, pressure: 3, least: 40.0, ..PLAIN }),
+    ("Watercolor", Brush { size: 60.0, hardness: 15.0, opacity: 45.0, flow: 30.0, spacing: 5.0, size_jitter: 25.0, grain: 35.0, pressure: 3, least: 50.0, ..PLAIN }),
+    ("Marker", Brush { nib: 1, size: 22.0, hardness: 90.0, opacity: 85.0, roundness: 35.0, angle: 45.0, pressure: 2, ..PLAIN }),
 ];
 
 pub const MAX_SIZE: f32 = 1000.0;
 
 impl Brush {
     /// All of it as numbers, to keep in a file.
-    pub fn numbers(&self) -> [f32; 16] {
+    pub fn numbers(&self) -> [f32; 19] {
         [
             self.nib as f32, self.size, self.hardness, self.opacity, self.flow, self.spacing, self.angle, self.roundness, self.scatter, self.size_jitter,
             self.angle_jitter, self.flow_jitter, self.grain, self.smoothing, self.follow as u8 as f32, self.smooth_edges as u8 as f32,
+            self.pressure as f32, self.least, self.speed as u8 as f32,
         ]
     }
     pub fn from_numbers(v: &[f32]) -> Option<Brush> {
-        if v.len() != 16 || v.iter().any(|n| !n.is_finite()) {
+        // Files from before pens were known are shorter.
+        if (v.len() != 16 && v.len() != 19) || v.iter().any(|n| !n.is_finite()) {
             return None;
         }
         let part = |k: usize, max: f32| v[k].max(0.0).min(max);
@@ -142,6 +157,9 @@ impl Brush {
             smoothing: part(13, 100.0),
             follow: v[14] > 0.5,
             smooth_edges: v[15] > 0.5,
+            pressure: if v.len() > 16 { part(16, 3.0) as usize } else { 1 },
+            least: if v.len() > 16 { part(17, 100.0) } else { 10.0 },
+            speed: v.len() > 16 && v[18] > 0.5,
         })
     }
 
@@ -176,6 +194,8 @@ struct Dab {
     /// In degrees.
     angle: f32,
     flow: f32,
+    /// The most that it covers, however many dabs overlap.
+    most: f32,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -197,7 +217,7 @@ pub struct Stroke {
     pub area: Rect,
     last: (f32, f32),
     /// Where the mouse is. With smoothing, the stroke is still on its way there.
-    goal: (f32, f32),
+    pub goal: (f32, f32),
     left: f32,
     turn: Option<f32>,
     brush: Brush,
@@ -205,6 +225,9 @@ pub struct Stroke {
     ink: Ink,
     tip: Option<Tip>,
     seed: u32,
+    /// How hard the pen presses, from 0 to 1, and did at the last point. A mouse always presses fully.
+    force: f32,
+    was: f32,
 }
 
 /// The points of `p` that a rubber band around them would touch, in order.
@@ -251,11 +274,17 @@ fn edge(d: f32, soft: f32, hard: bool) -> f32 {
 }
 
 impl Stroke {
+    /// A stroke that takes no notice of pressure.
     pub fn new(doc: &Doc, brush: Brush, ink: Ink, tip: Option<Tip>, x: f32, y: f32) -> Stroke {
+        Stroke::pen(doc, Brush { pressure: 0, ..brush }, ink, tip, x, y)
+    }
+    pub fn pen(doc: &Doc, brush: Brush, ink: Ink, tip: Option<Tip>, x: f32, y: f32) -> Stroke {
         let mut brush = brush;
         brush.size = brush.size.max(1.0);
-        let solid = brush.flow >= 100.0 && brush.spacing <= 0.0 && !brush.varies() && tip.is_none();
-        let way = if solid && brush.nib == 0 && brush.roundness >= 100.0 {
+        let mut solid = brush.flow >= 100.0 && brush.spacing <= 0.0 && !brush.varies() && tip.is_none();
+        let round = solid && brush.nib == 0 && brush.roundness >= 100.0;
+        solid &= brush.pressure == 0;
+        let way = if round {
             Way::Capsule
         } else if solid && brush.hardness > 98.0 && !brush.follow && !matches!(brush.nib, 5 | 6) {
             Way::Sweep
@@ -275,6 +304,8 @@ impl Stroke {
             ink,
             tip,
             seed: x.to_bits() ^ y.to_bits().rotate_left(16) | 1,
+            force: -1.0,
+            was: 1.0,
         }
     }
 
@@ -290,6 +321,22 @@ impl Stroke {
         self.seed ^= self.seed >> 17;
         self.seed ^= self.seed << 5;
         (self.seed >> 8) as f32 / 16777216.0
+    }
+
+    /// Follows a pen that presses this hard.
+    pub fn press(&mut self, doc: &mut Doc, x: f32, y: f32, force: f32) {
+        let force = force.max(0.0).min(1.0);
+        if self.force < 0.0 {
+            self.was = force;
+        }
+        self.force = force;
+        self.to(doc, x, y);
+    }
+    /// How large and how opaque the brush is under some pressure.
+    fn under(&self, force: f32) -> (f32, f32) {
+        let b = &self.brush;
+        let size = if b.pressure & 1 == 1 { b.least / 100.0 + (1.0 - b.least / 100.0) * force } else { 1.0 };
+        (size, if b.pressure & 2 == 2 { force } else { 1.0 })
     }
 
     /// Follows the mouse, more loosely the more smoothing there is.
@@ -336,6 +383,7 @@ impl Stroke {
             Way::Dabs => self.dabs(doc, ax, ay, x, y),
             Way::Pixels => self.pixels(doc, ax, ay, x, y),
         }
+        self.was = if self.force < 0.0 { 1.0 } else { self.force };
         if !hit.is_empty() {
             self.area = self.area.union(&hit);
             self.lay(doc, hit);
@@ -344,16 +392,32 @@ impl Stroke {
 
     /// A round brush covers all that is within its radius of the line just drawn.
     fn capsule(&mut self, w: i32, hit: Rect, ax: f32, ay: f32, bx: f32, by: f32) {
-        let r = self.brush.size / 2.0;
+        let force = if self.force < 0.0 { 1.0 } else { self.force };
+        let ((s0, o0), (s1, o1)) = (self.under(self.was), self.under(force));
+        let half = self.brush.size / 2.0;
+        let (r0, r1) = ((half * s0).max(0.35), (half * s1).max(0.35));
         let (dx, dy) = (bx - ax, by - ay);
         let len2 = dx * dx + dy * dy;
-        let soft = (r - r * self.brush.hardness / 100.0).max(1.0);
+        let len = len2.sqrt();
+        let same = r0 == r1 && o0 == 1.0 && o1 == 1.0;
+        // Between circles of two sizes, the nearest edge isn't straight across the line but leans to the larger.
+        let lean = if len > (r1 - r0).abs() + 0.001 { (r1 - r0) / (len2 - (r1 - r0) * (r1 - r0)).sqrt() / len } else { 0.0 };
         let hard = self.brush.hardness > 98.0;
         for y in hit.y..hit.bottom() {
             let py = y as f32 + 0.5 - ay;
             for x in hit.x..hit.right() {
                 let px = x as f32 + 0.5 - ax;
-                let t = if len2 > 0.0 { ((px * dx + py * dy) / len2).max(0.0).min(1.0) } else { 0.0 };
+                let mut t = if len2 > 0.0 { (px * dx + py * dy) / len2 } else { 0.0 };
+                if !same && len > 0.0 {
+                    t += (px * dy - py * dx).abs() / len * lean;
+                }
+                let mut t = t.max(0.0).min(1.0);
+                if len <= (r1 - r0).abs() {
+                    // One circle holds the other.
+                    t = if r1 > r0 { 1.0 } else { 0.0 };
+                }
+                let r = r0 + (r1 - r0) * t;
+                let soft = (r - r * self.brush.hardness / 100.0).max(1.0);
                 let (ex, ey) = (px - dx * t, py - dy * t);
                 let d2 = ex * ex + ey * ey;
                 if d2 > (r + 1.0) * (r + 1.0) {
@@ -366,7 +430,7 @@ impl Stroke {
                     edge(r - d, soft, hard)
                 };
                 let i = (y * w + x) as usize;
-                self.mask[i] = self.mask[i].max((c * 255.0) as u8);
+                self.mask[i] = self.mask[i].max((c * (o0 + (o1 - o0) * t) * 255.0) as u8);
             }
         }
     }
@@ -418,18 +482,23 @@ impl Stroke {
         let gap = if b.spacing > 0.0 { b.spacing } else { own };
         // Without gaps, a narrow nib needs its dabs closer.
         let narrow = if b.spacing > 0.0 || self.tip.is_some() { 1.0 } else { (b.roundness / 100.0).max(0.2) * if b.nib == 7 { 0.3 } else { 1.0 } };
-        let step = (b.size * gap / 100.0 * narrow).max(0.7);
+        let step = |size: f32| (size * gap / 100.0 * narrow).max(0.7);
         let mut at = self.left;
         while at <= len {
             let t = if len > 0.0 { at / len } else { 0.0 };
-            let mut d = Dab { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, size: b.size, angle: b.angle + if b.follow { self.turn.unwrap_or(0.0) } else { 0.0 }, flow: b.flow / 100.0 };
+            let mut d = Dab { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, size: b.size, angle: b.angle + if b.follow { self.turn.unwrap_or(0.0) } else { 0.0 }, flow: b.flow / 100.0, most: 1.0 };
+            let force = if self.force < 0.0 { 1.0 } else { self.was + (self.force - self.was) * t };
+            let (large, most) = self.under(force);
+            d.size = (d.size * large).max(1.0);
+            d.most = most;
+            let next = step(d.size);
             if b.varies() {
                 // Always as many numbers, so that one setting doesn't change what another does.
                 let r = [self.random(), self.random(), self.random(), self.random(), self.random()];
                 let (far, way) = (r[0].sqrt() * b.scatter / 200.0 * b.size, r[1] * std::f32::consts::TAU);
                 d.x += far * way.cos();
                 d.y += far * way.sin();
-                d.size = (b.size * (1.0 - r[2] * b.size_jitter / 100.0)).max(1.0);
+                d.size = (d.size * (1.0 - r[2] * b.size_jitter / 100.0)).max(1.0);
                 d.angle += (r[3] - 0.5) * 3.6 * b.angle_jitter;
                 d.flow *= 1.0 - r[4] * b.flow_jitter / 100.0;
             }
@@ -437,19 +506,21 @@ impl Stroke {
                 Some(tip) => self.stamp(doc, &tip, &d),
                 None => self.dab(doc, &d),
             }
-            at += step;
+            at += next;
         }
         self.left = at - len;
     }
 
-    fn add(&mut self, i: usize, c: f32, flow: f32) {
+    fn add(&mut self, i: usize, c: f32, d: &Dab) {
+        let (flow, most) = (d.flow, d.most);
         let c = if self.brush.smooth_edges { c } else if c >= 0.5 { 1.0 } else { 0.0 };
         // At full flow dabs join without a seam. With less, they build up.
         let m = self.mask[i] as u32;
         self.mask[i] = if flow >= 1.0 && self.brush.spacing <= 0.0 && self.tip.is_none() {
-            m.max((c * 255.0) as u32) as u8
+            m.max((c * most * 255.0) as u32) as u8
         } else {
-            (m + div255((255 - m) * (c * flow * 255.0 + 0.5) as u32)) as u8
+            let new = m + div255((255 - m) * (c * flow * 255.0 + 0.5) as u32);
+            m.max(new.min((most * 255.0) as u32)) as u8
         };
     }
 
@@ -464,7 +535,7 @@ impl Stroke {
                 for x in 0..m.rect.w {
                     let c = m.cover[(y * m.rect.w + x) as usize];
                     if c > 0 {
-                        self.add(((y + m.rect.y) * doc.w + x + m.rect.x) as usize, c as f32 / 255.0, d.flow);
+                        self.add(((y + m.rect.y) * doc.w + x + m.rect.x) as usize, c as f32 / 255.0, d);
                     }
                 }
             }
@@ -500,7 +571,7 @@ impl Stroke {
                 }
                 if inside > -0.5 {
                     let c = edge(inside, (most * soft).max(1.0), hard);
-                    self.add((y * doc.w + x) as usize, c, d.flow);
+                    self.add((y * doc.w + x) as usize, c, d);
                 }
             }
         }
@@ -531,7 +602,7 @@ impl Stroke {
                     }
                 }
                 if sum > 0 {
-                    self.add((y * doc.w + x) as usize, sum as f32 / (n * n * 255) as f32, d.flow);
+                    self.add((y * doc.w + x) as usize, sum as f32 / (n * n * 255) as f32, d);
                 }
             }
         }

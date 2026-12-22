@@ -1,0 +1,34 @@
+Failas|Redaguoti|Rodinys|Paveikslas|Sluoksniai|Koregavimas|Efektai|Papildiniai
+Naujas|Atverti|Įrašyti|Įrašyti kaip|Užverti paveikslą|Apie „Paint-Craft“|Išeiti
+Anuliuoti|Grąžinti|Iškirpti|Kopijuoti|Įklijuoti kaip naują sluoksnį|Įklijuoti kaip naują paveikslą|Ištrinti pažymėtą sritį|Užpildyti pažymėtą sritį|Žymėti viską|Atžymėti|Apgręžti žymėjimą
+Artinti|Tolinti|Talpinti lange|Tikrasis dydis|Slėpti teptuko ir figūros parinktis|Rodyti teptuko ir figūros parinktis|Kalba|Kaip sistemos
+Apkirpti pagal žymėjimą|Keisti dydį|Drobės dydis|Pasukti dešinėn|Pasukti kairėn|Apversti horizontaliai|Apversti vertikaliai|Sulieti į vieną sluoksnį
+Spalvų profilis|HDR tonų atvaizdavimas|Dabar: {}|Priskirti {}|Priskirti iš failo|Konvertuoti į {}|Konvertuoti į failo profilį
+Pridėti sluoksnį|Dubliuoti sluoksnį|Šalinti sluoksnį|Sulieti su apatiniu sluoksniu|Perkelti sluoksnį aukštyn|Perkelti sluoksnį žemyn|Pervadinti sluoksnį
+Papildinių efektų dar nėra|Įkelti papildinius iš naujo|Apie papildinius
+Stačiakampis žymėjimas|Elipsinis žymėjimas|Laso|Stebuklingoji lazdelė|Perkelti pikselius|Ranka|Mastelis|Pipetė|Teptukas|Pieštukas
+Trintukas|Klonavimo antspaudas|Dažų kibiras|Gradientas|Tekstas|Linija|Stačiakampis|Elipsė|Trikampis|Daugiau figūrų
+Dydis|Plotis|Aukštis|Kietumas|Nepermatomumas|Srautas|Tarpai|Kampas|Apvalumas|Glotninimas|Sklaida
+Kintantis dydis|Kintantis kampas|Kintantis srautas|Popieriaus grūdėtumas|Suktis kartu su potėpiu|Glotnūs kraštai
+Rašiklio spaudimas keičia|Nieko|Abu|Mažiausiai|Pelės greitis kaip spaudimas
+Teptuko antgalis|Figūra|Antgalis|Dinamika|Lenkimas|Per taškus|Link taškų
+Rodyklių galai|Nėra|Be rodyklės|Pradžia|Pabaiga|Galai|Plokščias|Apvalus|Kvadratinis|Kampai|Užapvalinti|Nukirsti|Kampo dydis
+Spinduliai|Kraštinės|Gylis|Storis|Kontūro vieta|Centras|Viduje|Išorėje|Pasukimas
+Linijos stilius|Ištisinė|Brūkšnys|Taškas|Mišri|Kontūras|Užpildyta
+Leistinas nuokrypis|Tik sujungti pikseliai|Linijinis|Radialinis|Rombas|Kūginis|Įprasti dydžiai
+Savas teptukas|Atstatyti|Slėpti šį skydelį|Slėpti parinkčių skydelį|Daugiau parinkčių
+Pirminė spalva|Antrinė spalva|Sukeisti spalvas|Numatytasis|Šviesumas|Maišymas|Maišymo veiksena|Istorija|Atverti paveikslą
+Rodyti arba slėpti|Sluoksnio nepermatomumas|Sluoksnio matomumas|Fonas|Sluoksnis {}|Be pavadinimo {}
+Gerai|Atšaukti|Užverti|Taikyti|Sukurti|Pakeisti|Neįrašyti
+Naujas paveikslas|Keisti paveikslo dydį|Išlaikyti proporcijas|Glotninti (išjunkite pikselių menui)|Balta|Permatoma
+Įrašyti jūsų darbą?|{} turi neįrašytų pakeitimų.|{} jau yra.|Tai per didelis.
+Įrašymo parinktys|Kokybė|Kurti animaciją, kur kiekvienas sluoksnis yra kadras|Milisekundės kadrui|Išsaugoti visą šviesos diapazoną (HDR)|Glaudinti (mažesnis, bet netikslus)
+Išlaikymas|Šviesių sričių detalės|Vardas|Aplanku aukščiau|Čia nėra aplankų ar paveikslų.|Paveikslų rengyklė su sluoksniais, parašyta „Rust“ kalba.
+Neįrašyta|Neatverta|Nukopijuota|Įklijuotas sluoksnis|Atverta: {}|Įrašyta: {}|Žymėti|Perkelti sluoksnį
+Kairysis mygtukas piešia pirmine spalva, dešinysis – antrine.|Vilkite rankenėles, kad pakeistumėte figūrą. Shift išlaiko proporcijas. Enter užbaigia, Del pašalina.|Vilkite tašką, kad išlenktumėte liniją. Ctrl+spustelėjimas prideda tašką. Enter užbaigia, Del pašalina.
+Šviesa|Spalva|Kūrybiniai|Meniniai|Suliejimas|Iškraipymas|Triukšmas|Nuotrauka|Atvaizdavimas|Stilizavimas
+Automatiniai lygiai|Juoda ir balta|Šviesumas / Kontrastas|Atspalvis / Sodrumas|Apgręžti spalvas|Lygiai|Posterizuoti|Sepija|Temperatūra / Tonas|Slenkstis
+Automatinis kontrastas|Šešėliai / Šviesios sritys|Tonų kreivė|Automatinis baltos balansas|Spalvų balansas|Pakeisti spalvą|Gyvumas
+Gauso suliejimas|Judesio suliejimas|Ryškinti|Vinjetė|Krintantis šešėlis|Reljefas|Debesys|Pikseliuoti|Aliejinė tapyba|Pieštuko eskizas|Akvarelė
+Šalinti raudonas akis|Mažinti triukšmą|Pridėti triukšmo|Vitražas|Veidrodis|Perspektyva|Sena nuotrauka|Juostos grūdėtumas
+Kontrastas|Atspalvis|Sodrumas|Šviesis|Kiekis|Stiprumas|Spindulys|Atstumas|Mastelio dydis|Raudona|Žalia|Mėlyna|Šešėliai|Vidutiniai tonai|Šviesios sritys|Švelnumas

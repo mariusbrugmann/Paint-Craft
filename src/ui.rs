@@ -2,6 +2,7 @@
 
 use crate::font::Fonts;
 use crate::icons::Icons;
+use crate::lang::{raw, tr};
 use crate::raster::{mix, Canvas, Rect};
 use crate::theme::Theme;
 use crate::window;
@@ -92,26 +93,27 @@ impl Ui {
         self.released && self.over(r) && r.contains(self.from.0, self.from.1)
     }
     pub fn width(&self, s: &str, size: f32) -> i32 {
-        self.fonts.regular.width(s, size).ceil() as i32
+        self.fonts.width(tr(s), size).ceil() as i32
     }
     pub fn text(&mut self, s: &str, x: i32, y: i32, size: f32, color: u32) -> i32 {
-        self.fonts.regular.draw(&mut self.c, s, size, x as f32, y, color) as i32
+        self.fonts.draw(&mut self.c, tr(s), size, x as f32, y, color, false) as i32
     }
     pub fn bold(&mut self, s: &str, x: i32, y: i32, size: f32, color: u32) -> i32 {
-        self.fonts.bold.draw(&mut self.c, s, size, x as f32, y, color) as i32
+        self.fonts.draw(&mut self.c, tr(s), size, x as f32, y, color, true) as i32
     }
     /// Text centred up and down in `r`, and cut with an ellipsis if it's too long.
     pub fn label(&mut self, s: &str, r: Rect, size: f32, color: u32) {
         let s = self.fit(s, r.w, size);
         self.text(&s, r.x, r.y + (r.h + (size * 0.72) as i32) / 2, size, color);
     }
+    /// The text as it's shown, cut to a width.
     pub fn fit(&self, s: &str, w: i32, size: f32) -> String {
         if self.width(s, size) <= w {
-            return String::from(s);
+            return raw(tr(s));
         }
-        let mut t: Vec<char> = s.chars().collect();
+        let mut t: Vec<char> = tr(s).chars().collect();
         while t.pop().is_some() {
-            let cut: String = t.iter().collect::<String>() + "\u{2026}";
+            let cut: String = raw(&(t.iter().collect::<String>() + "\u{2026}"));
             if self.width(&cut, size) <= w {
                 return cut;
             }
@@ -176,24 +178,39 @@ impl Ui {
 
     /// A row of choices, one of which is on.
     pub fn segments(&mut self, x: i32, y: i32, names: &[&str], at: usize) -> usize {
+        self.segments_in(Rect::new(x, y, 10_000, 30), names, at)
+    }
+    /// A choice that isn't wider than `r`: long names get less room around them first, and are cut short last.
+    pub fn segments_in(&mut self, r: Rect, names: &[&str], at: usize) -> usize {
         let t = self.t;
         let mut out = at;
-        let mut total = 4;
-        for n in names {
-            total += self.width(n, BODY) + 22;
+        let text: Vec<i32> = names.iter().map(|n| self.width(n, BODY)).collect();
+        let n = names.len() as i32;
+        let room = r.w - 4;
+        let pad = ((room - text.iter().sum::<i32>()) / n).max(8).min(22);
+        let mut wide = text.clone();
+        while wide.iter().sum::<i32>() + pad * n > room {
+            match wide.iter_mut().max() {
+                Some(w) if *w > 8 => *w -= 1,
+                _ => break,
+            }
         }
-        let r = Rect::new(x, y, total, 30);
+        let (mut x, y) = (r.x + 2, r.y);
+        let r = Rect::new(r.x, y, wide.iter().sum::<i32>() + pad * n + 4, 30);
         self.c.round(r, 6.0, t.control);
         self.c.round_border(r, 6.0, t.line);
-        let mut x = x + 2;
-        for (i, n) in names.iter().enumerate() {
-            let b = Rect::new(x, y + 2, self.width(n, BODY) + 22, 26);
+        for (i, name) in names.iter().enumerate() {
+            let b = Rect::new(x, y + 2, wide[i] + pad, 26);
             if i == at {
                 self.c.round(b, 5.0, t.fill);
             } else {
                 self.wash(b, 5.0);
             }
-            self.center(n, b, BODY, if i == at { t.on_fill } else { t.text });
+            let short = self.fit(name, wide[i], BODY);
+            self.center(&short, b, BODY, if i == at { t.on_fill } else { t.text });
+            if wide[i] < text[i] {
+                self.hint(b, name);
+            }
             if self.clicked(&b) {
                 out = i;
             }
@@ -299,6 +316,7 @@ impl Ui {
         }
         let shown = if self.focus == id { self.draft.clone() } else { String::from(value) };
         let inner = Rect::new(r.x + 9, r.y, r.w - 16, r.h);
+        let shown = raw(&shown);
         let w = self.width(&shown, BODY);
         let clip = self.c.clip;
         self.c.clip = clip.intersect(&inner);

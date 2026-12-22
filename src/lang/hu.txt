@@ -1,0 +1,34 @@
+Fájl|Szerkesztés|Nézet|Kép|Rétegek|Korrekciók|Effektek|Bővítmények
+Új|Megnyitás|Mentés|Mentés másként|Kép bezárása|A Paint-Craft névjegye|Kilépés
+Visszavonás|Újra|Kivágás|Másolás|Beillesztés új rétegként|Beillesztés új képként|Kijelölés törlése|Kijelölés kitöltése|Összes kijelölése|Kijelölés megszüntetése|Kijelölés megfordítása
+Nagyítás|Kicsinyítés|Ablakhoz igazítás|Tényleges méret|Ecset- és alakzatbeállítások elrejtése|Ecset- és alakzatbeállítások megjelenítése|Nyelv|Mint a rendszeré
+Körbevágás a kijelölésre|Átméretezés|Vászonméret|Forgatás jobbra|Forgatás balra|Vízszintes tükrözés|Függőleges tükrözés|Egy réteggé egyesítés
+Színprofil|HDR-tónusleképezés|Jelenleg: {}|{} hozzárendelése|Hozzárendelés fájlból|Átalakítás erre: {}|Átalakítás egy fájl profiljára
+Réteg hozzáadása|Réteg kettőzése|Réteg törlése|Egyesítés az alsó réteggel|Réteg feljebb|Réteg lejjebb|Réteg átnevezése
+Még nincs bővítményeffekt|Bővítmények újratöltése|A bővítményekről
+Téglalap kijelölés|Ellipszis kijelölés|Lasszó|Varázspálca|Képpontok áthelyezése|Mozgatás|Nagyító|Pipetta|Ecset|Ceruza
+Radír|Klónbélyegző|Festékesvödör|Színátmenet|Szöveg|Vonal|Téglalap|Ellipszis|Háromszög|További alakzatok
+Méret|Szélesség|Magasság|Keménység|Átlátszatlanság|Festékáram|Térköz|Szög|Kerekség|Simítás|Szórás
+Változó méret|Változó szög|Változó festékáram|Papírszemcse|Forduljon a vonással|Sima szélek
+A tollnyomás módosítja|Semmit|Mindkettő|Legkevesebb|Az egér sebessége nyomásként
+Ecsethegy|Alakzat|Hegy|Dinamika|Hajlítás|Pontokon át|Pontok felé
+Nyílhegyek|Nincs|Nincs nyíl|Eleje|Vége|Végek|Lapos|Kerek|Szögletes|Sarkok|Lekerekített|Levágott|Sarokméret
+Csúcsok|Oldalak|Mélység|Vastagság|A körvonal helye|Középen|Belül|Kívül|Elforgatás
+Vonalstílus|Folytonos|Szaggatott|Pontozott|Vegyes|Körvonal|Kitöltött
+Tűrés|Csak az összefüggő képpontok|Lineáris|Sugaras|Rombusz|Kúpos|Szokásos méretek
+Egyéni ecset|Visszaállítás|Panel elrejtése|Beállítópanel elrejtése|További beállítások
+Elsődleges szín|Másodlagos szín|Színek cseréje|Alapértelmezett|Fényerő|Keverés|Keverési mód|Előzmények|Kép megnyitása
+Megjelenítés vagy elrejtés|Réteg átlátszatlansága|Réteg láthatósága|Háttér|{}. réteg|Névtelen {}
+OK|Mégse|Bezárás|Alkalmaz|Létrehozás|Csere|Nem kell menteni
+Új kép|Kép átméretezése|Arányok megtartása|Simítás (pixel arthoz kapcsolja ki)|Fehér|Átlátszó
+Menti a munkáját?|{} nem mentett módosításokat tartalmaz.|{} már létezik.|Ez túl nagy.
+Mentési beállítások|Minőség|Animáció készítése, képkockánként egy réteggel|Ezredmásodperc képkockánként|A teljes fénytartomány megtartása (HDR)|Tömörítés (kisebb, de nem pontos)
+Expozíció|Csúcsfények részletei|Név|Egy mappával feljebb|Itt nincsenek mappák vagy képek.|Rétegeket kezelő képszerkesztő, Rust nyelven írva.
+Nincs mentve|Nincs megnyitva|Másolva|Beillesztett réteg|Megnyitva: {}|Mentve: {}|Kijelölés|Réteg áthelyezése
+A bal gomb az elsődleges, a jobb a másodlagos színnel fest.|Húzza a fogópontokat az alakzat módosításához. A Shift megtartja az arányokat. Az Enter befejezi, a Del eltávolítja.|Húzzon egy pontot a vonal hajlításához. A Ctrl+kattintás pontot ad hozzá. Az Enter befejezi, a Del eltávolítja.
+Fény|Szín|Kreatív|Művészi|Elmosások|Torzítás|Zaj|Fénykép|Renderelés|Stilizálás
+Automatikus szintek|Fekete-fehér|Fényerő / Kontraszt|Árnyalat / Telítettség|Színek megfordítása|Szintek|Poszterizálás|Szépia|Hőmérséklet / Színezet|Küszöb
+Automatikus kontraszt|Árnyékok / Csúcsfények|Tónusgörbe|Automatikus fehéregyensúly|Színegyensúly|Szín cseréje|Élénkség
+Gauss-elmosás|Mozgási elmosás|Élesítés|Vignettálás|Vetett árnyék|Dombornyomás|Felhők|Képpontosítás|Olajfestmény|Ceruzavázlat|Vízfesték
+Vörös szem eltávolítása|Zajcsökkentés|Zaj hozzáadása|Ólomüveg|Tükör|Perspektíva|Régi fénykép|Filmszemcse
+Kontraszt|Árnyalat|Telítettség|Világosság|Mennyiség|Erősség|Sugár|Távolság|Lépték|Vörös|Zöld|Kék|Árnyékok|Középtónusok|Csúcsfények|Lágyság

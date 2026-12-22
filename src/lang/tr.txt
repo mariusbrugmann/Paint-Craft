@@ -1,0 +1,34 @@
+Dosya|Düzen|Görünüm|Resim|Katmanlar|Ayarlamalar|Efektler|Eklentiler
+Yeni|Aç|Kaydet|Farklı kaydet|Resmi kapat|Paint-Craft hakkında|Çıkış
+Geri al|Yinele|Kes|Kopyala|Yeni katman olarak yapıştır|Yeni resim olarak yapıştır|Seçimi sil|Seçimi doldur|Tümünü seç|Seçimi kaldır|Seçimi ters çevir
+Yakınlaştır|Uzaklaştır|Pencereye sığdır|Gerçek boyut|Fırça ve şekil seçeneklerini gizle|Fırça ve şekil seçeneklerini göster|Dil|Sistemle aynı
+Seçime göre kırp|Yeniden boyutlandır|Tuval boyutu|Sağa döndür|Sola döndür|Yatay çevir|Dikey çevir|Düzleştir
+Renk profili|HDR ton eşleme|Şu an: {}|{} ata|Dosyadan ata|{} profiline dönüştür|Dosyadaki profile dönüştür
+Katman ekle|Katmanı çoğalt|Katmanı sil|Alttaki katmanla birleştir|Katmanı yukarı taşı|Katmanı aşağı taşı|Katmanı yeniden adlandır
+Henüz eklenti efekti yok|Eklentileri yeniden yükle|Eklentiler hakkında
+Dikdörtgen seçim|Elips seçim|Kement|Sihirli değnek|Pikselleri taşı|Kaydırma|Yakınlaştırma|Renk seçici|Boya fırçası|Kurşun kalem
+Silgi|Klon damgası|Boya kovası|Gradyan|Metin|Çizgi|Dikdörtgen|Elips|Üçgen|Diğer şekiller
+Boyut|Genişlik|Yükseklik|Sertlik|Opaklık|Akış|Aralık|Açı|Yuvarlaklık|Yumuşatma|Saçılma
+Boyutu değiştir|Açıyı değiştir|Akışı değiştir|Kâğıt dokusu|Vuruşla birlikte dön|Yumuşak kenarlar
+Kalem basıncı değiştirir|Hiçbir şey|Her ikisi|En az|Basınç olarak fare hızı
+Fırça|Şekil|Uç|Dinamikler|Bükülme|Noktalardan geç|Noktalara doğru
+Ok uçları|Yok|Ok yok|Başlangıç|Bitiş|Uçlar|Düz|Yuvarlak|Kare|Köşeler|Yuvarlatılmış|Kesik|Köşe boyutu
+Kollar|Kenarlar|Derinlik|Kalınlık|Dış çizginin yeri|Orta|İç|Dış|Döndürme
+Çizgi stili|Kesintisiz|Tire|Nokta|Karışık|Dış çizgi|Dolu
+Tolerans|Yalnızca bitişik pikseller|Doğrusal|Dairesel|Eşkenar dörtgen|Konik|Yaygın boyutlar
+Özel fırça|Sıfırla|Bu paneli gizle|Seçenekler panelini gizle|Diğer seçenekler
+Birincil renk|İkincil renk|Renkleri değiştir|Varsayılan|Parlaklık|Karışım|Karışım modu|Geçmiş|Resim aç
+Göster veya gizle|Katman opaklığı|Katman görünürlüğü|Arka plan|Katman {}|Adsız {}
+Tamam|İptal|Kapat|Uygula|Oluştur|Değiştir|Kaydetme
+Yeni resim|Resmi yeniden boyutlandır|Oranları koru|Yumuşat (piksel sanatı için kapatın)|Beyaz|Saydam
+Çalışmanız kaydedilsin mi?|{} kaydedilmemiş değişiklikler içeriyor.|{} zaten var.|Bu çok büyük.
+Kaydetme seçenekleri|Kalite|Her karesi bir katman olan bir animasyon yap|Kare başına milisaniye|Tüm ışık aralığını koru (HDR)|Sıkıştır (daha küçük, ama birebir değil)
+Pozlama|Açık tonlarda ayrıntı|Ad|Üst klasör|Burada klasör veya resim yok.|Rust ile yazılmış, katmanlı bir resim düzenleyici.
+Kaydedilmedi|Açılmadı|Kopyalandı|Yapıştırılan katman|{} açıldı|{} kaydedildi|Seç|Katmanı taşı
+Sol düğme birincil renkle, sağ düğme ikincil renkle boyar.|Şekli değiştirmek için tutamaçları sürükleyin. Shift oranları korur. Enter bitirir, Del kaldırır.|Çizgiyi bükmek için bir noktayı sürükleyin. Ctrl+tıklama nokta ekler. Enter bitirir, Del kaldırır.
+Işık|Renk|Yaratıcı|Sanatsal|Bulanıklıklar|Çarpıtma|Gürültü|Fotoğraf|Oluşturma|Biçemleme
+Otomatik düzeyler|Siyah beyaz|Parlaklık / Karşıtlık|Ton / Doygunluk|Renkleri ters çevir|Düzeyler|Posterleştir|Sepya|Sıcaklık / Renk tonu|Eşik
+Otomatik karşıtlık|Gölgeler / Açık tonlar|Ton eğrisi|Otomatik beyaz dengesi|Renk dengesi|Rengi değiştir|Canlılık
+Gauss bulanıklığı|Hareket bulanıklığı|Keskinleştir|Kenar karartma|Gölge|Kabartma|Bulutlar|Pikselleştir|Yağlı boya|Kurşun kalem eskizi|Sulu boya
+Kırmızı göz giderme|Gürültüyü azalt|Gürültü ekle|Vitray|Ayna|Perspektif|Eski fotoğraf|Film greni
+Karşıtlık|Ton|Doygunluk|Açıklık|Miktar|Güç|Yarıçap|Uzaklık|Ölçek|Kırmızı|Yeşil|Mavi|Gölgeler|Orta tonlar|Açık tonlar|Yumuşaklık

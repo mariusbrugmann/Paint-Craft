@@ -4,7 +4,7 @@ use crate::app::{App, Tool};
 use crate::brush::{Brush, Ink, Stroke, MAX_SIZE, NIBS, PLAIN};
 use crate::doc::Doc;
 use crate::raster::{over_opaque, Paint, Path, Rect};
-use crate::shapes::{Shape, CUT, KINDS, POLYGON, ROUNDED, SQUARE, STAR};
+use crate::shapes::{Shape, CUT, KINDS, POLYGON, ROUNDED, STAR, SQUARE};
 
 pub const WIDTH: i32 = 256;
 
@@ -129,7 +129,7 @@ fn brush_panel(app: &mut App, r: Rect, y: i32) {
     let mut y = y;
     preview(app, Rect::new(r.x, y, r.w, 60));
     y += 68;
-    app.page = app.ui.segments(r.x, y, &["Tip", "Dynamics"], app.page.min(1));
+    app.page = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Tip", "Dynamics"], app.page.min(1));
     y += 38;
     let mut b = app.brush;
     if app.page == 0 {
@@ -161,6 +161,14 @@ fn brush_panel(app: &mut App, r: Rect, y: i32) {
         b.follow = app.ui.toggle(r.x, y + 2, "Turn with the stroke", b.follow);
         y += 32;
         b.smooth_edges = app.ui.toggle(r.x, y + 2, "Smooth edges", b.smooth_edges);
+        y += 38;
+        heading(app, r, &mut y, "Pen pressure changes");
+        b.pressure = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Nothing", "Size", "Opacity", "Both"], b.pressure);
+        y += 36;
+        if b.pressure & 1 == 1 {
+            b.least = row(app, r, &mut y, "p-least", "Lightest", b.least, 0.0, 100.0, "%");
+        }
+        b.speed = app.ui.toggle(r.x, y + 2, "Mouse speed as pressure", b.speed);
     }
     if b != app.brush {
         app.brush = b;
@@ -175,7 +183,7 @@ fn shape_panel(app: &mut App, r: Rect, y: i32) {
     let kind = app.kind();
     for (k, name) in KINDS.iter().enumerate() {
         let k = k as i32;
-        let at = Rect::new(r.x + (k % 8) * 29 - 2, y + (k / 8) * 30, 28, 28);
+        let at = Rect::new(r.x + (k % 8) * 29 - 2, y + (k / 8) * 29, 28, 28);
         let icon = Shape { corners: SQUARE, ..s }.outline(k as usize, -8.0, -7.0, 16.0, 14.0);
         if drawn(app, at, &icon, !line && kind == k as usize, name) {
             s.kind = k as usize;
@@ -183,39 +191,42 @@ fn shape_panel(app: &mut App, r: Rect, y: i32) {
             app.ui.again = true;
         }
     }
-    y += 66;
+    y += 122;
     s.width = row(app, r, &mut y, "s-width", "Width", s.width, 1.0, 500.0, "px");
     if line {
+        heading(app, r, &mut y, "Bends");
+        s.curve = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Through points", "Toward points"], s.curve);
+        y += 36;
         heading(app, r, &mut y, "Arrowheads");
-        s.heads = app.ui.segments(r.x, y, &["None", "End", "Start", "Both"], s.heads);
+        s.heads = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["None", "End", "Start", "Both"], s.heads);
         y += 36;
         heading(app, r, &mut y, "Ends");
-        s.cap = app.ui.segments(r.x, y, &["Flat", "Round", "Square"], s.cap);
+        s.cap = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Flat", "Round", "Square"], s.cap);
         y += 36;
     } else {
         if Shape::has_corners(kind) {
             heading(app, r, &mut y, "Corners");
-            s.corners = app.ui.segments(r.x, y, &["Square", "Rounded", "Cut"], s.corners);
+            s.corners = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Square", "Rounded", "Cut off"], s.corners);
             y += 34;
             if s.corners == ROUNDED || s.corners == CUT {
                 s.radius = row(app, r, &mut y, "s-radius", "Corner size", s.radius, 1.0, 500.0, "px");
             }
         }
-        if kind == POLYGON || kind == STAR {
-            s.sides = row(app, r, &mut y, "s-sides", if kind == STAR { "Points" } else { "Sides" }, s.sides, 3.0, 24.0, "");
+        if Shape::has_sides(kind) {
+            s.sides = row(app, r, &mut y, "s-sides", match kind { STAR => "Points", POLYGON => "Sides", 27 => "Teeth", _ => "Petals" }, s.sides, 3.0, 24.0, "");
         }
-        if kind == STAR {
-            s.depth = row(app, r, &mut y, "s-depth", "Depth", s.depth, 5.0, 95.0, "%");
+        if Shape::has_depth(kind) {
+            s.depth = row(app, r, &mut y, "s-depth", if kind == STAR { "Depth" } else { "Thickness" }, s.depth, 5.0, 95.0, "%");
         }
         if s.fill != 1 {
             heading(app, r, &mut y, "Outline sits");
-            s.place = app.ui.segments(r.x, y, &["Center", "Inside", "Outside"], s.place);
+            s.place = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Center", "Inside", "Outside"], s.place);
             y += 34;
         }
     }
     if line || s.fill != 1 {
         heading(app, r, &mut y, "Line style");
-        s.dash = app.ui.segments(r.x, y, &["Solid", "Dash", "Dot", "Mix"], s.dash);
+        s.dash = app.ui.segments_in(Rect::new(r.x, y, r.w, 30), &["Solid", "Dash", "Dot", "Mix"], s.dash);
         y += 34;
     }
     if !line {

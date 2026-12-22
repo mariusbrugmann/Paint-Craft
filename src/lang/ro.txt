@@ -1,0 +1,34 @@
+Fișier|Editare|Vizualizare|Imagine|Straturi|Ajustări|Efecte|Extensii
+Nou|Deschide|Salvează|Salvează ca|Închide imaginea|Despre Paint-Craft|Ieșire
+Anulează acțiunea|Refă|Decupează|Copiază|Lipește ca strat nou|Lipește ca imagine nouă|Șterge selecția|Umple selecția|Selectează tot|Deselectează|Inversează selecția
+Mărește|Micșorează|Potrivește în fereastră|Dimensiune reală|Ascunde opțiunile pensulei și formei|Afișează opțiunile pensulei și formei|Limbă|Ca sistemul
+Decupează la selecție|Redimensionează|Dimensiunea pânzei|Rotește la dreapta|Rotește la stânga|Oglindește orizontal|Oglindește vertical|Aplatizează
+Profil de culoare|Mapare tonală HDR|Acum: {}|Atribuie {}|Atribuie dintr-un fișier|Convertește în {}|Convertește în profilul unui fișier
+Adaugă strat|Duplică stratul|Șterge stratul|Unește cu stratul de dedesubt|Mută stratul în sus|Mută stratul în jos|Redenumește stratul
+Încă nu există efecte din extensii|Reîncarcă extensiile|Despre extensii
+Selecție dreptunghiulară|Selecție eliptică|Lasou|Baghetă magică|Mută pixelii|Mână|Zoom|Pipetă|Pensulă|Creion
+Radieră|Ștampilă de clonare|Găleată cu vopsea|Gradient|Text|Linie|Dreptunghi|Elipsă|Triunghi|Mai multe forme
+Dimensiune|Lățime|Înălțime|Duritate|Opacitate|Flux|Spațiere|Unghi|Rotunjime|Netezire|Împrăștiere
+Variază dimensiunea|Variază unghiul|Variază fluxul|Granulația hârtiei|Rotește odată cu tușa|Margini netede
+Presiunea stiloului schimbă|Nimic|Ambele|Minim|Viteza mouse-ului ca presiune
+Perie|Formă|Vârf|Dinamică|Curbură|Prin puncte|Spre puncte
+Vârfuri de săgeată|Niciunul|Fără săgeată|Început|Sfârșit|Capete|Plat|Rotund|Pătrat|Colțuri|Rotunjit|Teșit|Dimensiunea colțului
+Vârfuri|Laturi|Adâncime|Grosime|Poziția conturului|Centru|În interior|În exterior|Rotație
+Stil de linie|Continuă|Liniuță|Punct|Mixtă|Contur|Umplut
+Toleranță|Doar pixelii alăturați|Liniar|Radial|Romb|Conic|Dimensiuni uzuale
+Pensulă proprie|Resetează|Ascunde acest panou|Ascunde panoul de opțiuni|Mai multe opțiuni
+Culoare primară|Culoare secundară|Schimbă culorile între ele|Implicit|Luminozitate|Amestec|Mod de amestecare|Istoric|Deschide imaginea
+Afișează sau ascunde|Opacitatea stratului|Vizibilitatea stratului|Fundal|Stratul {}|Fără titlu {}
+OK|Anulează|Închide|Aplică|Creează|Înlocuiește|Nu salva
+Imagine nouă|Redimensionează imaginea|Păstrează proporțiile|Netezește (oprit pentru pixel art)|Alb|Transparent
+Salvați lucrarea?|{} are modificări nesalvate.|{} există deja.|Este prea mare.
+Opțiuni de salvare|Calitate|Creează o animație, cu un strat pentru fiecare cadru|Milisecunde pe cadru|Păstrează toată gama de lumină (HDR)|Comprimă (mai mic, dar inexact)
+Expunere|Detalii în zonele luminoase|Nume|Un dosar mai sus|Aici nu sunt dosare sau imagini.|Un editor de imagini cu straturi, scris în Rust.
+Nesalvat|Nedeschis|Copiat|Strat lipit|S-a deschis {}|S-a salvat {}|Selectează|Mută stratul
+Butonul stâng pictează cu culoarea primară, cel drept cu cea secundară.|Trageți de mânere pentru a schimba forma. Shift păstrează proporțiile. Enter încheie, Del elimină.|Trageți de un punct pentru a curba linia. Ctrl+clic adaugă un punct. Enter încheie, Del elimină.
+Lumină|Culoare|Creativ|Artistic|Estompări|Distorsionare|Zgomot|Fotografie|Randare|Stilizare
+Niveluri automate|Alb-negru|Luminozitate / Contrast|Nuanță / Saturație|Inversează culorile|Niveluri|Posterizare|Sepia|Temperatură / Tentă|Prag
+Contrast automat|Umbre / Lumini|Curbă tonală|Balans de alb automat|Balans de culoare|Înlocuiește culoarea|Vivacitate
+Estompare gaussiană|Estompare de mișcare|Clarifică|Vignetare|Umbră proiectată|Relief|Nori|Pixelează|Pictură în ulei|Schiță în creion|Acuarelă
+Elimină ochii roșii|Reduce zgomotul|Adaugă zgomot|Vitraliu|Oglindă|Perspectivă|Fotografie veche|Granulație de film
+Contrast|Nuanță|Saturație|Luminanță|Cantitate|Intensitate|Rază|Distanță|Scară|Roșu|Verde|Albastru|Umbre|Tonuri medii|Lumini|Finețe

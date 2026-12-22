@@ -9,6 +9,10 @@ mod here {
     use std::time::Duration;
 
     pub fn start() {}
+    /// The language of the user's session, such as `de_DE.UTF-8`.
+    pub fn language() -> String {
+        ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|k| std::env::var(k).ok()).find(|v| !v.is_empty()).unwrap_or_default()
+    }
     pub fn complain(_text: &str) {}
     /// `scripts/paintcraft` starts it.
     pub fn start_host(_plugins: &str) {}
@@ -80,6 +84,9 @@ mod here {
     pub fn start() {
         win32::use_console();
         win32::report_crashes();
+    }
+    pub fn language() -> String {
+        win32::language()
     }
     pub fn complain(text: &str) {
         win32::message(text);

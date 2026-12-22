@@ -1,0 +1,34 @@
+File|Edit|View|Image|Layers|Adjustments|Effects|Plugins
+New|Open|Save|Save as|Close picture|About Paint-Craft|Exit
+Undo|Redo|Cut|Copy|Paste as new layer|Paste as new picture|Erase selection|Fill selection|Select all|Deselect|Invert selection
+Zoom in|Zoom out|Fit to window|Actual size|Hide brush and shape options|Show brush and shape options|Language|Same as the system
+Crop to selection|Resize|Canvas size|Rotate right|Rotate left|Flip horizontal|Flip vertical|Flatten
+Color profile|HDR tone mapping|Now: {}|Assign {}|Assign from a file|Convert to {}|Convert to a file's
+Add layer|Duplicate layer|Delete layer|Merge layer down|Move layer up|Move layer down|Rename layer
+No plugin effects yet|Reload plugins|About plugins
+Rectangle select|Ellipse select|Lasso select|Magic wand|Move pixels|Pan|Zoom|Color picker|Paintbrush|Pencil
+Eraser|Clone stamp|Paint bucket|Gradient|Text|Line|Rectangle|Ellipse|Triangle|More shapes
+Size|Width|Height|Hardness|Opacity|Flow|Spacing|Angle|Roundness|Smoothing|Scatter
+Vary size|Vary angle|Vary flow|Paper grain|Turn with the stroke|Smooth edges
+Pen pressure changes|Nothing|Both|Lightest|Mouse speed as pressure
+Brush|Shape|Tip|Dynamics|Bends|Through points|Toward points
+Arrowheads|None|No arrow|Start|End|Ends|Flat|Round|Square|Corners|Rounded|Cut off|Corner size
+Points|Sides|Depth|Thickness|Outline sits|Center|Inside|Outside|Rotation
+Line style|Solid|Dash|Dot|Mix|Outline|Filled
+Tolerance|Only joined pixels|Linear|Radial|Diamond|Conical|Common sizes
+Custom brush|Back to a plain one|Hide this panel|Hide the options panel|More options
+Primary color|Secondary color|Swap colors|Default|Brightness|Blend|Blend mode|History|Open picture
+Show or hide|Layer opacity|Layer visibility|Background|Layer {}|Untitled {}
+OK|Cancel|Close|Apply|Create|Replace|Don't save
+New picture|Resize picture|Keep proportions|Smooth (off for pixel art)|White|Transparent
+Save your work?|{} has changes that aren't saved.|{} exists already.|That's too large.
+Save options|Quality|Make an animation, with a layer for each frame|Milliseconds a frame|Keep the full range of light (HDR)|Compress (smaller, but not exact)
+Exposure|Highlight detail|Name|Up a folder|There are no folders or pictures here.|A layered image editor, written in Rust.
+Not saved|Not opened|Copied|Pasted layer|Opened {}|Saved {}|Select|Move layer
+Left button paints the primary color, right button the secondary.|Drag the handles to change the shape. Shift keeps proportions. Enter finishes, Del removes.|Drag a point to bend the line. Ctrl+click adds a point. Enter finishes, Del removes.
+Light|Color|Creative|Artistic|Blurs|Distort|Noise|Photo|Render|Stylize
+Auto-Level|Black and White|Brightness / Contrast|Hue / Saturation|Invert Colors|Levels|Posterize|Sepia|Temperature / Tint|Threshold
+Auto Contrast|Shadows / Highlights|Tone Curve|Auto White Balance|Color Balance|Replace Color|Vibrance
+Gaussian Blur|Motion Blur|Sharpen|Vignette|Drop Shadow|Emboss|Clouds|Pixelate|Oil Painting|Pencil Sketch|Watercolor
+Red Eye Removal|Reduce Noise|Add Noise|Stained Glass|Mirror|Perspective|Old Photo|Film Grain
+Contrast|Hue|Saturation|Lightness|Amount|Strength|Radius|Distance|Scale|Red|Green|Blue|Shadows|Midtones|Highlights|Softness

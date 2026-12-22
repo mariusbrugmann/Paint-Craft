@@ -14,6 +14,9 @@ pub enum Event {
     Release(i32, i32, i32),
     Move(i32, i32, bool, bool),
     Leave,
+    /// How hard a pen presses from here on, from 0 to 1, and whether with its eraser. Below 0 it's a mouse again.
+    #[cfg(windows)]
+    Pen(f32, bool),
     Resize(i32, i32),
     /// Part of the window has to be drawn again. Only X11 asks for this.
     #[cfg(not(windows))]

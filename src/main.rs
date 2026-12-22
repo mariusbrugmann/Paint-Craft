@@ -5,20 +5,29 @@
 
 mod app;
 mod brush;
+mod color;
+mod dds;
 mod deflate;
 mod doc;
 mod effects;
 mod factory;
 mod font;
+mod formats;
+mod hdr;
 mod icons;
 mod image;
 mod jpeg;
+mod lang;
+mod live;
+mod more;
 mod logo;
 mod ora;
 mod paint;
 mod panels;
 mod par;
+mod pdn;
 mod plugins;
+mod psd;
 mod raster;
 mod resources;
 mod selftest;
@@ -27,6 +36,8 @@ mod system;
 mod theme;
 mod ui;
 mod view;
+#[cfg(windows)]
+mod wic;
 #[cfg(windows)]
 mod win32;
 mod window;
@@ -41,8 +52,9 @@ Usage: paintcraft [OPTION].. [PICTURE]..
   --scale PERCENT          Draw the interface at 100 to 400 percent, whatever the screen's scale is
   --export-logos FOLDER    Write the logo in each accent and mode, and exit
   --apply NAME IN OUT      Apply an effect or a plugin to a picture, and exit
+  --convert IN OUT         Open a picture and save it as another kind of file, and exit
   --list-plugins           Show what the plugin folder holds, and exit
-  --self-test              Check the codecs, painting and plugins, and exit
+  --self-test              Check the codecs, painting, plugins and more, and exit
   --bench                  Time frames, strokes and effects in a window, and exit
   --help                   Show this
 ");
@@ -83,7 +95,9 @@ fn export_logos(dir: &str) -> Result<(), String> {
 /// Runs one effect with its default settings, without a window.
 fn apply(name: &str, from: &str, to: &str) -> Result<(), String> {
     let d = std::fs::read(from).map_err(|e| format!("{}: {}", from, e))?;
-    let i = image::decode(&d)?;
+    let mut doc = formats::open(&d, from)?;
+    doc.refresh();
+    let i = image::Image { w: doc.w, h: doc.h, px: doc.flat_srgb() };
     let input = effects::Input { px: &i.px, w: i.w, h: i.h, area: raster::Rect::new(0, 0, i.w, i.h), primary: 0xff000000, secondary: 0xffffffff };
     let mut out = None;
     for e in effects::EFFECTS.iter() {
@@ -123,9 +137,22 @@ fn run() -> Result<(), String> {
                 print!("{}", HELP);
                 return Ok(());
             }
-            "--self-test" => return selftest::run(),
+            "--decode-avif" => {
+                formats::decode_avif();
+                return Ok(());
+            }
+            "--self-test" => return selftest::run(args.get(k + 1).map(|s| s.as_str())),
             "--export-logos" => return export_logos(next(1)?),
             "--apply" => return apply(next(1)?, next(2)?, next(3)?),
+            "--convert" => {
+                let (from, to) = (system::clean(next(1)?), next(2)?);
+                let d = std::fs::read(&from).map_err(|e| format!("{}: {}", from, e))?;
+                let mut doc = formats::open(&d, &from)?;
+                doc.refresh();
+                let ext = plugins::extension(to);
+                let o = formats::Options { range: doc.hdr.is_some(), frames: from.ends_with(".gif"), ..formats::OPTIONS };
+                return std::fs::write(to, formats::save(&doc, &ext, &o)?).map_err(|e| format!("{}: {}", to, e));
+            }
             "--list-plugins" => {
                 let p = plugins::Plugins::load();
                 println!("Plugins in {}", plugins::folder());

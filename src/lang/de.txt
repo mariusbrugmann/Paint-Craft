@@ -1,0 +1,34 @@
+Datei|Bearbeiten|Ansicht|Bild|Ebenen|Korrekturen|Effekte|Plugins
+Neu|Öffnen|Speichern|Speichern unter|Bild schließen|Über Paint-Craft|Beenden
+Rückgängig|Wiederholen|Ausschneiden|Kopieren|Als neue Ebene einfügen|Als neues Bild einfügen|Auswahl löschen|Auswahl füllen|Alles auswählen|Auswahl aufheben|Auswahl umkehren
+Vergrößern|Verkleinern|An Fenster anpassen|Tatsächliche Größe|Pinsel- und Formoptionen ausblenden|Pinsel- und Formoptionen einblenden|Sprache|Wie das System
+Auf Auswahl zuschneiden|Größe ändern|Leinwandgröße|Nach rechts drehen|Nach links drehen|Horizontal spiegeln|Vertikal spiegeln|Auf eine Ebene reduzieren
+Farbprofil|HDR-Tonwertabbildung|Jetzt: {}|{} zuweisen|Aus Datei zuweisen|In {} umwandeln|In Profil aus Datei umwandeln
+Ebene hinzufügen|Ebene duplizieren|Ebene löschen|Mit unterer Ebene vereinen|Ebene nach oben|Ebene nach unten|Ebene umbenennen
+Noch keine Plugin-Effekte|Plugins neu laden|Über Plugins
+Rechteckauswahl|Ellipsenauswahl|Lassoauswahl|Zauberstab|Pixel verschieben|Verschieben|Zoom|Farbpipette|Pinsel|Bleistift
+Radierer|Kopierstempel|Farbeimer|Verlauf|Text|Linie|Rechteck|Ellipse|Dreieck|Weitere Formen
+Größe|Breite|Höhe|Härte|Deckkraft|Fluss|Abstand|Winkel|Rundung|Glättung|Streuung
+Größe variieren|Winkel variieren|Fluss variieren|Papierkorn|Mit dem Strich drehen|Weiche Kanten
+Stiftdruck ändert|Nichts|Beides|Minimum|Mausgeschwindigkeit als Druck
+Pinselspitze|Form|Spitze|Dynamik|Biegung|Durch Punkte|Zu Punkten hin
+Pfeilspitzen|Keine|Kein Pfeil|Anfang|Ende|Enden|Flach|Rund|Eckig|Ecken|Abgerundet|Abgeschrägt|Eckengröße
+Zacken|Seiten|Tiefe|Dicke|Lage der Kontur|Mitte|Innen|Außen|Drehung
+Linienart|Voll|Strich|Punkt|Gemischt|Kontur|Gefüllt
+Toleranz|Nur verbundene Pixel|Linear|Radial|Raute|Konisch|Übliche Größen
+Eigener Pinsel|Zurücksetzen|Diesen Bereich ausblenden|Optionsbereich ausblenden|Weitere Optionen
+Primärfarbe|Sekundärfarbe|Farben tauschen|Standard|Helligkeit|Mischen|Mischmodus|Verlauf der Schritte|Bild öffnen
+Ein- oder ausblenden|Ebenendeckkraft|Ebenensichtbarkeit|Hintergrund|Ebene {}|Unbenannt {}
+OK|Abbrechen|Schließen|Anwenden|Erstellen|Ersetzen|Nicht speichern
+Neues Bild|Bildgröße ändern|Seitenverhältnis beibehalten|Glätten (aus für Pixelkunst)|Weiß|Transparent
+Arbeit speichern?|{} enthält nicht gespeicherte Änderungen.|{} ist bereits vorhanden.|Das ist zu groß.
+Speicheroptionen|Qualität|Animation erstellen, mit einer Ebene je Einzelbild|Millisekunden je Einzelbild|Vollen Helligkeitsumfang behalten (HDR)|Komprimieren (kleiner, aber nicht exakt)
+Belichtung|Zeichnung in Lichtern|Name|Übergeordneter Ordner|Hier gibt es keine Ordner oder Bilder.|Ein Bildeditor mit Ebenen, geschrieben in Rust.
+Nicht gespeichert|Nicht geöffnet|Kopiert|Eingefügte Ebene|{} geöffnet|{} gespeichert|Auswählen|Ebene verschieben
+Die linke Taste malt mit der Primärfarbe, die rechte mit der Sekundärfarbe.|Ziehen Sie an den Griffen, um die Form zu ändern. Umschalt behält die Proportionen. Eingabe beendet, Entf entfernt.|Ziehen Sie an einem Punkt, um die Linie zu biegen. Strg+Klick fügt einen Punkt hinzu. Eingabe beendet, Entf entfernt.
+Licht|Farbe|Kreativ|Künstlerisch|Weichzeichnen|Verzerren|Rauschen|Foto|Rendern|Stilisieren
+Auto-Tonwert|Schwarzweiß|Helligkeit / Kontrast|Farbton / Sättigung|Farben umkehren|Tonwerte|Tontrennung|Sepia|Temperatur / Tönung|Schwellenwert
+Auto-Kontrast|Tiefen / Lichter|Gradationskurve|Auto-Weißabgleich|Farbbalance|Farbe ersetzen|Dynamik der Farben
+Gaußscher Weichzeichner|Bewegungsunschärfe|Schärfen|Vignette|Schlagschatten|Relief|Wolken|Verpixeln|Ölgemälde|Bleistiftskizze|Aquarell
+Rote Augen entfernen|Rauschen verringern|Rauschen hinzufügen|Buntglas|Spiegel|Perspektive|Altes Foto|Filmkorn
+Kontrast|Farbton|Sättigung|Farbhelligkeit|Menge|Stärke|Radius|Entfernung|Skalierung|Rot|Grün|Blau|Tiefen|Mitteltöne|Lichter|Weichheit

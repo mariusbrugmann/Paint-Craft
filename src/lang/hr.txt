@@ -1,0 +1,34 @@
+Datoteka|Uređivanje|Prikaz|Slika|Slojevi|Prilagodbe|Efekti|Dodaci
+Novo|Otvori|Spremi|Spremi kao|Zatvori sliku|O programu Paint-Craft|Izlaz
+Poništi|Ponovi|Izreži|Kopiraj|Zalijepi kao novi sloj|Zalijepi kao novu sliku|Obriši odabir|Ispuni odabir|Odaberi sve|Ukloni odabir|Obrni odabir
+Povećaj|Smanji|Prilagodi prozoru|Stvarna veličina|Sakrij opcije kista i oblika|Prikaži opcije kista i oblika|Jezik|Kao sustav
+Obreži na odabir|Promijeni veličinu|Veličina platna|Zakreni udesno|Zakreni ulijevo|Zrcali vodoravno|Zrcali okomito|Spoji u jedan sloj
+Profil boja|HDR mapiranje tonova|Sada: {}|Dodijeli {}|Dodijeli iz datoteke|Pretvori u {}|Pretvori u profil iz datoteke
+Dodaj sloj|Dupliciraj sloj|Izbriši sloj|Spoji s donjim slojem|Pomakni sloj gore|Pomakni sloj dolje|Preimenuj sloj
+Još nema efekata iz dodataka|Ponovno učitaj dodatke|O dodacima
+Pravokutni odabir|Eliptični odabir|Laso|Čarobni štapić|Premjesti piksele|Pomicanje|Zum|Kapaljka|Kist|Olovka
+Gumica|Pečat za kloniranje|Kantica boje|Prijelaz|Tekst|Linija|Pravokutnik|Elipsa|Trokut|Više oblika
+Veličina|Širina|Visina|Tvrdoća|Neprozirnost|Protok|Razmak|Kut|Okruglost|Zaglađivanje|Raspršenje
+Mijenjaj veličinu|Mijenjaj kut|Mijenjaj protok|Zrno papira|Okreći s potezom|Glatki rubovi
+Pritisak olovke mijenja|Ništa|Oboje|Najmanje|Brzina miša kao pritisak
+Vrh kista|Oblik|Vrh|Dinamika|Savijanje|Kroz točke|Prema točkama
+Vrhovi strelica|Nema|Bez strelice|Početak|Kraj|Krajevi|Ravno|Okruglo|Četvrtasto|Kutovi|Zaobljeno|Zasječeno|Veličina kuta
+Kraci|Stranice|Dubina|Debljina|Položaj obrisa|Sredina|Unutra|Izvana|Rotacija
+Stil linije|Puna|Crtica|Točka|Miješano|Obris|Ispunjeno
+Tolerancija|Samo spojeni pikseli|Linearno|Radijalno|Romb|Stožasto|Uobičajene veličine
+Vlastiti kist|Vrati na zadano|Sakrij ovu ploču|Sakrij ploču s opcijama|Više opcija
+Primarna boja|Sekundarna boja|Zamijeni boje|Zadano|Svjetlina|Stapanje|Način stapanja|Povijest|Otvori sliku
+Prikaži ili sakrij|Neprozirnost sloja|Vidljivost sloja|Pozadina|Sloj {}|Bez naslova {}
+U redu|Odustani|Zatvori|Primijeni|Stvori|Zamijeni|Nemoj spremiti
+Nova slika|Promijeni veličinu slike|Zadrži omjer|Zagladi (isključite za pixel art)|Bijela|Prozirna
+Spremiti rad?|{} ima promjene koje nisu spremljene.|{} već postoji.|To je preveliko.
+Opcije spremanja|Kvaliteta|Napravi animaciju, sa slojem za svaku sličicu|Milisekundi po sličici|Zadrži puni raspon svjetla (HDR)|Sažmi (manje, ali nije točno)
+Ekspozicija|Detalji u svijetlim dijelovima|Naziv|Mapa iznad|Ovdje nema mapa ni slika.|Uređivač slika sa slojevima, napisan u Rustu.
+Nije spremljeno|Nije otvoreno|Kopirano|Zalijepljeni sloj|Otvoreno: {}|Spremljeno: {}|Odaberi|Premjesti sloj
+Lijeva tipka slika primarnom bojom, desna sekundarnom.|Povucite ručke za promjenu oblika. Shift zadržava omjer. Enter završava, Del uklanja.|Povucite točku za savijanje linije. Ctrl+klik dodaje točku. Enter završava, Del uklanja.
+Svjetlo|Boja|Kreativno|Umjetnički|Zamućenja|Izobličenje|Šum|Fotografija|Iscrtavanje|Stilizacija
+Automatske razine|Crno-bijelo|Svjetlina / Kontrast|Nijansa / Zasićenost|Obrni boje|Razine|Posterizacija|Sepija|Temperatura / Ton|Prag
+Automatski kontrast|Sjene / Svijetli dijelovi|Krivulja tonova|Automatska ravnoteža bijele|Ravnoteža boja|Zamijeni boju|Živost
+Gaussovo zamućenje|Zamućenje pokreta|Izoštri|Vinjeta|Bačena sjena|Reljef|Oblaci|Pikseliziraj|Ulje na platnu|Skica olovkom|Akvarel
+Ukloni crvene oči|Smanji šum|Dodaj šum|Vitraj|Zrcalo|Perspektiva|Stara fotografija|Filmsko zrno
+Kontrast|Nijansa|Zasićenost|Svjetloća|Količina|Jačina|Polumjer|Udaljenost|Mjerilo|Crvena|Zelena|Plava|Sjene|Srednji tonovi|Svijetli dijelovi|Mekoća

@@ -1,6 +1,7 @@
 //! A TrueType reader: outlines, metrics and a cache of rendered glyphs.
 
 use crate::raster::{rasterize, Canvas, Mask, Path, Rect};
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 pub fn base64(text: &str) -> Vec<u8> {
@@ -80,9 +81,11 @@ impl Font {
             cache: HashMap::new(),
         };
         let (mut head, mut hhea, mut maxp, mut cmap) = (0, 0, 0, 0);
-        let count = f.u16(4) as usize;
+        // A collection holds several fonts. The first will do.
+        let start = if f.u32(0) == 0x7474_6366 { f.u32(12) as usize } else { 0 };
+        let count = f.u16(start + 4) as usize;
         for i in 0..count {
-            let at = 12 + i * 16;
+            let at = start + 12 + i * 16;
             let off = f.u32(at + 8) as usize;
             match f.u32(at) {
                 0x6865_6164 => head = off,
@@ -116,39 +119,43 @@ impl Font {
         if f.cmap_format == 0 { None } else { Some(f) }
     }
 
+    /// The place of the first of `n` ranges, sorted by their ends, that ends at `c` or after it.
+    fn range_of(n: usize, c: u32, end: impl Fn(usize) -> u32) -> usize {
+        let (mut a, mut b) = (0, n);
+        while a < b {
+            let m = (a + b) / 2;
+            if end(m) < c { a = m + 1 } else { b = m }
+        }
+        a
+    }
+
     fn glyph_of(&self, c: u32) -> usize {
         let t = self.cmap;
         if self.cmap_format == 12 {
-            let n = self.u32(t + 12) as usize;
-            for i in 0..n.min(20000) {
-                let g = t + 16 + i * 12;
-                let (a, b) = (self.u32(g), self.u32(g + 4));
-                if c >= a && c <= b {
-                    return (self.u32(g + 8) + c - a) as usize;
-                }
-            }
-            return 0;
-        }
-        let segs = self.u16(t + 6) as usize / 2;
-        for i in 0..segs {
-            let end = self.u16(t + 14 + i * 2);
-            if c > end {
-                continue;
-            }
-            let start = self.u16(t + 16 + segs * 2 + i * 2);
-            if c < start {
+            let n = (self.u32(t + 12) as usize).min(self.data.len() / 12);
+            let g = t + 16 + Font::range_of(n, c, |i| self.u32(t + 20 + i * 12)) * 12;
+            if g >= t + 16 + n * 12 || c < self.u32(g) {
                 return 0;
             }
-            let delta = self.u16(t + 16 + segs * 4 + i * 2);
-            let at = t + 16 + segs * 6 + i * 2;
-            let off = self.u16(at) as usize;
-            if off == 0 {
-                return ((c + delta) & 0xffff) as usize;
-            }
-            let g = self.u16(at + off + (c - start) as usize * 2);
-            return if g == 0 { 0 } else { ((g + delta) & 0xffff) as usize };
+            return self.u32(g + 8).wrapping_add(c - self.u32(g)) as usize;
         }
-        0
+        let segs = self.u16(t + 6) as usize / 2;
+        let i = Font::range_of(segs, c, |i| self.u16(t + 14 + i * 2));
+        let start = self.u16(t + 16 + segs * 2 + i * 2);
+        if i >= segs || c < start {
+            return 0;
+        }
+        let delta = self.u16(t + 16 + segs * 4 + i * 2);
+        let at = t + 16 + segs * 6 + i * 2;
+        let off = self.u16(at) as usize;
+        if off == 0 {
+            return ((c + delta) & 0xffff) as usize;
+        }
+        let g = self.u16(at + off + (c - start) as usize * 2);
+        if g == 0 { 0 } else { ((g + delta) & 0xffff) as usize }
+    }
+    pub fn has(&self, c: char) -> bool {
+        self.glyph_of(c as u32) != 0
     }
 
     fn advance_of(&self, g: usize) -> f32 {
@@ -383,8 +390,21 @@ impl Font {
 /// The interface's two weights: Segoe UI where Windows has it, and otherwise the embedded Open Sans.
 pub struct Fonts {
     pub regular: Font,
-    pub bold: Font,
+    bold: Font,
+    /// Fonts for what those two lack, such as Chinese. They are large, so each is read once it's needed.
+    more: RefCell<Vec<(&'static str, Option<Font>)>>,
+    /// Which of those has a character, one up, or 0 if none does.
+    found: RefCell<HashMap<char, usize>>,
 }
+
+/// Fonts that Windows and the usual Linux packages have, by the language that they suit best.
+const MORE: [(&str, &str); 19] = [
+    ("ja", "YuGothR.ttc"), ("ja", "YuGothM.ttc"), ("ja", "meiryo.ttc"), ("ja", "msgothic.ttc"), ("ko", "malgun.ttf"), ("zh-CN", "msyh.ttc"), ("zh-CN", "simsun.ttc"),
+    ("zh-TW", "msjh.ttc"), ("zh-TW", "mingliu.ttc"), ("ja", "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf"), ("ja", "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf"),
+    ("ko", "/usr/share/fonts/truetype/nanum/NanumGothic.ttf"), ("zh-CN", "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"), ("zh-CN", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"),
+    ("zh-CN", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"), ("zh-CN", "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc"),
+    ("zh-CN", "/usr/share/fonts/google-droid-sans-fonts/DroidSansFallbackFull.ttf"), ("ja", "/usr/share/fonts/ipa-pgothic-fonts/ipagp.ttf"), ("ko", "/usr/share/fonts/nanum/NanumGothic.ttf"),
+];
 
 impl Fonts {
     pub fn load() -> Fonts {
@@ -396,9 +416,100 @@ impl Fonts {
             }
             Font::parse(base64(built_in)).expect("the embedded font is damaged")
         };
-        Fonts {
+        let f = Fonts {
             regular: pick("segoeui.ttf", include_str!("fonts/OpenSans-Regular.ttf.b64")),
             bold: pick("seguisb.ttf", include_str!("fonts/OpenSans-Semibold.ttf.b64")),
+            more: RefCell::new(Vec::new()),
+            found: RefCell::new(HashMap::new()),
+        };
+        f.need(crate::lang::current());
+        f
+    }
+
+    /// Puts the fonts that suit a language first. Chinese and Japanese share characters that each draws in its own way.
+    pub fn need(&self, language: usize) {
+        let code = crate::lang::LANGUAGES[language].0;
+        let mut names: Vec<_> = MORE.to_vec();
+        names.sort_by_key(|n| n.0 != code);
+        let mut old = std::mem::take(&mut *self.more.borrow_mut());
+        let mut all = Vec::new();
+        for n in names {
+            let k = old.iter().position(|o| o.0 == n.1 && o.1.is_some());
+            all.push((n.1, k.and_then(|k| old[k].1.take())));
         }
+        *self.more.borrow_mut() = all;
+        self.found.borrow_mut().clear();
+    }
+    /// Whether there is a font for a language's own letters.
+    pub fn can(&self, language: usize) -> bool {
+        crate::lang::LANGUAGES[language].1.chars().all(|c| c == ' ' || self.regular.has(c) || self.which(c) > 0)
+    }
+
+    fn which(&self, c: char) -> usize {
+        if let Some(k) = self.found.borrow().get(&c) {
+            return *k;
+        }
+        let mut k = 0;
+        // Only East Asian text is looked for. A search reads every font that comes before the right one.
+        if c as u32 >= 0x1100 {
+            let mut all = self.more.borrow_mut();
+            for i in 0..all.len() {
+                let (name, font) = &mut all[i];
+                if font.is_none() && !name.is_empty() {
+                    let path = if name.starts_with('/') { String::from(*name) } else { format!("{}/{}", crate::system::windows_fonts(), name) };
+                    *font = std::fs::read(path).ok().and_then(Font::parse);
+                    if font.is_none() {
+                        *name = "";
+                    }
+                }
+                if font.as_ref().map_or(false, |f| f.has(c)) {
+                    k = i + 1;
+                    break;
+                }
+            }
+        }
+        self.found.borrow_mut().insert(c, k);
+        k
+    }
+
+    pub fn has(&self, c: char) -> bool {
+        self.regular.has(c) || self.which(c) > 0
+    }
+
+    /// Cuts a text into pieces that one font each can draw.
+    fn runs<'a>(&self, s: &'a str) -> Vec<(usize, &'a str)> {
+        if s.is_ascii() {
+            return vec![(0, s)];
+        }
+        let mut out: Vec<(usize, &str)> = Vec::new();
+        let mut start = 0;
+        let mut now = 0;
+        for (i, c) in s.char_indices() {
+            let k = if c.is_ascii() || self.regular.has(c) { 0 } else { self.which(c) };
+            if k != now {
+                if i > start {
+                    out.push((now, &s[start..i]));
+                }
+                start = i;
+                now = k;
+            }
+        }
+        out.push((now, &s[start..]));
+        out
+    }
+
+    pub fn width(&self, s: &str, size: f32) -> f32 {
+        self.runs(s).iter().map(|(k, s)| if *k == 0 { self.regular.width(s, size) } else { self.more.borrow()[*k - 1].1.as_ref().map_or(0.0, |f| f.width(s, size)) }).sum()
+    }
+    pub fn draw(&mut self, to: &mut Canvas, s: &str, size: f32, x: f32, y: i32, color: u32, bold: bool) -> f32 {
+        let mut x = x;
+        for (k, s) in self.runs(s) {
+            if k == 0 {
+                x = if bold { &mut self.bold } else { &mut self.regular }.draw(to, s, size, x, y, color);
+            } else if let Some(f) = &mut self.more.borrow_mut()[k - 1].1 {
+                x = f.draw(to, s, size, x, y, color);
+            }
+        }
+        x
     }
 }

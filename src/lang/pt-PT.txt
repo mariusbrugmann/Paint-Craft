@@ -1,0 +1,34 @@
+Ficheiro|Editar|Ver|Imagem|Camadas|Ajustes|Efeitos|Plug-ins
+Novo|Abrir|Guardar|Guardar como|Fechar imagem|Acerca do Paint-Craft|Sair
+Anular|Refazer|Cortar|Copiar|Colar como nova camada|Colar como nova imagem|Apagar seleção|Preencher seleção|Selecionar tudo|Anular seleção|Inverter seleção
+Ampliar|Reduzir|Ajustar à janela|Tamanho real|Ocultar opções de pincel e forma|Mostrar opções de pincel e forma|Idioma|Igual ao sistema
+Recortar pela seleção|Redimensionar|Tamanho da tela|Rodar à direita|Rodar à esquerda|Inverter na horizontal|Inverter na vertical|Achatar
+Perfil de cor|Mapeamento de tons HDR|Atual: {}|Atribuir {}|Atribuir de um ficheiro|Converter para {}|Converter para o de um ficheiro
+Adicionar camada|Duplicar camada|Eliminar camada|Unir à camada inferior|Mover camada para cima|Mover camada para baixo|Mudar o nome da camada
+Ainda não há efeitos de plug-ins|Recarregar plug-ins|Acerca dos plug-ins
+Seleção retangular|Seleção elíptica|Laço|Varinha mágica|Mover píxeis|Mão|Zoom|Conta-gotas|Pincel|Lápis
+Borracha|Carimbo|Balde de tinta|Gradiente|Texto|Linha|Retângulo|Elipse|Triângulo|Mais formas
+Tamanho|Largura|Altura|Dureza|Opacidade|Fluxo|Espaçamento|Ângulo|Redondeza|Suavização|Dispersão
+Variar tamanho|Variar ângulo|Variar fluxo|Grão do papel|Rodar com o traço|Contornos suaves
+A pressão da caneta altera|Nada|Ambos|Mínimo|Velocidade do rato como pressão
+Escova|Forma|Ponta|Dinâmica|Curvatura|Pelos pontos|Em direção aos pontos
+Pontas de seta|Nenhuma|Sem seta|Início|Fim|Extremidades|Plano|Redondo|Quadrado|Cantos|Arredondado|Chanfrado|Tamanho do canto
+Pontas|Lados|Profundidade|Espessura|Posição do contorno|Centro|Dentro|Fora|Rotação
+Estilo de linha|Contínua|Traço|Ponto|Mista|Contorno|Preenchido
+Tolerância|Apenas píxeis contíguos|Linear|Radial|Losango|Cónico|Tamanhos comuns
+Pincel personalizado|Repor|Ocultar este painel|Ocultar o painel de opções|Mais opções
+Cor primária|Cor secundária|Trocar cores|Predefinição|Brilho|Mistura|Modo de mistura|Histórico|Abrir imagem
+Mostrar ou ocultar|Opacidade da camada|Visibilidade da camada|Fundo|Camada {}|Sem título {}
+OK|Cancelar|Fechar|Aplicar|Criar|Substituir|Não guardar
+Nova imagem|Redimensionar imagem|Manter proporções|Suavizar (desative para pixel art)|Branco|Transparente
+Guardar o seu trabalho?|{} tem alterações por guardar.|{} já existe.|É demasiado grande.
+Opções de gravação|Qualidade|Criar uma animação, com uma camada por fotograma|Milissegundos por fotograma|Manter toda a gama de luz (HDR)|Comprimir (mais pequeno, mas não exato)
+Exposição|Detalhe nas altas luzes|Nome|Pasta acima|Não há pastas nem imagens aqui.|Um editor de imagens com camadas, escrito em Rust.
+Não guardado|Não aberto|Copiado|Camada colada|{} aberto|{} guardado|Selecionar|Mover camada
+O botão esquerdo pinta com a cor primária e o direito com a secundária.|Arraste as pegas para alterar a forma. Shift mantém as proporções. Enter conclui, Del remove.|Arraste um ponto para curvar a linha. Ctrl+clique adiciona um ponto. Enter conclui, Del remove.
+Luz|Cor|Criativo|Artístico|Desfocagens|Distorcer|Ruído|Fotografia|Compor|Estilizar
+Níveis automáticos|Preto e branco|Brilho / Contraste|Matiz / Saturação|Inverter cores|Níveis|Posterizar|Sépia|Temperatura / Tonalidade|Limiar
+Contraste automático|Sombras / Altas luzes|Curva de tons|Equilíbrio de brancos automático|Equilíbrio de cores|Substituir cor|Vibração
+Desfocagem gaussiana|Desfocagem de movimento|Aumentar nitidez|Vinheta|Sombra projetada|Relevo|Nuvens|Pixelizar|Pintura a óleo|Esboço a lápis|Aguarela
+Remover olhos vermelhos|Reduzir ruído|Adicionar ruído|Vitral|Espelho|Perspetiva|Fotografia antiga|Grão de película
+Contraste|Matiz|Saturação|Luminosidade|Quantidade|Intensidade|Raio|Distância|Escala|Vermelho|Verde|Azul|Sombras|Tons médios|Altas luzes|Suavidade

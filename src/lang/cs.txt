@@ -1,0 +1,34 @@
+Soubor|Úpravy|Zobrazit|Obrázek|Vrstvy|Korekce|Efekty|Zásuvné moduly
+Nový|Otevřít|Uložit|Uložit jako|Zavřít obrázek|O aplikaci Paint-Craft|Ukončit
+Zpět|Znovu|Vyjmout|Kopírovat|Vložit jako novou vrstvu|Vložit jako nový obrázek|Smazat výběr|Vyplnit výběr|Vybrat vše|Zrušit výběr|Obrátit výběr
+Přiblížit|Oddálit|Přizpůsobit oknu|Skutečná velikost|Skrýt možnosti štětce a tvaru|Zobrazit možnosti štětce a tvaru|Jazyk|Podle systému
+Oříznout podle výběru|Změnit velikost|Velikost plátna|Otočit doprava|Otočit doleva|Překlopit vodorovně|Překlopit svisle|Sloučit do jedné vrstvy
+Barevný profil|Mapování tónů HDR|Nyní: {}|Přiřadit {}|Přiřadit ze souboru|Převést na {}|Převést na profil ze souboru
+Přidat vrstvu|Duplikovat vrstvu|Odstranit vrstvu|Sloučit s vrstvou pod|Posunout vrstvu nahoru|Posunout vrstvu dolů|Přejmenovat vrstvu
+Zatím žádné efekty z modulů|Načíst moduly znovu|O zásuvných modulech
+Obdélníkový výběr|Eliptický výběr|Laso|Kouzelná hůlka|Přesunout pixely|Posun|Lupa|Kapátko|Štětec|Tužka
+Guma|Klonovací razítko|Plechovka barvy|Přechod|Text|Čára|Obdélník|Elipsa|Trojúhelník|Další tvary
+Velikost|Šířka|Výška|Tvrdost|Krytí|Tok|Rozestup|Úhel|Kulatost|Vyhlazení|Rozptyl
+Měnit velikost|Měnit úhel|Měnit tok|Zrno papíru|Otáčet s tahem|Hladké okraje
+Přítlak pera mění|Nic|Obojí|Nejméně|Rychlost myši jako přítlak
+Stopa štětce|Tvar|Hrot|Dynamika|Ohyb|Přes body|Směrem k bodům
+Šipky|Žádné|Bez šipky|Začátek|Konec|Konce|Ploché|Kulaté|Hranaté|Rohy|Zaoblené|Zkosené|Velikost rohu
+Cípy|Strany|Hloubka|Tloušťka|Umístění obrysu|Střed|Uvnitř|Vně|Otočení
+Styl čáry|Plná|Čárka|Tečka|Smíšená|Obrys|Vyplněný
+Tolerance|Pouze spojené pixely|Lineární|Radiální|Kosočtverec|Kónický|Běžné velikosti
+Vlastní štětec|Obnovit výchozí|Skrýt tento panel|Skrýt panel možností|Další možnosti
+Primární barva|Sekundární barva|Prohodit barvy|Výchozí|Jas|Prolnutí|Režim prolnutí|Historie|Otevřít obrázek
+Zobrazit nebo skrýt|Krytí vrstvy|Viditelnost vrstvy|Pozadí|Vrstva {}|Bez názvu {}
+OK|Zrušit|Zavřít|Použít|Vytvořit|Nahradit|Neukládat
+Nový obrázek|Změnit velikost obrázku|Zachovat poměr stran|Vyhladit (vypněte pro pixel art)|Bílá|Průhledná
+Uložit práci?|{} obsahuje neuložené změny.|{} již existuje.|To je příliš velké.
+Možnosti uložení|Kvalita|Vytvořit animaci, kde každá vrstva je snímek|Milisekund na snímek|Zachovat celý rozsah světla (HDR)|Komprimovat (menší, ale nepřesné)
+Expozice|Detail ve světlech|Název|O složku výš|Nejsou zde žádné složky ani obrázky.|Editor obrázků s vrstvami, napsaný v jazyce Rust.
+Neuloženo|Neotevřeno|Zkopírováno|Vložená vrstva|Otevřeno: {}|Uloženo: {}|Vybrat|Přesunout vrstvu
+Levé tlačítko maluje primární barvou, pravé sekundární.|Tažením úchytů změníte tvar. Shift zachová poměr stran. Enter dokončí, Del odstraní.|Tažením bodu čáru ohnete. Ctrl+kliknutí přidá bod. Enter dokončí, Del odstraní.
+Světlo|Barva|Kreativní|Umělecké|Rozostření|Deformace|Šum|Fotografie|Vykreslení|Stylizace
+Automatické úrovně|Černobílá|Jas / Kontrast|Odstín / Sytost|Invertovat barvy|Úrovně|Posterizovat|Sépie|Teplota / Zabarvení|Práh
+Automatický kontrast|Stíny / Světla|Tónová křivka|Automatické vyvážení bílé|Vyvážení barev|Nahradit barvu|Živost
+Gaussovské rozostření|Rozmazání pohybem|Zaostřit|Vinětace|Vržený stín|Reliéf|Mraky|Pixelizovat|Olejomalba|Skica tužkou|Akvarel
+Odstranit červené oči|Snížit šum|Přidat šum|Vitráž|Zrcadlo|Perspektiva|Stará fotografie|Filmové zrno
+Kontrast|Odstín|Sytost|Světlost|Množství|Síla|Poloměr|Vzdálenost|Měřítko|Červená|Zelená|Modrá|Stíny|Střední tóny|Světla|Měkkost

@@ -33,7 +33,7 @@ macro_rules! fx {
     };
 }
 
-pub const EFFECTS: [Effect; 32] = [
+pub static EFFECTS: [Effect; 114] = [
     fx!("", "Auto-Level"),
     fx!("", "Black and White"),
     fx!("", "Brightness / Contrast", ("Brightness", -100.0, 100.0, 0.0), ("Contrast", -100.0, 100.0, 0.0)),
@@ -66,11 +66,99 @@ pub const EFFECTS: [Effect; 32] = [
     fx!("Stylize", "Edge Detect", ("Strength", 10.0, 400.0, 100.0)),
     fx!("Stylize", "Emboss", ("Angle", 0.0, 360.0, 45.0), ("Depth", 10.0, 400.0, 100.0)),
     fx!("Stylize", "Outline", ("Thickness", 1.0, 30.0, 3.0)),
+    // Those of `more.rs`. A group that starts with + is one of adjustments.
+    fx!("+Light", "Auto Contrast", ("Ignore outliers", 0.0, 50.0, 5.0)),
+    fx!("+Light", "Clarity", ("Amount", -100.0, 200.0, 50.0), ("Radius", 2.0, 100.0, 30.0)),
+    fx!("+Light", "Dehaze", ("Amount", -100.0, 100.0, 50.0)),
+    fx!("+Light", "Equalize", ("Strength", 0.0, 100.0, 100.0)),
+    fx!("+Light", "Exposure", ("Exposure", -100.0, 100.0, 0.0), ("Black point", -50.0, 50.0, 0.0)),
+    fx!("+Light", "Gamma", ("Red", 10.0, 400.0, 100.0), ("Green", 10.0, 400.0, 100.0), ("Blue", 10.0, 400.0, 100.0)),
+    fx!("+Light", "Shadows / Highlights", ("Lift shadows", -100.0, 100.0, 30.0), ("Lower highlights", -100.0, 100.0, 30.0), ("Radius", 1.0, 100.0, 25.0)),
+    fx!("+Light", "Tone Curve", ("Blacks", 0.0, 127.0, 0.0), ("Shadows", -64.0, 64.0, 0.0), ("Midtones", -64.0, 64.0, 0.0), ("Highlights", -64.0, 64.0, 0.0), ("Whites", -127.0, 0.0, 0.0)),
+    fx!("+Color", "Auto White Balance", ("Strength", 0.0, 100.0, 100.0)),
+    fx!("+Color", "Channel Mixer", ("Red from red", -200.0, 200.0, 100.0), ("Red from green", -200.0, 200.0, 0.0), ("Red from blue", -200.0, 200.0, 0.0),
+        ("Green from red", -200.0, 200.0, 0.0), ("Green from green", -200.0, 200.0, 100.0), ("Green from blue", -200.0, 200.0, 0.0),
+        ("Blue from red", -200.0, 200.0, 0.0), ("Blue from green", -200.0, 200.0, 0.0), ("Blue from blue", -200.0, 200.0, 100.0)),
+    fx!("+Color", "Color Balance", ("Shadows: red", -100.0, 100.0, 0.0), ("Shadows: green", -100.0, 100.0, 0.0), ("Shadows: blue", -100.0, 100.0, 0.0),
+        ("Midtones: red", -100.0, 100.0, 0.0), ("Midtones: green", -100.0, 100.0, 0.0), ("Midtones: blue", -100.0, 100.0, 0.0),
+        ("Highlights: red", -100.0, 100.0, 0.0), ("Highlights: green", -100.0, 100.0, 0.0), ("Highlights: blue", -100.0, 100.0, 0.0)),
+    fx!("+Color", "Color to Transparency", ("Tolerance", 0.0, 90.0, 0.0)),
+    fx!("+Color", "Colorize", ("Hue", 0.0, 360.0, 210.0), ("Saturation", 0.0, 100.0, 50.0), ("Lightness", -100.0, 100.0, 0.0)),
+    fx!("+Color", "Keep One Color", ("Hue", 0.0, 360.0, 0.0), ("Range", 1.0, 180.0, 30.0)),
+    fx!("+Color", "Photo Filter", ("Density", 0.0, 100.0, 40.0)),
+    fx!("+Color", "Replace Color", ("Tolerance", 0.0, 100.0, 20.0), ("Softness", 0.0, 100.0, 50.0)),
+    fx!("+Color", "Shift One Color", ("Hue", 0.0, 360.0, 0.0), ("Range", 1.0, 180.0, 40.0), ("New hue", -180.0, 180.0, 60.0), ("Saturation", -100.0, 100.0, 0.0), ("Brightness", -100.0, 100.0, 0.0)),
+    fx!("+Color", "Split Toning", ("Shadow hue", 0.0, 360.0, 220.0), ("Shadow strength", 0.0, 100.0, 40.0), ("Highlight hue", 0.0, 360.0, 40.0), ("Highlight strength", 0.0, 100.0, 40.0)),
+    fx!("+Color", "Swap Channels", ("Order", 1.0, 5.0, 5.0)),
+    fx!("+Color", "Vibrance", ("Amount", -100.0, 100.0, 40.0)),
+    fx!("+Creative", "Bleach Bypass", ("Strength", 0.0, 100.0, 70.0)),
+    fx!("+Creative", "Cross Process", ("Strength", 0.0, 100.0, 70.0)),
+    fx!("+Creative", "Dither", ("Levels", 2.0, 16.0, 2.0), ("Pixel size", 1.0, 16.0, 1.0), ("Color", 0.0, 100.0, 100.0)),
+    fx!("+Creative", "Faded Film", ("Strength", 0.0, 100.0, 60.0)),
+    fx!("+Creative", "Gradient Map"),
+    fx!("+Creative", "Grayscale Mixer", ("Red", -100.0, 200.0, 30.0), ("Green", -100.0, 200.0, 59.0), ("Blue", -100.0, 200.0, 11.0)),
+    fx!("+Creative", "Solarize", ("Level", 0.0, 255.0, 128.0)),
+    fx!("Artistic", "Color Halftone", ("Cell size", 2.0, 60.0, 8.0)),
+    fx!("Artistic", "Comic", ("Levels", 2.0, 12.0, 5.0), ("Ink outline", 0.0, 100.0, 50.0)),
+    fx!("Artistic", "Crosshatch", ("Spacing", 2.0, 40.0, 7.0), ("Thickness", 1.0, 10.0, 1.0), ("Coloring", 0.0, 100.0, 0.0)),
+    fx!("Artistic", "Halftone", ("Cell size", 2.0, 60.0, 8.0), ("Angle", 0.0, 90.0, 45.0)),
+    fx!("Artistic", "Linocut", ("Spacing", 2.0, 40.0, 8.0), ("Brightness", -100.0, 100.0, 0.0), ("Angle", -90.0, 90.0, 20.0)),
+    fx!("Artistic", "Pointillism", ("Dot size", 2.0, 40.0, 9.0), ("Vary color", 0.0, 100.0, 30.0)),
+    fx!("Artistic", "Stained Glass", ("Cell size", 4.0, 200.0, 30.0), ("Thickness", 0.0, 12.0, 3.0)),
+    fx!("Artistic", "Watercolor", ("Brush size", 1.0, 12.0, 5.0), ("Dark edges", 0.0, 100.0, 50.0), ("Paper", 0.0, 100.0, 40.0)),
+    fx!("Blurs", "Bokeh Blur", ("Radius", 1.0, 60.0, 12.0), ("Highlights", 0.0, 100.0, 50.0)),
+    fx!("Blurs", "Box Blur", ("Width", 0.0, 100.0, 8.0), ("Height", 0.0, 100.0, 8.0)),
+    fx!("Blurs", "Focus Point", ("Radius", 1.0, 100.0, 15.0), ("Center X %", 0.0, 100.0, 50.0), ("Center Y %", 0.0, 100.0, 50.0), ("Sharp part", 0.0, 100.0, 30.0)),
+    fx!("Blurs", "Fragment", ("Copies", 2.0, 16.0, 4.0), ("Distance", 0.0, 100.0, 8.0), ("Angle", 0.0, 360.0, 0.0)),
+    fx!("Blurs", "Surface Blur", ("Radius", 1.0, 40.0, 6.0), ("Threshold", 1.0, 100.0, 15.0)),
+    fx!("Blurs", "Tilt-Shift", ("Radius", 1.0, 100.0, 15.0), ("Position", 0.0, 100.0, 60.0), ("Sharp part", 0.0, 100.0, 20.0), ("Angle", -90.0, 90.0, 0.0)),
+    fx!("Distort", "Crystallize", ("Cell size", 2.0, 200.0, 16.0)),
+    fx!("Distort", "Dents", ("Scale", 5.0, 400.0, 60.0), ("Amount", 0.0, 100.0, 12.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Distort", "Frosted Glass", ("Amount", 0.0, 60.0, 6.0)),
+    fx!("Distort", "Glass Tiles", ("Cell size", 4.0, 300.0, 50.0), ("Amount", -200.0, 200.0, 100.0), ("Angle", -45.0, 45.0, 20.0)),
+    fx!("Distort", "Glitch", ("Amount", 0.0, 100.0, 40.0), ("Distance", 0.0, 200.0, 40.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Distort", "Kaleidoscope", ("Parts", 2.0, 24.0, 6.0), ("Angle", 0.0, 360.0, 0.0), ("Turn the source", 0.0, 360.0, 0.0), ("Zoom %", 10.0, 400.0, 100.0)),
+    fx!("Distort", "Mirror", ("Way", 1.0, 5.0, 1.0)),
+    fx!("Distort", "Offset", ("Across %", -100.0, 100.0, 50.0), ("Down %", -100.0, 100.0, 50.0)),
+    fx!("Distort", "Perspective", ("Across", -100.0, 100.0, 30.0), ("Down", -100.0, 100.0, 0.0), ("Fit", 0.0, 100.0, 50.0)),
+    fx!("Distort", "Polar Inversion", ("Size", 10.0, 300.0, 100.0)),
+    fx!("Distort", "Ripples", ("Height", 0.0, 60.0, 8.0), ("Length", 4.0, 300.0, 40.0), ("Center X %", 0.0, 100.0, 50.0), ("Center Y %", 0.0, 100.0, 50.0)),
+    fx!("Distort", "Tiny Planet", ("Size", 10.0, 300.0, 100.0), ("Angle", 0.0, 360.0, 0.0)),
+    fx!("Noise", "Film Grain", ("Amount", 0.0, 100.0, 30.0), ("Size", 10.0, 80.0, 16.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Noise", "Reduce Noise", ("Radius", 1.0, 12.0, 3.0), ("Strength", 1.0, 100.0, 25.0)),
+    fx!("Noise", "Remove Specks", ("Size", 1.0, 12.0, 1.0), ("Threshold", 0.0, 100.0, 10.0)),
+    fx!("Photo", "Chromatic Aberration", ("Amount", -60.0, 60.0, 5.0)),
+    fx!("Photo", "High Pass", ("Radius", 1.0, 100.0, 8.0), ("Strength", 10.0, 500.0, 100.0)),
+    fx!("Photo", "Lens Distortion", ("Amount", -100.0, 100.0, 30.0), ("Zoom %", 50.0, 200.0, 100.0)),
+    fx!("Photo", "Old Photo", ("Strength", 0.0, 100.0, 90.0), ("Wear", 0.0, 100.0, 40.0)),
+    fx!("Photo", "Red Eye Removal", ("Tolerance", 0.0, 100.0, 50.0), ("Darken", 0.0, 100.0, 40.0)),
+    fx!("Photo", "Soft Portrait", ("Radius", 1.0, 30.0, 8.0), ("Strength", 1.0, 100.0, 30.0), ("Warmth", 0.0, 100.0, 40.0)),
+    fx!("Render", "Cells", ("Cell size", 4.0, 400.0, 60.0), ("Edges", 0.0, 100.0, 0.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Render", "Checkerboard", ("Cell size", 1.0, 400.0, 32.0)),
+    fx!("Render", "Grid", ("Cell size", 2.0, 400.0, 32.0), ("Thickness", 1.0, 50.0, 1.0), ("Opacity", 0.0, 100.0, 100.0)),
+    fx!("Render", "Julia Fractal", ("Zoom", 0.0, 200.0, 0.0), ("Real part", -200.0, 200.0, -79.0), ("Imaginary part", -200.0, 200.0, 15.0), ("Detail", 8.0, 500.0, 200.0), ("Color", 0.0, 360.0, 0.0)),
+    fx!("Render", "Mandelbrot Fractal", ("Zoom", 0.0, 200.0, 0.0), ("Center X", -200.0, 200.0, -60.0), ("Center Y", -200.0, 200.0, 0.0), ("Detail", 8.0, 500.0, 200.0), ("Color", 0.0, 360.0, 0.0)),
+    fx!("Render", "Marble", ("Scale", 10.0, 1000.0, 200.0), ("Roughness", 0.0, 100.0, 50.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Render", "Spotlight", ("Center X %", 0.0, 100.0, 50.0), ("Center Y %", 0.0, 100.0, 50.0), ("Radius", 1.0, 150.0, 40.0), ("Darken", 0.0, 100.0, 75.0), ("Softness", 0.0, 100.0, 60.0)),
+    fx!("Render", "Starfield", ("Amount", 0.0, 100.0, 30.0), ("Size", 0.0, 100.0, 50.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Render", "Stripes", ("Width", 1.0, 400.0, 24.0), ("Angle", 0.0, 180.0, 45.0)),
+    fx!("Render", "Sun Rays", ("Center X %", 0.0, 100.0, 80.0), ("Center Y %", 0.0, 100.0, 10.0), ("Strength", 0.0, 200.0, 80.0), ("Rays", 1.0, 100.0, 40.0)),
+    fx!("Render", "Turbulence", ("Scale", 10.0, 1000.0, 200.0), ("Strength", 10.0, 200.0, 100.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Render", "Wood", ("Scale", 10.0, 1000.0, 200.0), ("Roughness", 0.0, 100.0, 40.0), ("Seed", 0.0, 255.0, 1.0)),
+    fx!("Stylize", "Bevel", ("Thickness", 1.0, 50.0, 6.0), ("Angle", 0.0, 360.0, 135.0), ("Strength", 0.0, 200.0, 70.0)),
+    fx!("Stylize", "Contour Lines", ("Levels", 2.0, 40.0, 10.0), ("Smoothness", 0.0, 40.0, 6.0), ("Coloring", 0.0, 100.0, 40.0)),
+    fx!("Stylize", "Feather Edges", ("Radius", 1.0, 100.0, 6.0), ("Picture's edges too", 0.0, 100.0, 0.0)),
+    fx!("Stylize", "Inner Shadow", ("Offset X", -100.0, 100.0, 5.0), ("Offset Y", -100.0, 100.0, 5.0), ("Blur", 0.0, 50.0, 5.0), ("Opacity", 0.0, 100.0, 60.0)),
+    fx!("Stylize", "Neon Edges", ("Strength", 10.0, 400.0, 120.0), ("Glow", 0.0, 40.0, 6.0)),
+    fx!("Stylize", "Outer Glow", ("Radius", 1.0, 80.0, 12.0), ("Strength", 0.0, 200.0, 80.0)),
+    fx!("Stylize", "Relief", ("Angle", 0.0, 360.0, 45.0), ("Depth", 10.0, 400.0, 100.0)),
+    fx!("Stylize", "Scan Lines", ("Thickness", 1.0, 20.0, 2.0), ("Strength", 0.0, 100.0, 40.0), ("Color", 0.0, 100.0, 30.0)),
 ];
 
-pub const GROUPS: [&str; 8] = ["Artistic", "Blurs", "Distort", "Noise", "Photo", "Render", "Stylize", ""];
+pub const GROUPS: [&str; 11] = ["+Light", "+Color", "+Creative", "Artistic", "Blurs", "Distort", "Noise", "Photo", "Render", "Stylize", ""];
 
 /// What an effect reads. It writes only inside `area`.
+#[derive(Clone, Copy)]
 pub struct Input<'a> {
     pub px: &'a [u32],
     pub w: i32,
@@ -80,11 +168,11 @@ pub struct Input<'a> {
     pub secondary: u32,
 }
 
-fn clamp8(v: f32) -> u32 {
+pub fn clamp8(v: f32) -> u32 {
     if v <= 0.0 { 0 } else if v >= 255.0 { 255 } else { (v + 0.5) as u32 }
 }
 
-fn table(f: impl Fn(f32) -> f32) -> [u32; 256] {
+pub fn table(f: impl Fn(f32) -> f32) -> [u32; 256] {
     let mut t = [0u32; 256];
     for i in 0..256 {
         t[i] = clamp8(f(i as f32));
@@ -92,7 +180,7 @@ fn table(f: impl Fn(f32) -> f32) -> [u32; 256] {
     t
 }
 
-fn mapped(i: &Input, r: &[u32; 256], g: &[u32; 256], b: &[u32; 256]) -> Vec<u32> {
+pub fn mapped(i: &Input, r: &[u32; 256], g: &[u32; 256], b: &[u32; 256]) -> Vec<u32> {
     each(i, |_, _, p| argb(alpha(p), r[red(p) as usize], g[green(p) as usize], b[blue(p) as usize]))
 }
 
@@ -114,11 +202,11 @@ pub fn each<F: Fn(i32, i32, u32) -> u32 + Sync>(i: &Input, f: F) -> Vec<u32> {
     out
 }
 
-fn pixel(i: &Input, x: i32, y: i32) -> u32 {
+pub fn pixel(i: &Input, x: i32, y: i32) -> u32 {
     i.px[(y.max(0).min(i.h - 1) * i.w + x.max(0).min(i.w - 1)) as usize]
 }
 
-fn sample(i: &Input, x: f32, y: f32) -> u32 {
+pub fn sample(i: &Input, x: f32, y: f32) -> u32 {
     let (fx, fy) = (x.floor(), y.floor());
     let (tx, ty) = (((x - fx) * 255.0) as u32, ((y - fy) * 255.0) as u32);
     let (x, y) = (fx as i32, fy as i32);
@@ -137,11 +225,11 @@ fn sample(i: &Input, x: f32, y: f32) -> u32 {
     near(near(a, b, tx), near(c, d, tx), ty)
 }
 
-fn grey(p: u32) -> f32 {
+pub fn grey(p: u32) -> f32 {
     red(p) as f32 * 0.299 + green(p) as f32 * 0.587 + blue(p) as f32 * 0.114
 }
 
-fn hash(x: i32, y: i32, seed: i32) -> u32 {
+pub fn hash(x: i32, y: i32, seed: i32) -> u32 {
     let mut h = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77) ^ (seed as u32).wrapping_mul(0xC2B2_AE3D);
     h ^= h >> 15;
     h = h.wrapping_mul(0x2C1B_3C6D);
@@ -248,7 +336,7 @@ pub fn from_hsv(h: f32, s: f32, v: f32) -> u32 {
     argb(255, clamp8(r * 255.0), clamp8(g * 255.0), clamp8(b * 255.0))
 }
 
-fn average(i: &Input, n: i32, at: impl Fn(i32) -> (f32, f32)) -> u32 {
+pub fn average(i: &Input, n: i32, at: impl Fn(i32) -> (f32, f32)) -> u32 {
     let mut s = [0u32; 4];
     for k in 0..n {
         let (x, y) = at(k);
@@ -262,7 +350,7 @@ fn average(i: &Input, n: i32, at: impl Fn(i32) -> (f32, f32)) -> u32 {
     if s[0] == 0 { 0 } else { argb(s[0] / n as u32, s[1] / s[0], s[2] / s[0], s[3] / s[0]) }
 }
 
-fn noise(x: f32, y: f32, seed: i32) -> f32 {
+pub fn noise(x: f32, y: f32, seed: i32) -> f32 {
     let (fx, fy) = (x.floor(), y.floor());
     let (tx, ty) = (x - fx, y - fy);
     let (sx, sy) = (tx * tx * (3.0 - 2.0 * tx), ty * ty * (3.0 - 2.0 * ty));
@@ -617,6 +705,6 @@ pub fn run(name: &str, v: &[f32], i: &Input) -> Vec<u32> {
                 over(with_alpha(i.primary, a), c, 255)
             })
         }
-        _ => i.px.to_vec(),
+        _ => crate::more::run(name, v, i).unwrap_or_else(|| i.px.to_vec()),
     }
 }
