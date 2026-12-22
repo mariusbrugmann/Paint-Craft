@@ -74,7 +74,7 @@ scripts/build.sh --rustc
 
 ### Rattle build
 
-Rattle has no download yet, so its compiler has to build itself first. Its README asks for **32 GB of memory and four to six hours on 12 cores**. You do this once.
+Rattle has no download yet, so its compiler has to build itself first. Paint-Craft needs only the first two of its five stages. Those took **about five hours on a machine with 4 cores and 16 GB of memory**. You do this once.
 
 ```bash
 git clone https://github.com/anthropics/rattle.git ~/rattle
@@ -85,14 +85,16 @@ git clone https://github.com/anthropics/rattle.git ~/rattle
 ```
 
 ```bash
-(cd ~/rattle/rattle && ./bootstrap.sh)
+scripts/rattle-compiler.sh ~/rattle/rattle
 ```
+
+If it stops, run it again: it goes on from the work that it saved. This was tried with Rattle's commit `3237c1496b`. Rattle's own `./bootstrap.sh` does all five stages, but its README asks for 32 GB of memory, and it wasn't tried here.
 
 WSL gets half of your PC's memory by default. To give it more, put this in `%UserProfile%\.wslconfig` and run `wsl --shutdown`:
 
 ```ini
 [wsl2]
-memory=32GB
+memory=16GB
 ```
 
 Then build Paint-Craft, which doesn't need Bazel:
@@ -101,7 +103,7 @@ Then build Paint-Craft, which doesn't need Bazel:
 RATTLE=~/rattle/rattle scripts/build.sh
 ```
 
-This is an `--unproved` build, which means that Rattle compiles the code and proves nothing about it.
+That takes about a minute. It's an `--unproved` build, which means that Rattle compiles the code and proves nothing about it.
 
 ### Build the `.exe`
 
@@ -157,7 +159,7 @@ To choose your own, use the sliders button at the top right, or start it with `-
 | The colours don't follow Windows in WSL | Start it with `scripts/paintcraft`. In Ubuntu, `reg.exe /?` has to print help. If not, WSL's interop is off in `/etc/wsl.conf` |
 | Small text on a high-resolution screen, in the Linux build | Start it with `--scale 150`, or another percentage from 100 to 400. The `.exe` follows Windows' setting by itself |
 | A `.dll` plugin isn't in the menu | **Plugins > About plugins** says why. See [PLUGINS.md](PLUGINS.md) |
-| Rattle's bootstrap stops with an error | It is most often memory. Try `JOBS=1 ./bootstrap.sh`, which goes on from where it stopped in the first stage |
+| Rattle's bootstrap stops with an error | It is most often memory. Try `JOBS=1 scripts/rattle-compiler.sh ~/rattle/rattle`, which goes on from where it stopped in the first stage |
 
 The Linux build's files:
 

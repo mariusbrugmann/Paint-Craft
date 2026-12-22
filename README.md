@@ -100,7 +100,7 @@ This is version 0.2. Here is what has been tested, and what hasn't:
 |---|---|
 | Quick build with `rustc` | Works. Its self-test passes all 709 checks, and the tools, menus and saving were tried with simulated mouse and keyboard input on a virtual X display |
 | The Windows `.exe` | Its self-test passes the same 709 checks, and painting, menus, saving, the clipboard, resizing, display scaling, theme changes, a `.dll` plugin, and installing, updating and uninstalling were tried in Wine. **Not tried on a real PC yet** |
-| Build with Rattle | Works with the first stage of its compiler. That build passes the same 709 checks, and its window matched the quick build's pixel for pixel after a brush stroke. This stage doesn't optimize, so the app runs 10 to 25 times slower than the speeds above. **The finished compiler, which `scripts/build.sh` uses and which optimizes, hasn't been tried yet** |
+| Build with Rattle | Works. That build passes the same 709 checks, and its window matched the quick build's pixel for pixel after a brush stroke. Painting is as fast, and some effects take up to 1.6 times as long. The other tools weren't tried by hand in this build |
 | The Linux build in WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
 | paint.net `.dll` plugins | Two sample plugins run. [No ready-made one from the forum has been tried](docs/PLUGINS.md#what-was-tested) |
 
