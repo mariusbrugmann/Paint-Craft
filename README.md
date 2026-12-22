@@ -107,29 +107,34 @@ paint.net has had twenty years of use and polish, and Paint-Craft is young: it h
 
 ### Speed
 
-**The two haven't been timed side by side yet,** so nobody can say from this page which is faster. These are Paint-Craft's own times, on a 3840 × 2160 picture with three layers:
+Both were timed on the same Windows PC, starting with a 24-megapixel PNG, five times each in turns. This is the middle result:
 
 | | Paint-Craft | paint.net |
 |---|---|---|
-| Starting, with no picture | Under 0.2 s | Not measured |
-| Starting with a 24-megapixel PNG | 1.2 to 1.3 s | Not measured |
-| Memory with that PNG open | 215 MB | Not measured |
-| One step of a 12 px brush stroke | 1.1 ms | Not measured |
-| One step of a 200 px brush stroke | 4.0 ms | Not measured |
-| Redrawing the whole window | 10 ms | Not measured |
-| Undoing a stroke | 38 ms | Not measured |
-| Hue and saturation, 8.3 megapixels | 60 ms | Not measured |
-| Gaussian blur of 20 px, 8.3 megapixels | 465 ms | Not measured |
+| Starting and opening the picture | **478 ms** | 834 ms |
+| Memory with it open | **197 MB** | 451 MB |
+| Processor time used | **0.6 s** | 2.9 s |
 
-They are from the Linux build on a four-core cloud machine with a virtual screen. A frame at 60 Hz lasts 16.7 ms. paint.net couldn't run there, since it needs Windows and a graphics card. It runs its effects on that card, so it may well be faster at blurs and other heavy effects.
+So Paint-Craft opened it in a bit over half the time, with less than half the memory. This is one PC and one picture, and the clock stops when the picture's name is in the window's title, which may be a moment before you see it. **Brushes and effects haven't been compared.** paint.net runs its effects on the graphics card, so it may well be faster at blurs and other heavy ones.
 
-To compare them on your own PC, install both, close both, and run this in PowerShell in a copy of this repository. It opens the same picture in each, in turns, and shows the time, memory and processor use:
+To compare them on your own PC, install both, close both, and run this in PowerShell in a copy of this repository:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\compare.ps1
 ```
 
-The script is new and hasn't run on a real PC yet. `target/release/paintcraft --bench` measures the strokes and effects of Paint-Craft alone.
+These are Paint-Craft's own times for the rest, on a 3840 × 2160 picture with three layers:
+
+| | Paint-Craft |
+|---|---|
+| One step of a 12 px brush stroke | 1.1 ms |
+| One step of a 200 px brush stroke | 4.0 ms |
+| Redrawing the whole window | 10 ms |
+| Undoing a stroke | 38 ms |
+| Hue and saturation, 8.3 megapixels | 60 ms |
+| Gaussian blur of 20 px, 8.3 megapixels | 465 ms |
+
+They are from the Linux build on a four-core cloud machine with a virtual screen. A frame at 60 Hz lasts 16.7 ms. `target/release/paintcraft --bench` measures them.
 
 ## File formats
 
@@ -172,7 +177,7 @@ This is version 0.4. Here is what has been tested, and what hasn't:
 | | |
 |---|---|
 | The Linux build | Its self-test passes all 22,960 checks. The new tools, menus and dialogs were tried with simulated mouse and keyboard input on a virtual X display |
-| The Windows `.exe` | It installs, passes the same checks, draws and uninstalls in Wine. The clipboard, file dialogs and display scaling were last tried there in version 0.2. **Not tried on a real PC yet** |
+| The Windows `.exe` | It installs, passes the same checks, draws and uninstalls in Wine. The clipboard, file dialogs and display scaling were last tried there in version 0.2. On a real PC, it has started and opened a picture in the speed test. **The rest hasn't been checked there yet** |
 | Pen pressure | The brush was tested with made-up pressure. **No real pen has been tried.** The Linux build doesn't read pens |
 | File formats | Compared with ImageMagick where that knows them, and with five real `.pdn` files. About 6,000 damaged files didn't crash it |
 | Languages | The translations were written by an AI. **No native speaker has checked them,** so corrections are welcome: they're in [`src/lang`](src/lang) |
