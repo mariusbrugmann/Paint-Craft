@@ -25,6 +25,9 @@ pub struct Window {
     delete: u32,
     utf8: u32,
     shown: Canvas,
+    /// The size that it opened with, in pixels.
+    pub size: (i32, i32),
+    pub scale: f32,
 }
 
 fn put16(o: &mut Vec<u8>, v: u32) {
@@ -74,7 +77,10 @@ fn cookie(display: &str) -> Vec<u8> {
 }
 
 impl Window {
-    pub fn open(title: &str, w: i32, h: i32) -> Result<Window, String> {
+    /// `w` and `h` are in units, and `scale` is how many pixels each has.
+    pub fn open(title: &str, w: i32, h: i32, scale: Option<f32>) -> Result<Window, String> {
+        let scale = scale.unwrap_or(1.0);
+        let (w, h) = ((w as f32 * scale) as i32, (h as f32 * scale) as i32);
         let display = std::env::var("DISPLAY").map_err(|_| String::from("DISPLAY isn't set, so there is no screen to open a window on."))?;
         let number = match display.rsplit_once(':') {
             Some((_, n)) => String::from(n.split('.').next().unwrap_or("0")),
@@ -123,6 +129,8 @@ impl Window {
             delete: 0,
             utf8: 0,
             shown: Canvas::new(1, 1, 0),
+            size: (w, h),
+            scale,
         };
         if win.depth != 24 && win.depth != 32 {
             return Err(format!("The screen has {} bits a pixel, and Paint-Craft needs 24.", win.depth));
@@ -370,10 +378,10 @@ impl Window {
 
     /// Shows a frame. Only what differs from the last one in `area` is sent.
     pub fn present(&mut self, c: &Canvas, area: Rect) -> Result<(), String> {
-        let mut area = area.intersect(&c.bounds());
+        let mut area = area.intersect(&Rect::new(0, 0, c.w, c.h));
         if self.shown.w != c.w || self.shown.h != c.h {
             self.shown = Canvas::new(c.w, c.h, 0);
-            area = c.bounds();
+            area = Rect::new(0, 0, c.w, c.h);
         }
         let w = c.w as usize;
         let mut y = area.y;

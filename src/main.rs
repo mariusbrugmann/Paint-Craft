@@ -27,13 +27,14 @@ mod window;
 #[cfg(not(windows))]
 mod x11;
 
-const HELP: &str = "Paint-Craft 0.1, a layered image editor in Rattle
+const HELP: &str = "Paint-Craft 0.2, a layered image editor in Rattle
 
 Usage: paintcraft [OPTION].. [PICTURE]..
 
   --theme dark|light       Use this mode, and don't follow Windows
   --accent RRGGBB          Use this accent colour
   --size WIDTHxHEIGHT      The window's size at the start
+  --scale PERCENT          Draw the interface at 100 to 400 percent, whatever the screen's scale is
   --export-logos FOLDER    Write the logo in each accent and mode, and exit
   --apply NAME IN OUT      Apply an effect or a plugin to a picture, and exit
   --list-plugins           Show what the plugin folder holds, and exit
@@ -108,6 +109,7 @@ fn run() -> Result<(), String> {
     let mut files = Vec::new();
     let (mut w, mut h) = (1360, 860);
     let mut bench = false;
+    let mut scale = None;
     let mut k = 0;
     while k < args.len() {
         let next = |n: usize| -> Result<&str, String> {
@@ -147,6 +149,10 @@ fn run() -> Result<(), String> {
                 settings.accent = Some(theme::parse_hex(next(1)?).ok_or(String::from("--accent needs a colour such as 0078D4."))?);
                 k += 1;
             }
+            "--scale" => {
+                scale = Some(next(1)?.trim_end_matches('%').parse::<f32>().ok().filter(|n| *n >= 100.0 && *n <= 400.0).ok_or(String::from("--scale needs a percentage from 100 to 400."))? / 100.0);
+                k += 1;
+            }
             "--size" => {
                 let (a, b) = next(1)?.split_once('x').unwrap_or(("", ""));
                 w = a.parse::<i32>().unwrap_or(w).max(900).min(16000);
@@ -163,8 +169,8 @@ fn run() -> Result<(), String> {
         k += 1;
     }
     system::start_host(&plugins::folder());
-    let win = window::Window::open("Paint-Craft", w, h)?;
-    let mut app = app::App::new(settings, w, h);
+    let win = window::Window::open("Paint-Craft", w, h, scale)?;
+    let mut app = app::App::new(settings, win.size.0, win.size.1, win.scale);
     app.win = Some(win);
     if bench {
         return app.bench();

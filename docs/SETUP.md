@@ -2,11 +2,13 @@
 
 ## Windows
 
-1. Open [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and download `Paint-Craft.exe`. For paint.net `.dll` plugins, take the `.zip` instead, choose **Extract all**, and keep the folder together.
+1. Open [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and download `Paint-Craft-0.2.0-setup.exe`.
 2. Start it. It isn't signed, so Windows may say that it protected your PC: choose **More info**, then **Run anyway**. `SHA256SUMS.txt` in the release has the files' checksums.
-3. To have it at hand, right-click it and choose **Pin to Start**.
+3. Choose what you want, and it's in the Start menu. **Support for .dll plugins** is for paint.net effects, and takes most of the space.
 
-It needs 64-bit Windows 10 or 11, and nothing else. It keeps its settings and plugins in `%APPDATA%\Paint-Craft`. To remove it, delete the `.exe` and that folder.
+It needs 64-bit Windows 10 or 11, and installs for you only, without an administrator. To update, run a newer installer over it. To remove it, use **Settings > Apps**. Your settings and plugins stay in `%APPDATA%\Paint-Craft` until you delete that folder.
+
+`Paint-Craft-0.2.0-setup.exe /S` installs without asking anything.
 
 The rest of this guide builds Paint-Craft yourself.
 
@@ -106,7 +108,7 @@ This is an `--unproved` build, which means that Rattle compiles the code and pro
 On Linux or in WSL, with what this installs:
 
 ```bash
-sudo apt install -y gcc-mingw-w64-x86-64 zip dotnet-sdk-8.0
+sudo apt install -y gcc-mingw-w64-x86-64 nsis zip dotnet-sdk-8.0
 ```
 
 ```bash
@@ -117,7 +119,7 @@ rustup target add x86_64-pc-windows-gnu
 scripts/build-windows.sh
 ```
 
-The `.exe` and the `.zip` are then in `build/windows`.
+The installer, the `.zip` and the `.exe` are then in `build/windows`.
 
 ## 4. Check it and start it
 
@@ -153,7 +155,7 @@ To choose your own, use the sliders button at the top right, or start it with `-
 |---|---|
 | "DISPLAY isn't set", or no window in WSL | Run `wsl --update` and then `wsl --shutdown` in PowerShell, and open Ubuntu again |
 | The colours don't follow Windows in WSL | Start it with `scripts/paintcraft`. In Ubuntu, `reg.exe /?` has to print help. If not, WSL's interop is off in `/etc/wsl.conf` |
-| Small or blurry text on a high-resolution screen | The app has no scaling of its own. For a sharper but smaller `.exe`: right-click it, **Properties > Compatibility > Change high DPI settings**, and let the application do the scaling |
+| Small text on a high-resolution screen, in the Linux build | Start it with `--scale 150`, or another percentage from 100 to 400. The `.exe` follows Windows' setting by itself |
 | A `.dll` plugin isn't in the menu | **Plugins > About plugins** says why. See [PLUGINS.md](PLUGINS.md) |
 | Rattle's bootstrap stops with an error | It is most often memory. Try `JOBS=1 ./bootstrap.sh`, which goes on from where it stopped in the first stage |
 

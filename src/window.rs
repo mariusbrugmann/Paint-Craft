@@ -19,6 +19,15 @@ pub enum Event {
     #[cfg(not(windows))]
     Expose,
     Close,
+    /// The window is on a screen with another scale, or the user changed it.
+    #[cfg(windows)]
+    Scale(f32),
+    /// The system's colours may have changed.
+    #[cfg(windows)]
+    Look,
+    /// Files were dropped on the window. `win32::dropped` has their names.
+    #[cfg(windows)]
+    Dropped,
 }
 
 pub const BACKSPACE: u32 = 0xff08;

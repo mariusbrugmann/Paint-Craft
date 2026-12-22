@@ -336,7 +336,11 @@ impl Font {
 
     /// Draws one line of text with its baseline at `y`, and returns where it ends.
     pub fn draw(&mut self, to: &mut Canvas, text: &str, size: f32, x: f32, y: i32, color: u32) -> f32 {
-        let mut pen = x;
+        // From here on, all of it is in pixels.
+        let size = size * to.scale;
+        let y = (y as f32 * to.scale).round() as i32;
+        let clip = to.clip_pixels();
+        let mut pen = x * to.scale;
         let s = size / self.units;
         for c in text.chars() {
             let whole = pen.floor();
@@ -352,7 +356,6 @@ impl Font {
             }
             if let Some(g) = self.cache.get(&key) {
                 let r = g.mask.rect;
-                let clip = to.clip;
                 for gy in 0..r.h {
                     let py = y + r.y + gy;
                     if py < clip.y || py >= clip.bottom() {
@@ -373,7 +376,7 @@ impl Font {
                 pen += g.advance;
             }
         }
-        pen
+        pen / to.scale
     }
 }
 

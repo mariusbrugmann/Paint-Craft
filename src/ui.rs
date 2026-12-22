@@ -21,6 +21,8 @@ pub struct Ui {
     pub t: Theme,
     pub x: i32,
     pub y: i32,
+    /// The middle of the pixel that the mouse is on. With a scale, there are several to a unit.
+    pub fine: (f32, f32),
     pub shift: bool,
     pub control: bool,
     /// The left button went down, or up, in this frame.
@@ -48,14 +50,15 @@ pub struct Ui {
 pub const BODY: f32 = 13.0;
 
 impl Ui {
-    pub fn new(w: i32, h: i32, t: Theme) -> Ui {
+    pub fn new(w: i32, h: i32, scale: f32, t: Theme) -> Ui {
         Ui {
-            c: Canvas::new(w, h, t.base),
+            c: Canvas::scaled(w, h, scale, t.base),
             fonts: Fonts::load(),
             icons: Icons::new(),
             t,
             x: -1,
             y: -1,
+            fine: (-1.0, -1.0),
             shift: false,
             control: false,
             pressed: false,
@@ -73,6 +76,13 @@ impl Ui {
             tip: None,
             again: false,
         }
+    }
+    /// Takes the mouse's place in pixels, and returns it in units.
+    pub fn point(&mut self, x: i32, y: i32) -> (i32, i32) {
+        self.fine = ((x as f32 + 0.5) / self.c.scale, (y as f32 + 0.5) / self.c.scale);
+        self.x = self.fine.0.floor() as i32;
+        self.y = self.fine.1.floor() as i32;
+        (self.x, self.y)
     }
     pub fn over(&self, r: &Rect) -> bool {
         self.live && self.held.is_empty() && r.contains(self.x, self.y) && self.c.clip.contains(self.x, self.y)
@@ -352,10 +362,10 @@ impl Ui {
             let w = self.width(&s, 12.0) + 18;
             let mut x = r.x + r.w / 2 - w / 2;
             let mut y = r.bottom() + 8;
-            if y + 28 > self.c.h {
+            if y + 28 > self.c.bounds().h {
                 y = r.y - 34;
             }
-            x = x.max(6).min(self.c.w - w - 6);
+            x = x.max(6).min(self.c.bounds().w - w - 6);
             let b = Rect::new(x, y, w, 26);
             self.floating(b);
             let c = self.t.text;

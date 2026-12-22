@@ -54,6 +54,11 @@ mod here {
     pub fn drives(_dir: &str) -> Option<Vec<String>> {
         None
     }
+    /// The app draws its own.
+    pub const HAS_FILE_DIALOG: bool = false;
+    pub fn choose_files(_saving: bool, _dir: &str, _name: &str) -> Vec<String> {
+        Vec::new()
+    }
     pub fn copy(_i: &Image) {}
     pub fn has_picture() -> bool {
         false
@@ -74,6 +79,7 @@ mod here {
 
     pub fn start() {
         win32::use_console();
+        win32::report_crashes();
     }
     pub fn complain(text: &str) {
         win32::message(text);
@@ -202,6 +208,9 @@ mod here {
         let here = win32::drives();
         Some((0..26u32).filter(|k| here >> k & 1 != 0).map(|k| format!("{}:", (b'A' + k as u8) as char)).collect())
     }
+
+    pub const HAS_FILE_DIALOG: bool = true;
+    pub use crate::win32::choose_files;
 
     // The clipboard holds a BMP file without its first 14 bytes.
     pub fn copy(i: &Image) {

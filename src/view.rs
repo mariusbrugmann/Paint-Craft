@@ -25,10 +25,15 @@ pub fn canvas(app: &mut App, clip: Rect) {
     if r.is_empty() {
         return;
     }
+    // The picture is drawn in real pixels, whatever the scale of the interface.
+    let s = app.ui.c.scale;
+    let r = app.ui.c.pixels(r).intersect(&Rect::new(0, 0, app.ui.c.w, app.ui.c.h));
     let (ox, oy) = app.origin();
+    let (ox, oy) = (ox * s, oy * s);
     let t = app.ui.t;
     let d = &app.docs[app.at];
-    let z = d.zoom;
+    let z = d.zoom * s;
+    let cell = (8.0 * s) as i32;
     let (dw, dh) = (d.w, d.h);
     // Which column of the picture each column of the screen shows, or -1.
     let place = |v: i32, o: f32, n: i32| -> i32 {
@@ -81,7 +86,7 @@ pub fn canvas(app: &mut App, clip: Rect) {
                 c = if s[0] == 0 { 0 } else { argb(s[0] / (n * n) as u32, s[1] / s[0], s[2] / s[0], s[3] / s[0]) };
             }
             if alpha(c) < 255 {
-                let check = if ((x - ox as i32) >> 3) + ((y - oy as i32) >> 3) & 1 == 0 { 0xffffffff } else { 0xffd4d4d4 };
+                let check = if (x - ox as i32) / cell + (y - oy as i32) / cell & 1 == 0 { 0xffffffff } else { 0xffd4d4d4 };
                 c = over_opaque(check, c, 255);
             }
             if grid && (xs[k] != dx || above != dy) {
@@ -116,7 +121,7 @@ fn ring(app: &mut App) {
     if r < 1.5 || !app.view.contains(x, y) || app.menu.is_some() || !matches!(app.overlay, Overlay::None) {
         return;
     }
-    let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
+    let (fx, fy) = app.ui.fine;
     let i = r.ceil() as i32 + 3;
     app.ring = Rect::new(x - i, y - i, i * 2 + 1, i * 2 + 1).intersect(&app.view);
     app.ui.c.set_clip(app.view);
@@ -150,7 +155,7 @@ pub fn quick(app: &mut App) -> Rect {
 }
 
 fn status(app: &mut App) -> Rect {
-    let r = Rect::new(0, app.ui.c.h - 30, app.ui.c.w, 30);
+    let r = Rect::new(0, app.ui.c.bounds().h - 30, app.ui.c.bounds().w, 30);
     let t = app.ui.t;
     app.ui.c.fill_rect(r, t.base);
     let d = &app.docs[app.at];
@@ -158,7 +163,8 @@ fn status(app: &mut App) -> Rect {
     if let Some(sel) = &d.selection {
         s.push_str(&format!("      Selection {} \u{d7} {}", sel.bounds.w, sel.bounds.h));
     }
-    let zoom = d.zoom;
+    let scale = app.ui.c.scale;
+    let zoom = d.zoom * scale;
     let mut place = String::new();
     if app.view.contains(app.ui.x, app.ui.y) {
         let p = app.to_doc(app.ui.x, app.ui.y);
@@ -182,9 +188,9 @@ fn status(app: &mut App) -> Rect {
         let z = 0.05 * (n / 100.0 * 640f32.ln()).exp();
         let d = app.doc();
         let z = if (z - 1.0).abs() < 0.06 { 1.0 } else { z };
-        let k = z / d.zoom;
+        let k = z / zoom;
         d.pan = (d.pan.0 * k, d.pan.1 * k);
-        d.zoom = z;
+        d.zoom = z / scale;
         app.ui.again = true;
     }
     if app.ui.icon_button(Rect::new(b.right() - 104, b.y, 28, 28), "add", false, true, "Zoom in") {
@@ -236,7 +242,7 @@ fn corners(c: &mut Canvas, r: Rect, radius: f32, color: u32, line: u32) {
 }
 
 pub fn draw(app: &mut App) {
-    let (w, h) = (app.ui.c.w, app.ui.c.h);
+    let (w, h) = (app.ui.c.bounds().w, app.ui.c.bounds().h);
     let t = app.ui.t;
     app.ui.c.unclip();
     app.ui.tip = None;
@@ -275,8 +281,14 @@ pub fn draw(app: &mut App) {
     colors(app, Rect::new(side, top, SIDE, colors_h));
     let left = bottom - top - colors_h - GAP * 2;
     let history_h = (left / 3).max(110);
-    layers(app, Rect::new(side, top + colors_h + GAP, SIDE, left - history_h));
-    history(app, Rect::new(side, bottom - history_h, SIDE, history_h));
+    let y = top + colors_h + GAP;
+    if left - history_h < 210 {
+        // A short window needs the room for its layers. Undo and redo are at the top too.
+        layers(app, Rect::new(side, y, SIDE, bottom - y));
+    } else {
+        layers(app, Rect::new(side, y, SIDE, left - history_h));
+        history(app, Rect::new(side, bottom - history_h, SIDE, history_h));
+    }
     status(app);
 
     if modal {
@@ -296,7 +308,7 @@ pub fn draw(app: &mut App) {
 
 fn top_bar(app: &mut App) {
     let t = app.ui.t;
-    let w = app.ui.c.w;
+    let w = app.ui.c.bounds().w;
     crate::logo::draw(&mut app.ui.c, 12.0, 7.0, 28.0, t.accent, t.dark);
     let mut x = 48;
     let bar = match &app.menu {
@@ -523,36 +535,38 @@ fn colors(app: &mut App, r: Rect) {
 
     // The wheel is drawn once, at full brightness.
     let level = 255;
+    let wheel = Rect::new(cx - size / 2, cy - size / 2, size, size);
+    let at = app.ui.c.pixels(wheel);
+    let side = at.w;
     let fresh = match &app.wheel_image {
-        Some((_, l, _)) => *l == level,
+        Some((n, l, _)) => *l == level && *n == side,
         None => false,
     };
     if !fresh {
-        let mut k = Canvas::new(size, size, 0);
-        let m = size as f32 / 2.0;
-        for y in 0..size {
-            for x in 0..size {
+        let mut k = Canvas::new(side, side, 0);
+        let m = side as f32 / 2.0;
+        for y in 0..side {
+            for x in 0..side {
                 let (dx, dy) = (x as f32 + 0.5 - m, y as f32 + 0.5 - m);
                 let d = (dx * dx + dy * dy).sqrt();
                 let cover = (m - d).max(0.0).min(1.0);
                 if cover > 0.0 {
                     let q = from_hsv(dy.atan2(dx) * 57.295_78, (d / (m - 1.0)).min(1.0), level as f32 / 255.0);
-                    k.px[(y * size + x) as usize] = with_alpha(q, (cover * 255.0) as u32);
+                    k.px[(y * side + x) as usize] = with_alpha(q, (cover * 255.0) as u32);
                 }
             }
         }
-        app.wheel_image = Some((size, level, k));
+        app.wheel_image = Some((side, level, k));
     }
     if let Some((_, _, k)) = &app.wheel_image {
-        for y in 0..size {
-            let from = (y * size) as usize;
-            let to = ((cy - size / 2 + y) * app.ui.c.w + cx - size / 2) as usize;
-            for x in 0..size as usize {
-                app.ui.c.px[to + x] = over_opaque(app.ui.c.px[to + x], k.px[from + x], 255);
+        let seen = at.intersect(&app.ui.c.clip_pixels());
+        for y in seen.y..seen.bottom() {
+            for x in seen.x..seen.right() {
+                let to = (y * app.ui.c.w + x) as usize;
+                app.ui.c.px[to] = over_opaque(app.ui.c.px[to], k.px[((y - at.y) * side + x - at.x) as usize], 255);
             }
         }
     }
-    let wheel = Rect::new(cx - size / 2, cy - size / 2, size, size);
     let mut new = c;
     if app.ui.pressed && app.ui.over(&wheel) {
         app.ui.held = String::from("wheel");
@@ -692,15 +706,16 @@ fn layers(app: &mut App, r: Rect) {
         let s = (44.0 / d.w as f32).min(32.0 / d.h as f32);
         let (tw, th) = (((d.w as f32 * s) as i32).max(1), ((d.h as f32 * s) as i32).max(1));
         let (tx, ty) = (b.x + 10 + (44 - tw) / 2, b.y + (44 - th) / 2);
-        for y in 0..th {
-            for x in 0..tw {
-                let (px, py) = (tx + x, ty + y);
-                if !app.ui.c.clip.contains(px, py) {
-                    continue;
-                }
+        let at = app.ui.c.pixels(Rect::new(tx, ty, tw, th));
+        let seen = at.intersect(&app.ui.c.clip_pixels());
+        let s = s * app.ui.c.scale;
+        let cell = (4.0 * app.ui.c.scale) as i32;
+        for py in seen.y..seen.bottom() {
+            for px in seen.x..seen.right() {
+                let (x, y) = (px - at.x, py - at.y);
                 let (sx, sy) = (((x as f32 + 0.5) / s) as i32, ((y as f32 + 0.5) / s) as i32);
                 let q = l.px[(sy.min(d.h - 1) * d.w + sx.min(d.w - 1)) as usize];
-                let check = if (x / 4 + y / 4) & 1 == 0 { 0xffffffff } else { 0xffd4d4d4 };
+                let check = if (x / cell + y / cell) & 1 == 0 { 0xffffffff } else { 0xffd4d4d4 };
                 app.ui.c.px[(py * app.ui.c.w + px) as usize] = over_opaque(check, q, 255);
             }
         }
@@ -875,7 +890,7 @@ fn menus(app: &mut App) {
         Some(m) => m,
         None => return,
     };
-    let (sw, sh) = (app.ui.c.w, app.ui.c.h);
+    let (sw, sh) = (app.ui.c.bounds().w, app.ui.c.bounds().h);
     let h = menu_height(&m.items);
     let w = menu_width(app, &m.items);
     let y = m.y.max(8);
@@ -942,7 +957,7 @@ fn fresh(app: &App, m: &Menu) -> bool {
 // Dialogs.
 
 fn window(app: &mut App, w: i32, h: i32, title: &str) -> Rect {
-    let (sw, sh) = (app.ui.c.w, app.ui.c.h);
+    let (sw, sh) = (app.ui.c.bounds().w, app.ui.c.bounds().h);
     let r = Rect::new((sw - w) / 2, ((sh - h) / 2).max(8), w, h.min(sh - 16));
     app.ui.floating(r);
     let c = app.ui.t.text;
@@ -1076,7 +1091,7 @@ fn dialog(app: &mut App) {
 
 fn effect_dialog(app: &mut App, mut p: Preview) -> Option<Overlay> {
     let n = p.values.len() as i32;
-    let rows = ((app.ui.c.h - 260) / 52).max(4);
+    let rows = ((app.ui.c.bounds().h - 260) / 52).max(4);
     let cols = (n + rows - 1) / rows;
     let w = 320 * cols + 20;
     let h = 64 + n.min(rows) * 52 + 74 + if p.error.is_empty() { 0 } else { 60 };

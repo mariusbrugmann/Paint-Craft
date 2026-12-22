@@ -21,7 +21,7 @@ Good places to look are the [paint.net plugin forum](https://forums.getpaint.net
 
 ## paint.net effects
 
-These are .NET programs written for paint.net on Windows. Paint-Craft runs them in a separate process, the plugin host, which gives them its own version of paint.net's classic effect interface. On Windows it's in the release's `.zip` with all that it needs, and the app starts it when it finds a `.dll`. On Linux it needs the .NET 8 SDK or runtime, and `scripts/paintcraft` starts it.
+These are .NET programs written for paint.net on Windows. Paint-Craft runs them in a separate process, the plugin host, which gives them its own version of paint.net's classic effect interface. On Windows it comes with the installer and the `.zip`, with all that it needs, and the app starts it when it finds a `.dll`. On Linux it needs the .NET 8 SDK or runtime, and `scripts/paintcraft` starts it.
 
 **Expect some plugins not to load.** The host covers a common part of the interface, not all of it:
 

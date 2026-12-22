@@ -65,6 +65,9 @@ impl Icons {
         Icons { cache: HashMap::new() }
     }
     pub fn draw(&mut self, to: &mut Canvas, name: &str, x: i32, y: i32, size: i32, color: u32) {
+        // In pixels, so that icons stay sharp at any scale.
+        let at = to.pixels(Rect::new(x, y, 0, 0));
+        let size = (size as f32 * to.scale).round() as i32;
         let key = format!("{}{}", name, size);
         if !self.cache.contains_key(&key) {
             let mut text = "";
@@ -83,7 +86,7 @@ impl Icons {
         }
         if let Some(m) = self.cache.get(&key) {
             let r = m.rect;
-            let moved = Mask { rect: Rect::new(r.x + x, r.y + y, r.w, r.h), cover: m.cover.clone() };
+            let moved = Mask { rect: Rect::new(r.x + at.x, r.y + at.y, r.w, r.h), cover: m.cover.clone() };
             to.fill_mask(&moved, &Paint::Solid(color));
         }
     }

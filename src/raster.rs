@@ -466,22 +466,45 @@ pub fn rasterize(path: &Path, clip: &Rect) -> Mask {
     Mask { rect, cover }
 }
 
-/// An image, and the clip that drawing keeps to.
+/// An image to draw on. `w`, `h` and `px` are its real pixels. Everything else about it is in units,
+/// each of which is `scale` pixels wide, so that the interface has the size that the screen calls for.
 pub struct Canvas {
     pub w: i32,
     pub h: i32,
     pub px: Vec<u32>,
+    pub scale: f32,
+    /// What drawing keeps to, in units.
     pub clip: Rect,
 }
 
 impl Canvas {
     pub fn new(w: i32, h: i32, fill: u32) -> Canvas {
+        Canvas::scaled(w, h, 1.0, fill)
+    }
+    pub fn scaled(w: i32, h: i32, scale: f32, fill: u32) -> Canvas {
         let w = w.max(1);
         let h = h.max(1);
-        Canvas { w, h, px: vec![fill; w as usize * h as usize], clip: Rect::new(0, 0, w, h) }
+        let mut c = Canvas { w, h, px: vec![fill; w as usize * h as usize], scale, clip: Rect::empty() };
+        c.unclip();
+        c
     }
+    /// The size in units. The last one may be cut off.
     pub fn bounds(&self) -> Rect {
-        Rect::new(0, 0, self.w, self.h)
+        Rect::new(0, 0, (self.w as f32 / self.scale).ceil() as i32, (self.h as f32 / self.scale).ceil() as i32)
+    }
+    /// The pixels of a rectangle in units. Neighbours still touch, and don't overlap.
+    pub fn pixels(&self, r: Rect) -> Rect {
+        let x = (r.x as f32 * self.scale).round() as i32;
+        let y = (r.y as f32 * self.scale).round() as i32;
+        Rect::new(x, y, (r.right() as f32 * self.scale).round() as i32 - x, (r.bottom() as f32 * self.scale).round() as i32 - y)
+    }
+    /// The pixels that drawing keeps to.
+    pub fn clip_pixels(&self) -> Rect {
+        self.pixels(self.clip).intersect(&Rect::new(0, 0, self.w, self.h))
+    }
+    /// How many pixels wide a thin line is.
+    fn thin(&self) -> i32 {
+        (self.scale as i32).max(1)
     }
     pub fn set_clip(&mut self, r: Rect) {
         self.clip = r.intersect(&self.bounds());
@@ -490,7 +513,18 @@ impl Canvas {
         self.clip = self.bounds();
     }
     pub fn fill_rect(&mut self, r: Rect, c: u32) {
-        let r = r.intersect(&self.clip);
+        let mut p = self.pixels(r);
+        // Rounding would make some thin lines wider than others.
+        if r.w == 1 {
+            p.w = self.thin();
+        }
+        if r.h == 1 {
+            p.h = self.thin();
+        }
+        self.fill_pixels(p, c);
+    }
+    fn fill_pixels(&mut self, r: Rect, c: u32) {
+        let r = r.intersect(&self.clip_pixels());
         if r.is_empty() {
             return;
         }
@@ -506,8 +540,9 @@ impl Canvas {
             }
         }
     }
+    /// Fills a mask that is already in pixels, and so is `paint`.
     pub fn fill_mask(&mut self, m: &Mask, paint: &Paint) {
-        let r = m.rect.intersect(&self.clip);
+        let r = m.rect.intersect(&self.clip_pixels());
         for y in r.y..r.bottom() {
             let mut mi = (y - m.rect.y) as usize * m.rect.w as usize + (r.x - m.rect.x) as usize;
             let mut di = y as usize * self.w as usize + r.x as usize;
@@ -522,13 +557,23 @@ impl Canvas {
         }
     }
     pub fn fill_path(&mut self, path: &Path, paint: Paint) {
-        let clip = self.clip;
-        let mask = rasterize(path, &clip);
+        let clip = self.clip_pixels();
+        let s = self.scale;
+        if s == 1.0 {
+            let mask = rasterize(path, &clip);
+            self.fill_mask(&mask, &paint);
+            return;
+        }
+        let paint = match paint {
+            Paint::Linear(x0, y0, c0, x1, y1, c1) => Paint::Linear(x0 * s, y0 * s, c0, x1 * s, y1 * s, c1),
+            solid => solid,
+        };
+        let mask = rasterize(&path.transform(s, 0.0, 0.0), &clip);
         self.fill_mask(&mask, &paint);
     }
-    /// Runs `draw` clipped to the top and bottom ends of `r`, which hold its corners.
+    /// Fills a path in the top and bottom ends of `r`, which hold its corners. All of it is in pixels.
     fn ends(&mut self, r: Rect, radius: f32, path: &Path, c: u32) -> Rect {
-        let clip = self.clip;
+        let clip = self.clip_pixels();
         let e = (radius.max(1.0).ceil() as i32).min(r.h / 2 + 1);
         for part in [Rect::new(r.x, r.y, r.w, e), Rect::new(r.x, (r.bottom() - e).max(r.y + e), r.w, e)] {
             let part = part.intersect(&clip).intersect(&r);
@@ -540,24 +585,30 @@ impl Canvas {
         Rect::new(r.x, r.y + e, r.w, r.h - e * 2)
     }
     pub fn round(&mut self, r: Rect, radius: f32, c: u32) {
+        let r = self.pixels(r);
+        let radius = radius * self.scale;
         let mut p = Path::new();
         p.round_rect(r.x as f32, r.y as f32, r.w as f32, r.h as f32, radius);
         let middle = self.ends(r, radius, &p, c);
-        self.fill_rect(middle, c);
+        self.fill_pixels(middle, c);
     }
-    /// A one-pixel border just inside `r`.
+    /// A thin border just inside `r`.
     pub fn round_border(&mut self, r: Rect, radius: f32, c: u32) {
+        let r = self.pixels(r);
+        let radius = radius * self.scale;
+        let n = self.thin();
+        let k = n as f32;
         let mut p = Path::new();
         p.round_rect(r.x as f32, r.y as f32, r.w as f32, r.h as f32, radius);
         let mut inner = Path::new();
-        inner.round_rect(r.x as f32 + 1.0, r.y as f32 + 1.0, r.w as f32 - 2.0, r.h as f32 - 2.0, radius - 1.0);
+        inner.round_rect(r.x as f32 + k, r.y as f32 + k, r.w as f32 - k * 2.0, r.h as f32 - k * 2.0, radius - k);
         for mut hole in inner.contours {
             hole.reverse();
             p.contours.push(hole);
         }
-        let m = self.ends(r, radius, &p, c);
-        self.fill_rect(Rect::new(m.x, m.y, 1, m.h), c);
-        self.fill_rect(Rect::new(m.right() - 1, m.y, 1, m.h), c);
+        let m = self.ends(r, radius.max(k), &p, c);
+        self.fill_pixels(Rect::new(m.x, m.y, n, m.h), c);
+        self.fill_pixels(Rect::new(m.right() - n, m.y, n, m.h), c);
     }
     pub fn circle(&mut self, x: f32, y: f32, r: f32, c: u32) {
         let mut p = Path::new();

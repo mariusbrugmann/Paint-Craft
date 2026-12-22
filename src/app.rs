@@ -174,6 +174,10 @@ pub struct App {
     pub wheel_image: Option<(i32, u32, Canvas)>,
     pub note: String,
     pub quit: bool,
+    /// The system's theme may have changed.
+    pub look: bool,
+    /// The system's dialog for files opens once the window shows no menu any more: to save, or to open.
+    pub ask: Option<bool>,
     pub count: i32,
 }
 
@@ -200,8 +204,8 @@ fn font_files() -> Vec<(String, String)> {
 }
 
 impl App {
-    pub fn new(settings: Settings, w: i32, h: i32) -> App {
-        let ui = Ui::new(w, h, settings.theme());
+    pub fn new(settings: Settings, w: i32, h: i32, scale: f32) -> App {
+        let ui = Ui::new(w, h, scale, settings.theme());
         App {
             ui,
             win: None,
@@ -238,6 +242,8 @@ impl App {
             wheel_image: None,
             note: String::new(),
             quit: false,
+            look: false,
+            ask: None,
             count: 1,
         }
     }
@@ -418,10 +424,28 @@ impl App {
             Some((d, _)) if crate::system::absolute(&doc.path) => String::from(d),
             _ => self.files_dir.clone(),
         };
+        if crate::system::HAS_FILE_DIALOG {
+            self.files_dir = dir;
+            self.ask = Some(saving);
+            return;
+        }
         let mut f = Files { saving, dir, list: Vec::new(), scroll: 0, name, error: String::new(), replace: String::new() };
         f.read();
         self.ui.focus_on("file", &f.name);
         self.overlay = Overlay::Files(f);
+    }
+
+    fn ask_file(&mut self, saving: bool) {
+        let doc = &self.docs[self.at];
+        let name = if doc.path.is_empty() { format!("{}.png", doc.name) } else { doc.name.clone() };
+        for path in crate::system::choose_files(saving, &self.files_dir, if saving { &name } else { "" }) {
+            let done = if saving { self.save(&path) } else { self.open(&path) };
+            if let Err(e) = done {
+                self.overlay = Overlay::Message(String::from(if saving { "Not saved" } else { "Not opened" }), e);
+            } else if let Some((d, _)) = crate::system::clean(&path).rsplit_once('/') {
+                self.files_dir = String::from(d);
+            }
+        }
     }
 
     fn edit_check(&mut self) -> bool {
@@ -496,10 +520,12 @@ impl App {
 
     fn zoom_about(&mut self, x: i32, y: i32, factor: f32) {
         let v = self.view;
+        let scale = self.ui.c.scale;
         let d = self.doc();
-        let z = (d.zoom * factor).max(0.02).min(64.0);
+        let z = (d.zoom * scale * factor).max(0.02).min(64.0);
         // Lands on whole sizes, so that pixels stay even.
         let z = if z > 1.0 && (z - z.round()).abs() < 0.08 { z.round() } else if (z - 1.0).abs() < 0.08 { 1.0 } else { z };
+        let z = z / scale;
         let (cx, cy) = ((v.x + v.w / 2) as f32, (v.y + v.h / 2) as f32);
         let k = z / d.zoom;
         d.pan.0 = x as f32 - cx - (x as f32 - cx - d.pan.0) * k;
@@ -517,9 +543,11 @@ impl App {
     }
     pub fn fit(&mut self) {
         let v = self.view;
+        // At most one pixel of the screen to each of the picture.
+        let whole = 1.0 / self.ui.c.scale;
         let d = self.doc();
         let z = ((v.w - 48) as f32 / d.w as f32).min((v.h - 48) as f32 / d.h as f32);
-        d.zoom = z.min(1.0).max(0.02);
+        d.zoom = z.min(whole).max(0.02);
         d.pan = (0.0, 0.0);
         d.fitted = true;
     }
@@ -527,12 +555,15 @@ impl App {
         let (v, d) = (self.view, &self.docs[self.at]);
         let x = (v.x + v.w / 2) as f32 + d.pan.0 - d.w as f32 * d.zoom / 2.0;
         let y = (v.y + v.h / 2) as f32 + d.pan.1 - d.h as f32 * d.zoom / 2.0;
-        (x.round(), y.round())
+        // On whole pixels, so that the picture's edges are sharp.
+        let s = self.ui.c.scale;
+        ((x * s).round() / s, (y * s).round() / s)
     }
     pub fn to_doc(&self, x: i32, y: i32) -> (f32, f32) {
         let o = self.origin();
         let z = self.docs[self.at].zoom;
-        ((x as f32 + 0.5 - o.0) / z, (y as f32 + 0.5 - o.1) / z)
+        let (fx, fy) = if (x, y) == (self.ui.x, self.ui.y) { self.ui.fine } else { (x as f32 + 0.5, y as f32 + 0.5) };
+        ((fx - o.0) / z, (fy - o.1) / z)
     }
     pub fn to_screen(&self, r: Rect) -> Rect {
         let o = self.origin();
@@ -592,7 +623,7 @@ impl App {
             Cmd::Redo => self.doc().step_forward(),
             Cmd::Copy => {
                 self.clip = Some(self.doc().copy());
-                    self.share_clip();
+                self.share_clip();
                 self.note = String::from("Copied");
             }
             Cmd::Cut => {
@@ -671,8 +702,9 @@ impl App {
             }
             Cmd::Fit => self.fit(),
             Cmd::Actual => {
+                let whole = 1.0 / self.ui.c.scale;
                 let d = self.doc();
-                d.zoom = 1.0;
+                d.zoom = whole;
                 d.pan = (0.0, 0.0);
             }
             Cmd::Crop => self.doc().crop(),
@@ -1258,8 +1290,7 @@ impl App {
     pub fn event(&mut self, e: Event) -> bool {
         match e {
             Event::Move(x, y, shift, control) => {
-                self.ui.x = x;
-                self.ui.y = y;
+                let (x, y) = self.ui.point(x, y);
                 self.ui.shift = shift;
                 self.ui.control = control;
                 if !matches!(self.drag, Drag::None) {
@@ -1276,8 +1307,7 @@ impl App {
                 true
             }
             Event::Press(b, x, y, shift, control) => {
-                self.ui.x = x;
-                self.ui.y = y;
+                let (x, y) = self.ui.point(x, y);
                 self.ui.shift = shift;
                 self.ui.control = control;
                 let canvas = self.on_canvas(x, y);
@@ -1313,8 +1343,7 @@ impl App {
                 true
             }
             Event::Release(b, x, y) => {
-                self.ui.x = x;
-                self.ui.y = y;
+                self.ui.point(x, y);
                 if !matches!(self.drag, Drag::None) {
                     if b <= 3 {
                         self.drop_drag();
@@ -1341,7 +1370,32 @@ impl App {
             }
             Event::Resize(w, h) => {
                 if w != self.ui.c.w || h != self.ui.c.h {
-                    self.ui.c = Canvas::new(w, h, self.ui.t.base);
+                    self.ui.c = Canvas::scaled(w, h, self.ui.c.scale, self.ui.t.base);
+                }
+                true
+            }
+            #[cfg(windows)]
+            Event::Scale(scale) => {
+                // The picture keeps its size in pixels.
+                let k = self.ui.c.scale / scale;
+                for d in self.docs.iter_mut() {
+                    d.zoom *= k;
+                    d.pan = (d.pan.0 * k, d.pan.1 * k);
+                }
+                self.ui.c = Canvas::scaled(self.ui.c.w, self.ui.c.h, scale, self.ui.t.base);
+                true
+            }
+            #[cfg(windows)]
+            Event::Look => {
+                self.look = true;
+                false
+            }
+            #[cfg(windows)]
+            Event::Dropped => {
+                for path in crate::win32::dropped() {
+                    if let Err(e) = self.open(&path) {
+                        self.overlay = Overlay::Message(String::from("Not opened"), e);
+                    }
                 }
                 true
             }
@@ -1370,6 +1424,7 @@ impl App {
 
     pub fn run(&mut self) -> Result<(), String> {
         let mut title = String::new();
+        let mut again = true;
         let mut last_ants = Instant::now();
         let mut last_look = Instant::now();
         self.retheme();
@@ -1386,12 +1441,13 @@ impl App {
                 }
             }
             let ants = self.docs[self.at].selection.is_some();
-            let wait = if ants { 120 } else { 2000 };
+            let wait = if again { 0 } else if ants { 120 } else { 2000 };
             let events = match &mut self.win {
                 Some(w) => w.events(Some(Duration::from_millis(wait)))?,
                 None => return Ok(()),
             };
-            let mut full = false;
+            let mut full = again;
+            again = false;
             let n = events.len();
             for (i, e) in events.iter().enumerate() {
                 // Of a run of moves only the last matters, unless it's a stroke or a lasso.
@@ -1404,7 +1460,8 @@ impl App {
                 full |= self.event(*e);
             }
             // Follows Windows when its theme changes.
-            if last_look.elapsed().as_millis() > 1900 {
+            if self.look || last_look.elapsed().as_millis() > 1900 {
+                self.look = false;
                 last_look = Instant::now();
                 if self.settings.read_system() {
                     self.retheme();
@@ -1433,8 +1490,10 @@ impl App {
                     area = area.union(&r);
                 }
             }
-            if let Some(w) = &mut self.win {
-                w.present(&self.ui.c, area)?;
+            self.show(area)?;
+            if let Some(saving) = self.ask.take() {
+                self.ask_file(saving);
+                again = true;
             }
         }
         Ok(())
@@ -1508,7 +1567,8 @@ impl App {
     }
     fn show(&mut self, area: Rect) -> Result<(), String> {
         match &mut self.win {
-            Some(w) => w.present(&self.ui.c, area),
+            // A margin, since the edges of units needn't be those of pixels.
+            Some(w) => w.present(&self.ui.c, self.ui.c.pixels(area.inset(if area.is_empty() { 0 } else { -1 }))),
             None => Ok(()),
         }
     }

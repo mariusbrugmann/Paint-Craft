@@ -40,18 +40,20 @@
 - **Files:** opens and saves PNG, JPEG and BMP, and keeps layers in OpenRaster (`.ora`), which GIMP and Krita also open.
 - **Plugins:** Filter Factory filters, `.cube` LUTs, Photoshop curves and brushes, GIMP brushes, five kinds of palette, and [many classic paint.net effects](docs/PLUGINS.md#paintnet-effects).
 - **Your colours:** it follows Windows' mode and accent while it runs, or you can choose your own.
+- **At home on Windows:** sharp at any display scaling, with Windows' own file dialogs, and you can drop pictures on it.
 - **Nothing to install with it:** one program with no libraries. It draws every pixel of its window itself.
 
 ## Start
 
-**On Windows,** get one of these from [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and start it. There is nothing to install:
+**On Windows,** get one of these from [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest). Most people want the first:
 
 | | |
 |---|---|
-| `Paint-Craft.exe` | The whole app in one small file |
-| `Paint-Craft-0.1.0-windows-x64.zip` | The same, with what paint.net `.dll` plugins need, and example plugins |
+| `Paint-Craft-0.2.0-setup.exe` | The installer. It adds the app to the Start menu and to **Open with**, and needs no administrator |
+| `Paint-Craft-0.2.0-windows-x64.zip` | The same without installing: extract it and start the app |
+| `Paint-Craft.exe` | Only the app, in one small file. It can't run `.dll` plugins |
 
-The `.exe` isn't signed, so Windows may say that it protected your PC. **More info > Run anyway** starts it. Rattle can't compile to Windows, so the `.exe` is built from the same source with `rustc`.
+None of them is signed, so Windows may say that it protected your PC. **More info > Run anyway** starts it. Rattle can't compile to Windows, so the `.exe` is built from the same source with `rustc`.
 
 **On Linux,** with Rust installed:
 
@@ -92,18 +94,17 @@ These are from the quick build on a busy four-core cloud machine with a virtual 
 
 ## Status
 
-This is version 0.1. Here is what has been tested, and what hasn't:
+This is version 0.2. Here is what has been tested, and what hasn't:
 
 | | |
 |---|---|
 | Quick build with `rustc` | Works. Its self-test passes all 709 checks, and the tools, menus and saving were tried with simulated mouse and keyboard input on a virtual X display |
-| The Windows `.exe` | Its self-test passes the same 709 checks, and painting, menus, saving, the clipboard, resizing, theme changes and a `.dll` plugin were tried in Wine. **Not tried on a real PC yet** |
+| The Windows `.exe` | Its self-test passes the same 709 checks, and painting, menus, saving, the clipboard, resizing, display scaling, theme changes, a `.dll` plugin, and installing, updating and uninstalling were tried in Wine. **Not tried on a real PC yet** |
 | Build with Rattle | **Not confirmed yet.** Bootstrapping its compiler takes hours |
 | The Linux build in WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
 | paint.net `.dll` plugins | Two sample plugins run. [No ready-made one from the forum has been tried](docs/PLUGINS.md#what-was-tested) |
 
 - Rattle is a research preview, and its authors say not to rely on it for security. A Rattle build of Paint-Craft is `--unproved`: nothing about it is verified.
-- On Windows, the app leaves display scaling to the system, so it can look soft at 125% or more.
 - It doesn't read paint.net's own `.pdn` files, or `.psd`, WebP and GIF.
 - Text is edited only until you click elsewhere, as in paint.net. There is no pen pressure.
 
@@ -120,6 +121,7 @@ The brush takes the accent, and its shaft is white in dark mode and black in lig
 | [`src`](src) | The app. `main.rs` starts it, `app.rs` has its state and tools, and `view.rs` draws it. `x11.rs` and `win32.rs` are its windows |
 | [`plugin-host`](plugin-host) | The .NET process that runs paint.net effects |
 | [`plugins/examples`](plugins/examples) | A filter, a LUT, brushes and palettes to try |
+| [`installer`](installer) | The Windows installer |
 | [`scripts`](scripts) | Building, starting, and the Start menu shortcut |
 | [`assets`](assets), [`docs`](docs) | The logo and font, and the guides |
 

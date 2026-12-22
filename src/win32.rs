@@ -6,7 +6,7 @@
 use crate::raster::{Canvas, Rect};
 use crate::window::{self, Event};
 use std::ffi::c_void;
-use std::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicU32, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -74,6 +74,40 @@ struct IconInfo {
     color: Handle,
 }
 #[repr(C)]
+struct Monitor {
+    size: u32,
+    all: Area,
+    work: Area,
+    flags: u32,
+}
+/// `OPENFILENAMEW`
+#[repr(C)]
+struct Choice {
+    size: u32,
+    owner: Handle,
+    module: Handle,
+    filter: *const u16,
+    custom: *mut u16,
+    custom_size: u32,
+    filter_at: u32,
+    file: *mut u16,
+    file_size: u32,
+    title: *mut u16,
+    title_size: u32,
+    dir: *const u16,
+    caption: *const u16,
+    flags: u32,
+    name_at: u16,
+    ext_at: u16,
+    ext: *const u16,
+    data: isize,
+    hook: Handle,
+    template: *const u16,
+    more: Handle,
+    rest: u32,
+    flags_ex: u32,
+}
+#[repr(C)]
 struct Header {
     size: u32,
     w: i32,
@@ -92,11 +126,8 @@ extern "system" {
     fn TranslateMessage(m: *const Message) -> i32;
     fn DispatchMessageW(m: *const Message) -> isize;
     fn ShowWindow(w: Handle, how: i32) -> i32;
-    fn AdjustWindowRectEx(r: *mut Area, style: u32, menu: i32, ex: u32) -> i32;
     fn GetClientRect(w: Handle, r: *mut Area) -> i32;
-    fn SystemParametersInfoW(a: u32, b: u32, p: *mut Area, f: u32) -> i32;
-    fn GetDC(w: Handle) -> Handle;
-    fn ReleaseDC(w: Handle, dc: Handle) -> i32;
+    fn RedrawWindow(w: Handle, r: *const Area, part: Handle, f: u32) -> i32;
     fn BeginPaint(w: Handle, p: *mut Painting) -> Handle;
     fn EndPaint(w: Handle, p: *const Painting) -> i32;
     fn SetWindowTextW(w: Handle, t: *const u16) -> i32;
@@ -118,6 +149,26 @@ extern "system" {
     fn GetClipboardData(f: u32) -> Handle;
     fn IsClipboardFormatAvailable(f: u32) -> i32;
     fn GetClipboardSequenceNumber() -> u32;
+    fn GetDpiForWindow(w: Handle) -> u32;
+    fn AdjustWindowRectExForDpi(r: *mut Area, style: u32, menu: i32, ex: u32, dpi: u32) -> i32;
+    fn SetWindowPos(w: Handle, after: Handle, x: i32, y: i32, cx: i32, cy: i32, f: u32) -> i32;
+    fn MonitorFromWindow(w: Handle, f: u32) -> Handle;
+    fn GetMonitorInfoW(m: Handle, i: *mut Monitor) -> i32;
+}
+#[link(name = "shell32")]
+extern "system" {
+    fn DragAcceptFiles(w: Handle, on: i32);
+    fn DragQueryFileW(d: Handle, k: u32, name: *mut u16, n: u32) -> u32;
+    fn DragFinish(d: Handle);
+}
+#[link(name = "ole32")]
+extern "system" {
+    fn CoInitializeEx(p: Handle, how: u32) -> i32;
+}
+#[link(name = "comdlg32")]
+extern "system" {
+    fn GetOpenFileNameW(o: *mut Choice) -> i32;
+    fn GetSaveFileNameW(o: *mut Choice) -> i32;
 }
 #[link(name = "gdi32")]
 extern "system" {
@@ -130,6 +181,7 @@ extern "system" {
     fn GetModuleHandleW(n: *const u16) -> Handle;
     fn AttachConsole(p: u32) -> i32;
     fn GetLogicalDrives() -> u32;
+    fn GetConsoleWindow() -> Handle;
     fn GlobalAlloc(f: u32, n: usize) -> Handle;
     fn GlobalLock(h: Handle) -> *mut u8;
     fn GlobalUnlock(h: Handle) -> i32;
@@ -151,6 +203,10 @@ const SMALLEST: (i32, i32) = (900, 600);
 static EVENTS: Mutex<Option<Sender<Event>>> = Mutex::new(None);
 /// What the window shows, for when Windows asks to have it drawn again.
 static SHOWN: Mutex<Option<Canvas>> = Mutex::new(None);
+static DROPPED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+static WINDOW: AtomicUsize = AtomicUsize::new(0);
+/// The scale that the user asked for, in percent, or 0 to follow the screen's.
+static FORCED: AtomicU32 = AtomicU32::new(0);
 static BUTTONS: AtomicI32 = AtomicI32::new(0);
 static WHEEL: AtomicI32 = AtomicI32::new(0);
 /// The clipboard's number after our own last copy.
@@ -169,7 +225,7 @@ fn tell(e: Event) {
 }
 
 unsafe fn blit(dc: Handle, c: &Canvas, r: Rect) {
-    let r = r.intersect(&c.bounds());
+    let r = r.intersect(&Rect::new(0, 0, c.w, c.h));
     if r.w <= 0 || r.h <= 0 {
         return;
     }
@@ -177,6 +233,39 @@ unsafe fn blit(dc: Handle, c: &Canvas, r: Rect) {
     let head = Header { size: 40, w: c.w, h: -r.h, planes: 1, bits: 32, rest: [0; 6] };
     let from = c.px[(r.y * c.w) as usize..].as_ptr();
     StretchDIBits(dc, r.x, r.y, r.w, r.h, r.x, 0, r.w, r.h, from, &head, 0, 0x00cc_0020);
+}
+
+/// The space beside the taskbar on the window's screen.
+unsafe fn work_area(w: Handle) -> Area {
+    let mut m = Monitor { size: std::mem::size_of::<Monitor>() as u32, all: Area::default(), work: Area { left: 0, top: 0, right: 1280, bottom: 720 }, flags: 0 };
+    GetMonitorInfoW(MonitorFromWindow(w, 2), &mut m);
+    m.work
+}
+
+/// How many pixels a unit has: what Windows' display settings say, but no more than fits the smallest
+/// window on the screen.
+unsafe fn scale_for(w: Handle) -> f32 {
+    let forced = FORCED.load(Ordering::Relaxed);
+    if forced != 0 {
+        return forced as f32 / 100.0;
+    }
+    let dpi = GetDpiForWindow(w).max(96);
+    let work = work_area(w);
+    let mut bar = Area::default();
+    AdjustWindowRectExForDpi(&mut bar, STYLE, 0, 0, dpi);
+    let (ww, wh) = (work.right - work.left - (bar.right - bar.left), work.bottom - work.top - (bar.bottom - bar.top));
+    let fits = (ww as f32 / SMALLEST.0 as f32).min(wh as f32 / SMALLEST.1 as f32);
+    // In quarters, as Windows itself offers.
+    let fits = (fits * 4.0).floor() / 4.0;
+    (dpi as f32 / 96.0).min(fits).max(1.0)
+}
+
+/// The outer size of a window whose inside has `w` by `h` units.
+unsafe fn outer(win: Handle, w: i32, h: i32) -> (i32, i32) {
+    let s = scale_for(win);
+    let mut r = Area { left: 0, top: 0, right: (w as f32 * s) as i32, bottom: (h as f32 * s) as i32 };
+    AdjustWindowRectExForDpi(&mut r, STYLE, 0, 0, GetDpiForWindow(win).max(96));
+    (r.right - r.left, r.bottom - r.top)
 }
 
 fn down(key: i32) -> bool {
@@ -245,9 +334,37 @@ unsafe extern "system" fn call(w: Handle, m: u32, a: usize, b: isize) -> isize {
         0x0014 => 1,
         // The smallest size
         0x0024 => {
-            let mut r = Area { left: 0, top: 0, right: SMALLEST.0, bottom: SMALLEST.1 };
-            AdjustWindowRectEx(&mut r, STYLE, 0, 0);
-            *(b as *mut Point).add(3) = Point { x: r.right - r.left, y: r.bottom - r.top };
+            let (x, y) = outer(w, SMALLEST.0, SMALLEST.1);
+            *(b as *mut Point).add(3) = Point { x, y };
+            0
+        }
+        // Another scale, with the place that Windows suggests for the window
+        0x02e0 => {
+            tell(Event::Scale(scale_for(w)));
+            let r = &*(b as *const Area);
+            SetWindowPos(w, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, 0x14);
+            0
+        }
+        // A setting or the accent changed
+        0x001a | 0x0320 => {
+            tell(Event::Look);
+            DefWindowProcW(w, m, a, b)
+        }
+        // Dropped files
+        0x0233 => {
+            let d = a as Handle;
+            let mut all = Vec::new();
+            for k in 0..DragQueryFileW(d, u32::MAX, std::ptr::null_mut(), 0) {
+                let n = DragQueryFileW(d, k, std::ptr::null_mut(), 0);
+                let mut name = vec![0u16; n as usize + 1];
+                DragQueryFileW(d, k, name.as_mut_ptr(), n + 1);
+                all.push(String::from_utf16_lossy(&name[..n as usize]));
+            }
+            DragFinish(d);
+            if let Ok(mut l) = DROPPED.lock() {
+                l.append(&mut all);
+            }
+            tell(Event::Dropped);
             0
         }
         // Key down
@@ -329,10 +446,15 @@ pub struct Window {
     window: Handle,
     events: Receiver<Event>,
     icon: Handle,
+    /// The size that it opened with, in pixels.
+    pub size: (i32, i32),
+    pub scale: f32,
 }
 
 impl Window {
-    pub fn open(title: &str, w: i32, h: i32) -> Result<Window, String> {
+    /// `w` and `h` are in units. `scale` is how many pixels each has, if it isn't up to the screen.
+    pub fn open(title: &str, w: i32, h: i32, scale: Option<f32>) -> Result<Window, String> {
+        FORCED.store(scale.map_or(0, |s| (s * 100.0) as u32), Ordering::Relaxed);
         let (tx, events) = channel();
         if let Ok(mut s) = EVENTS.lock() {
             *s = Some(tx);
@@ -357,15 +479,17 @@ impl Window {
                 small: icon,
             };
             RegisterClassExW(&c);
-            let mut r = Area { left: 0, top: 0, right: w, bottom: h };
-            AdjustWindowRectEx(&mut r, STYLE, 0, 0);
-            // It opens in the middle, and no larger than the space beside the taskbar.
-            let mut all = Area { left: 0, top: 0, right: 1280, bottom: 720 };
-            SystemParametersInfoW(0x30, 0, &mut all, 0);
-            let (aw, ah) = (all.right - all.left, all.bottom - all.top);
-            let (w, h) = ((r.right - r.left).min(aw), (r.bottom - r.top).min(ah));
             let null = std::ptr::null_mut();
-            let win = CreateWindowExW(0, name.as_ptr(), title.as_ptr(), STYLE, all.left + (aw - w) / 2, all.top + (ah - h) / 2, w, h, null, null, module, null);
+            let win = CreateWindowExW(0, name.as_ptr(), title.as_ptr(), STYLE, i32::MIN, 0, 1000, 700, null, null, module, null);
+            if !win.is_null() {
+                // Only now is it known which screen it's on. It opens in the middle, and no larger than that.
+                let all = work_area(win);
+                let (aw, ah) = (all.right - all.left, all.bottom - all.top);
+                let (w, h) = outer(win, w, h);
+                let (w, h) = (w.min(aw), h.min(ah));
+                SetWindowPos(win, null, all.left + (aw - w) / 2, all.top + (ah - h) / 2, w, h, 0x14);
+                DragAcceptFiles(win, 1);
+            }
             let _ = ready.send(win as usize);
             if win.is_null() {
                 return;
@@ -383,8 +507,8 @@ impl Window {
         // The real size may be smaller than what was asked for.
         let mut r = Area::default();
         unsafe { GetClientRect(window, &mut r) };
-        tell(Event::Resize(r.right, r.bottom));
-        Ok(Window { window, events, icon: std::ptr::null_mut() })
+        WINDOW.store(window as usize, Ordering::Relaxed);
+        Ok(Window { window, events, icon: std::ptr::null_mut(), size: (r.right, r.bottom), scale: unsafe { scale_for(window) } })
     }
 
     pub fn title(&mut self, text: &str) -> Result<(), String> {
@@ -439,7 +563,7 @@ impl Window {
 
     /// Shows a part of a frame.
     pub fn present(&mut self, c: &Canvas, area: Rect) -> Result<(), String> {
-        let mut area = area.intersect(&c.bounds());
+        let mut area = area.intersect(&Rect::new(0, 0, c.w, c.h));
         if let Ok(mut s) = SHOWN.lock() {
             match &mut *s {
                 Some(o) if o.w == c.w && o.h == c.h => {
@@ -452,14 +576,17 @@ impl Window {
                     let mut o = Canvas::new(c.w, c.h, 0);
                     o.px.copy_from_slice(&c.px);
                     *other = Some(o);
-                    area = c.bounds();
+                    area = Rect::new(0, 0, c.w, c.h);
                 }
             }
         }
         unsafe {
-            let dc = GetDC(self.window);
-            blit(dc, c, area);
-            ReleaseDC(self.window, dc);
+            // The window's own thread draws, and this waits for it. What another thread draws could stay
+            // in a buffer until that thread draws again.
+            if !area.is_empty() {
+                let r = Area { left: area.x, top: area.y, right: area.right(), bottom: area.bottom() };
+                RedrawWindow(self.window, &r, std::ptr::null_mut(), 0x121);
+            }
             // It is shown only once there is something to see.
             static OPEN: AtomicI32 = AtomicI32::new(0);
             if OPEN.swap(1, Ordering::Relaxed) == 0 {
@@ -477,7 +604,7 @@ pub fn use_console() {
 
 pub fn message(text: &str) {
     // A terminal has seen the text already.
-    if std::env::args().count() > 1 {
+    if unsafe { GetConsoleWindow() } != std::ptr::null_mut() {
         return;
     }
     unsafe { MessageBoxW(std::ptr::null_mut(), wide(text).as_ptr(), wide("Paint-Craft").as_ptr(), 0x10) };
@@ -537,4 +664,62 @@ pub fn clipboard() -> Option<Vec<u8>> {
         CloseClipboard();
         out.filter(|d| d.len() >= 40)
     }
+}
+
+pub fn dropped() -> Vec<String> {
+    match DROPPED.lock() {
+        Ok(mut l) => std::mem::take(&mut *l),
+        Err(_) => Vec::new(),
+    }
+}
+
+/// Windows' own dialog to open or save. It returns no names if the user cancels.
+pub fn choose_files(saving: bool, dir: &str, name: &str) -> Vec<String> {
+    // Pairs of a name and its patterns. `\0` parts them all, and two of them end the list.
+    let kinds = [("PNG", "png"), ("JPEG", "jpg"), ("BMP", "bmp"), ("OpenRaster, with layers", "ora")];
+    let mut filter = String::new();
+    if !saving {
+        filter.push_str("Pictures\0*.png;*.jpg;*.jpeg;*.bmp;*.ora\0");
+    }
+    for (n, e) in kinds {
+        let patterns = if e == "jpg" { String::from("*.jpg;*.jpeg") } else { format!("*.{}", e) };
+        filter.push_str(&format!("{} ({})\0{}\0", n, patterns, patterns));
+    }
+    let ext = crate::plugins::extension(name).replace("jpeg", "jpg");
+    let at = kinds.iter().position(|k| k.1 == ext).unwrap_or(0);
+    let filter = wide(&filter);
+    let default = wide(kinds[at].1);
+    let dir = wide(&dir.replace('/', "\\"));
+    let mut file = wide(name);
+    file.resize(32768, 0);
+    let mut o: Choice = unsafe { std::mem::zeroed() };
+    o.size = std::mem::size_of::<Choice>() as u32;
+    o.owner = WINDOW.load(Ordering::Relaxed) as Handle;
+    o.filter = filter.as_ptr();
+    o.filter_at = at as u32 + 1;
+    o.file = file.as_mut_ptr();
+    o.file_size = file.len() as u32;
+    o.dir = dir.as_ptr();
+    o.ext = default.as_ptr();
+    // Explorer's style, sizable, and no change of the current folder. A folder has to exist.
+    o.flags = 0x0088_080c | if saving { 0x2 } else { 0x1200 };
+    let done = unsafe {
+        CoInitializeEx(std::ptr::null_mut(), 2);
+        if saving { GetSaveFileNameW(&mut o) } else { GetOpenFileNameW(&mut o) }
+    };
+    if done == 0 {
+        return Vec::new();
+    }
+    // One full path, or a folder and then the names in it.
+    let all: Vec<String> = file.split(|c| *c == 0).take_while(|p| !p.is_empty()).map(|p| String::from_utf16_lossy(p)).collect();
+    if all.len() < 2 { all } else { all[1..].iter().map(|n| format!("{}/{}", all[0], n)).collect() }
+}
+
+/// Without a terminal, a crash would just make the window vanish.
+pub fn report_crashes() {
+    let usual = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |e| {
+        usual(e);
+        message(&format!("Paint-Craft has to close because of an error in it. Pictures that you haven't saved are lost.\n\n{}", e));
+    }));
 }
