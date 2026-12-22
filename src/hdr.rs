@@ -142,6 +142,32 @@ pub struct Source {
     pub shown: std::rc::Rc<Vec<u32>>,
 }
 
+impl Source {
+    /// The same for a picture whose pixels moved: `from` tells where each comes from, which may be outside.
+    pub fn moved(&self, w: i32, h: i32, from: impl Fn(i32, i32) -> (i32, i32)) -> Source {
+        let l = &self.light;
+        let n = (w * h) as usize;
+        let (mut px, mut alpha, mut shown) = (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+        for y in 0..h {
+            for x in 0..w {
+                let (sx, sy) = from(x, y);
+                if sx >= 0 && sy >= 0 && sx < l.w && sy < l.h {
+                    let i = (sy * l.w + sx) as usize;
+                    px.push(l.px[i]);
+                    alpha.push(l.alpha.as_ref().map_or(255, |a| a[i]));
+                    shown.push(self.shown[i]);
+                } else {
+                    px.push([0.0; 3]);
+                    alpha.push(0);
+                    shown.push(0);
+                }
+            }
+        }
+        let alpha = if alpha.iter().all(|a| *a == 255) { None } else { Some(alpha) };
+        Source { light: std::rc::Rc::new(Light { w, h, px, alpha, peak: l.peak }), tone: self.tone, shown: std::rc::Rc::new(shown) }
+    }
+}
+
 /// The light of a flat sRGB picture.
 pub fn light(px: &[u32], w: i32, h: i32, from: Option<&Source>) -> Vec<[f32; 3]> {
     let from = from.filter(|s| s.light.w == w && s.light.h == h);

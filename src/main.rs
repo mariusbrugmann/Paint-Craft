@@ -209,7 +209,10 @@ fn main() {
     system::start();
     if let Err(e) = run() {
         eprintln!("paintcraft: {}", e);
-        system::complain(&e);
+        // A script that converts or checks something mustn't wait for someone to close a box.
+        if !std::env::args().any(|a| ["--convert", "--self-test", "--apply", "--bench"].contains(&a.as_str())) {
+            system::complain(&e);
+        }
         std::process::exit(1);
     }
 }

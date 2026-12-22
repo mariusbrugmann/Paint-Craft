@@ -19,6 +19,7 @@ dotnet publish plugin-host/PaintCraft.PluginHost.csproj -c Release -r win-x64 --
   -o "$out/Paint-Craft/plugin-host" --property:BaseIntermediateOutputPath="$PWD/build/obj/win/" --property:DebugType=none --verbosity quiet
 cp "$out/Paint-Craft.exe" "$out/Paint-Craft/"
 cp NOTICE "$out/Paint-Craft/NOTICE.txt"
+cp THIRD-PARTY.txt "$out/Paint-Craft/"
 cp src/fonts/LICENSE.txt "$out/Paint-Craft/Open Sans license.txt"
 # .NET's license asks for these beside it.
 net=$(ls -d ~/.nuget/packages/microsoft.netcore.app.runtime.win-x64/* | tail -1)

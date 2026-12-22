@@ -35,16 +35,21 @@
 
 ## What it does
 
-- **Layers** with opacity and paint.net's 14 blend modes, and a full history that you can click through.
+- **Layers** with opacity and 30 blend modes, and a full history that you can click through.
 - **20 tools:** brush, pencil, eraser, clone stamp, fill, gradient, text, lines and shapes, four kinds of selection, move, and more.
-- **Brushes your way:** 14 ready-made ones, from ink and chalk to spray paint, and 8 tips. Size goes from 1 to 1000 px, and you can set hardness, opacity, flow, spacing, angle, scatter, paper grain, smoothing and more.
-- **16 shapes** with square, rounded or cut corners, dashed and dotted outlines, rotation, and lines with arrowheads.
-- **32 adjustments and effects** with live previews, from levels and hue to blurs, oil painting and drop shadows.
-- **Files:** opens and saves PNG, JPEG and BMP, and keeps layers in OpenRaster (`.ora`), which GIMP and Krita also open.
+- **Brushes your way:** 18 ready-made ones, from ink and chalk to watercolour, and 8 tips. Size goes from 1 to 1000 px, and you can set hardness, opacity, flow, spacing, angle, scatter, paper grain, smoothing and more.
+- **Pen pressure** changes the size, the opacity or both. Without a pen, the speed of the mouse can stand in for it.
+- **32 shapes** with square, rounded or cut-off corners, dashed and dotted outlines, and rotation. After you draw one, it keeps its handles: move it, size it, turn it, recolour it, or pick another shape, until you press Enter.
+- **Curved lines:** drag the points of a line to bend it, and `Ctrl`+click to add more. Arrowheads follow the curve.
+- **114 adjustments and effects** with live previews, from curves, colour balance and shadows to bokeh, stained glass, kaleidoscopes and fractals.
+- **26 file formats,** among them Photoshop and paint.net files, WebP, AVIF, JPEG XL, HEIC, TIFF and OpenEXR. [The list](#file-formats) says which it saves.
+- **Colour profiles:** pictures keep their ICC profile, look right on an sRGB screen, and can be converted between sRGB, Display P3, Adobe RGB, ProPhoto RGB, BT.2020, DCI-P3 and any profile in a file.
+- **HDR:** opens and saves HDR pictures with their full range of light, and lets you set how it's mapped to the screen. [How that works](#hdr).
+- **36 languages.** It speaks Windows' language, or the one you pick under **View > Language**.
 - **Plugins:** Filter Factory filters, `.cube` LUTs, Photoshop curves and brushes, GIMP brushes, five kinds of palette, and [many classic paint.net effects](docs/PLUGINS.md#paintnet-effects).
 - **Windows' colours:** the mode and accent always come from Windows, and change with it while the app runs. There is nothing to set.
 - **At home on Windows:** sharp at any display scaling, with Windows' own file dialogs, and you can drop pictures on it.
-- **Nothing to install with it:** one program with no libraries. It draws every pixel of its window itself.
+- **Nothing to install with it:** everything is in one program. It draws every pixel of its window itself.
 
 ## Start
 
@@ -52,9 +57,9 @@
 
 | | |
 |---|---|
-| `Paint-Craft-0.3.0-setup.exe` | The installer. It adds the app to the Start menu and to **Open with**, and needs no administrator |
-| `Paint-Craft-0.3.0-windows-x64.zip` | The same without installing: extract it and start the app |
-| `Paint-Craft.exe` | Only the app, in one small file. It can't run `.dll` plugins |
+| `Paint-Craft-0.4.0-setup.exe` | The installer. It adds the app to the Start menu and to **Open with**, and needs no administrator |
+| `Paint-Craft-0.4.0-windows-x64.zip` | The same without installing: extract it and start the app |
+| `Paint-Craft.exe` | Only the app, in one file of 14 MB. It can't run `.dll` plugins |
 
 None of them is signed, so Windows may say that it protected your PC. **More info > Run anyway** starts it.
 
@@ -72,7 +77,7 @@ The [setup guide](docs/SETUP.md) has more, and how to build it on Windows.
 
 ## Compared with paint.net
 
-paint.net is the older and more complete editor, and Paint-Craft is young. This compares Paint-Craft 0.3 with paint.net 5.2.1, by paint.net's own documentation in December 2026.
+paint.net has had twenty years of use and polish, and Paint-Craft is young: it has more on its lists, and far less proof behind it. This compares Paint-Craft 0.4 with paint.net 5.2.1, by paint.net's own documentation in December 2026.
 
 ### Features
 
@@ -82,22 +87,23 @@ paint.net is the older and more complete editor, and Paint-Craft is young. This 
 | Source code | In this repository | [Closed](https://en.wikipedia.org/wiki/Paint.NET) |
 | Runs on | 64-bit Windows 10 and 11, and Linux | [Windows 10 21H2 and later, and Windows 11](https://paint.net/doc/latest/SystemRequirements.html). [Linux and Mac through Wine, as an experiment](https://blog.paint.net/2026/11/10/paint-net-5-2-is-now-available/) |
 | Graphics card | Not needed | [Needs Direct3D 11](https://paint.net/doc/latest/SystemRequirements.html) |
-| Layers | Yes, with 14 blend modes | [Yes, with 14 blend modes](https://paint.net/doc/latest/BlendModes.html) |
+| Layers | Yes, with 30 blend modes | [Yes, with 14 blend modes](https://paint.net/doc/latest/BlendModes.html) |
 | Brush settings | Size, hardness, opacity, flow, spacing, angle, roundness, scatter, variation, paper grain and smoothing | [Size, hardness and spacing](https://paint.net/doc/latest/Paintbrush.html) |
-| Brush tips | 8 shapes, 14 ready-made brushes, and Photoshop and GIMP brush files | Round. Plugins add more |
-| Pen pressure | No | [Yes](https://paint.net/doc/latest/Paintbrush.html) |
-| Shapes | 16 | [29](https://paint.net/doc/latest/ShapeTools.html) |
-| Corners of shapes | Square, rounded or cut, on every shape with corners | [Rounded rectangle, with a corner size](https://paint.net/doc/latest/ShapeTools.html) |
-| Changing a shape after drawing it | No, only undo | [Yes, until you finish it](https://paint.net/doc/latest/ShapeTools.html) |
-| Curved lines | No | [Yes](https://paint.net/doc/latest/LineCurveTool.html) |
-| Adjustments and effects | 32, on the processor | A larger set, [on the graphics card](https://blog.paint.net/2024/11/) |
-| Opens and saves | PNG, JPEG, BMP and OpenRaster | [PDN, PNG, JPEG, JPEG XL, BMP, GIF, TIFF, WebP, AVIF, HEIC, TGA, DDS and more](https://paint.net/doc/latest/FileMenu.html) |
-| Colour profiles and HDR | No | [Yes](https://blog.paint.net/2024/11/) |
+| Brush tips | 8 shapes, 18 ready-made brushes, and Photoshop and GIMP brush files | Round. Plugins add more |
+| Pen pressure | Size, opacity or both, on Windows. Not tried with a real pen yet | [Yes](https://paint.net/doc/latest/Paintbrush.html) |
+| Shapes | 32 | [29](https://paint.net/doc/latest/ShapeTools.html) |
+| Corners of shapes | Square, rounded or cut off, on every shape with corners | [Rounded rectangle, with a corner size](https://paint.net/doc/latest/ShapeTools.html) |
+| Changing a shape after drawing it | Yes, until you finish it | [Yes, until you finish it](https://paint.net/doc/latest/ShapeTools.html) |
+| Curved lines | Yes, with as many points as you like | [Yes](https://paint.net/doc/latest/LineCurveTool.html) |
+| Adjustments and effects | 114, on the processor. 17 of them distort and 10 blur | [On the graphics card](https://blog.paint.net/2024/11/). [9 distort](https://paint.net/doc/latest/EffectsDistortMenu.html) and [10 blur](https://paint.net/doc/latest/EffectsBlursMenu.html). We haven't counted them all |
+| Files | [26 formats](#file-formats), and it saves 20 of them. It opens `.pdn` but can't save it | [PDN, PNG, JPEG, JPEG XL, BMP, GIF, TIFF, WebP, AVIF, HEIC, TGA, DDS and more](https://paint.net/doc/latest/FileMenu.html) |
+| Colour profiles | Keeps, assigns and converts them. Shows sRGB, not your monitor's own profile | [Yes](https://blog.paint.net/2024/11/), your monitor's too |
+| HDR | Opens and saves it. Painting is in 8 bits, and an HDR screen shows it as a normal picture | [Yes](https://blog.paint.net/2024/11/) |
 | Plugins | [Some classic paint.net effects](docs/PLUGINS.md#paintnet-effects), `.cube` LUTs, Photoshop curves, Filter Factory filters | A very large collection made for it |
 | Dark and light mode | Follows Windows | [Follows Windows, or your choice](https://blog.getpaint.net/2017/12/11/coming-in-4-0-20-dark-theme/) |
-| Languages | English | [More than 30](https://paint.net/download.html) |
+| Languages | 36. Effect names and long messages are partly in English | [More than 30](https://paint.net/download.html) |
 
-**In short:** choose paint.net for file formats, pen pressure, HDR and its plugins. Choose Paint-Craft for detailed brushes without plugins, for Linux, or for a PC with a weak graphics card.
+**In short:** choose Paint-Craft for detailed brushes, more shapes, effects and file formats without plugins, for Linux, or for a PC with a weak graphics card. Choose paint.net for a well-proven editor, for its plugins, and for work on an HDR or calibrated screen.
 
 ### Speed
 
@@ -125,6 +131,29 @@ powershell -ExecutionPolicy Bypass -File scripts\compare.ps1
 
 The script is new and hasn't run on a real PC yet. `target/release/paintcraft --bench` measures the strokes and effects of Paint-Craft alone.
 
+## File formats
+
+| | Opens | Saves |
+|---|---|---|
+| PNG (also animated), JPEG, WebP, GIF, TIFF, BMP, TGA, ICO, QOI, PPM, Farbfeld | Yes | Yes |
+| AVIF, JPEG XL, DDS | Yes | Yes |
+| OpenRaster (`.ora`), Photoshop (`.psd`) | Yes, with layers | Yes, with layers |
+| Radiance (`.hdr`), OpenEXR (`.exr`), float maps (`.pfm`) | Yes, in HDR | Yes, in HDR |
+| JPEG XR (`.jxr`) | On Windows | On Windows. Not tested |
+| paint.net (`.pdn`) | Yes, with layers | No |
+| HEIC | On Windows, with Microsoft's HEIF and HEVC extensions. Not tested | No |
+| SVG, JPEG 2000, PCX, Krita (`.kra`) | Yes, as one layer | No |
+
+Animated GIF, PNG and WebP files open with a layer for each frame. GIF and PNG can be saved like that too.
+
+In Photoshop files, text, effects and adjustments open as pixels or are left out. Four of our blend modes don't exist there, and become the nearest that does.
+
+### HDR
+
+An HDR picture keeps its full light beside its layers, and the layers show it mapped to a normal screen. **Image > HDR tone mapping** sets the exposure and how much detail the brightest parts keep.
+
+When you save it as `.exr`, `.hdr`, `.pfm`, or as an HDR `.png` or `.jxl`, every pixel you didn't change gets its full light back. Pixels that you painted or changed with an effect have the range of a normal picture. Turning, flipping and cropping keep the light. Resizing doesn't: the picture is a normal one from then on, unless you undo it.
+
 ## Shortcuts
 
 | | | | |
@@ -138,17 +167,20 @@ The script is new and hasn't run on a real PC yet. `target/release/paintcraft --
 
 ## Status
 
-This is version 0.3. Here is what has been tested, and what hasn't:
+This is version 0.4. Here is what has been tested, and what hasn't:
 
 | | |
 |---|---|
-| The Linux build | Its self-test passes all 1,390 checks, and the tools, menus and saving were tried with simulated mouse and keyboard input on a virtual X display |
-| The Windows `.exe` | Its self-test passes the same checks. Drawing, following Windows' colours, and updating from 0.2 were tried in Wine. The clipboard, file dialogs, display scaling, `.dll` plugins and uninstalling were tried there in version 0.2. **Not tried on a real PC yet** |
+| The Linux build | Its self-test passes all 22,960 checks. The new tools, menus and dialogs were tried with simulated mouse and keyboard input on a virtual X display |
+| The Windows `.exe` | It installs, passes the same checks, and draws in Wine. The clipboard, file dialogs, display scaling and uninstalling were last tried there in version 0.2. **Not tried on a real PC yet** |
+| Pen pressure | The brush was tested with made-up pressure. **No real pen has been tried.** The Linux build doesn't read pens |
+| File formats | Compared with ImageMagick where that knows them, and with five real `.pdn` files. About 6,000 damaged files didn't crash it |
+| Languages | The translations were written by an AI. **No native speaker has checked them,** so corrections are welcome: they're in [`src/lang`](src/lang) |
 | The Linux build in WSL | **Not tried on a real PC.** Following Windows' colours was tested with stand-ins for its registry |
 | paint.net `.dll` plugins | Two sample plugins run. [No ready-made one from the forum has been tried](docs/PLUGINS.md#what-was-tested) |
 
-- It doesn't read paint.net's own `.pdn` files, or `.psd`, WebP and GIF.
-- Text is edited only until you click elsewhere, as in paint.net. There is no pen pressure.
+- Text is edited only until you click elsewhere, as in paint.net.
+- Arabic, Hebrew, Hindi and Thai aren't among the languages, as the app can't yet shape their letters.
 
 ## Logo
 
@@ -160,13 +192,13 @@ The brush takes the accent, and its shaft is white in dark mode and black in lig
 
 | | |
 |---|---|
-| [`src`](src) | The app. `main.rs` starts it, `app.rs` has its state and tools, and `view.rs` draws it. `brush.rs` and `shapes.rs` are what those tools do, and `panels.rs` has their options. `x11.rs` and `win32.rs` are its windows |
+| [`src`](src) | The app. `main.rs` starts it, `app.rs` has its state and tools, and `view.rs` draws it. `brush.rs`, `shapes.rs` and `live.rs` are what those tools do, and `panels.rs` has their options. `formats.rs` leads to the file formats, `color.rs` and `hdr.rs` to profiles and light, and `lang` has the languages. `x11.rs` and `win32.rs` are its windows |
 | [`plugin-host`](plugin-host) | The .NET process that runs paint.net effects |
 | [`plugins/examples`](plugins/examples) | A filter, a LUT, brushes and palettes to try |
 | [`installer`](installer) | The Windows installer |
 | [`scripts`](scripts) | Building, starting, the Start menu shortcut, and timing against paint.net |
 | [`assets`](assets), [`docs`](docs) | The logo, and the guides |
 
-After a change, `target/release/paintcraft --self-test` checks the file formats, painting, history, effects and plugins.
+After a change, `target/release/paintcraft --self-test` checks the file formats, painting, history, effects, languages and plugins. After one to `Cargo.lock`, `scripts/licenses.py` updates [THIRD-PARTY.txt](THIRD-PARTY.txt), the licences of the libraries.
 
 Paint-Craft isn't connected with paint.net or Microsoft. See [NOTICE](NOTICE).

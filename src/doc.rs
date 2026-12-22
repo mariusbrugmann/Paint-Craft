@@ -479,6 +479,7 @@ impl Doc {
             }
             l.px = Rc::new(out);
         }
+        self.hdr = self.hdr.as_ref().filter(|s| s.light.w == ow && s.light.h == oh).map(|s| Rc::new(s.moved(w, h, f)));
         self.resized(w, h);
     }
     fn resized(&mut self, w: i32, h: i32) {
@@ -513,6 +514,8 @@ impl Doc {
         for l in self.layers.iter_mut() {
             l.px = Rc::new(crate::image::resize(&l.px, ow, oh, w, h, smooth));
         }
+        // No pixel is what it was, so none has its full light any more.
+        self.hdr = None;
         self.resized(w, h);
     }
 

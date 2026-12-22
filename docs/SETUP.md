@@ -2,13 +2,13 @@
 
 ## Windows
 
-1. Open [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and download `Paint-Craft-0.3.0-setup.exe`.
+1. Open [Releases](https://github.com/mariusbrugmann/Paint-Craft/releases/latest) and download `Paint-Craft-0.4.0-setup.exe`.
 2. Start it. It isn't signed, so Windows may say that it protected your PC: choose **More info**, then **Run anyway**. `SHA256SUMS.txt` in the release has the files' checksums.
 3. Choose what you want, and it's in the Start menu. **Support for .dll plugins** is for paint.net effects, and takes most of the space.
 
 It needs 64-bit Windows 10 or 11, and installs for you only, without an administrator. To update, run a newer installer over it. To remove it, use **Settings > Apps**. Your brushes and plugins stay in `%APPDATA%\Paint-Craft` until you delete that folder.
 
-`Paint-Craft-0.3.0-setup.exe /S` installs without asking anything.
+`Paint-Craft-0.4.0-setup.exe /S` installs without asking anything.
 
 The rest of this guide builds Paint-Craft yourself.
 
@@ -130,6 +130,22 @@ The app follows Windows: **Settings > Personalization > Colors**, both the mode 
 
 The app has no colour settings of its own. In the `.exe`, buttons and sliders have the same shade of the accent that Windows' own have.
 
+## Language
+
+The app speaks Windows' language if it's one of its 36, or else English. **View > Language** picks another.
+
+On Linux, Chinese, Japanese and Korean need a font that has them:
+
+```bash
+sudo apt install -y fonts-wqy-microhei fonts-ipafont-gothic fonts-nanum
+```
+
+To correct a translation, change its file in [`src/lang`](../src/lang). Each line matches the same line of `en.txt`, with a bar between texts. `--self-test languages` checks it.
+
+## Pen
+
+A pen works with the `.exe` through Windows' own pen support, without a driver setting. Under **Dynamics** in the brush panel, **Pen pressure changes** picks what it does. The pen's other end erases.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -137,6 +153,7 @@ The app has no colour settings of its own. In the `.exe`, buttons and sliders ha
 | "DISPLAY isn't set", or no window in WSL | Run `wsl --update` and then `wsl --shutdown` in PowerShell, and open Ubuntu again |
 | The colours don't follow Windows in WSL | Start it with `scripts/paintcraft`. In Ubuntu, `reg.exe /?` has to print help. If not, WSL's interop is off in `/etc/wsl.conf` |
 | Small text on a high-resolution screen, in the Linux build | Start it with `--scale 150`, or another percentage from 100 to 400. The `.exe` follows Windows' setting by itself |
+| A HEIC file doesn't open | Install **HEIF Image Extensions** and **HEVC Video Extensions** from the Microsoft Store |
 | A `.dll` plugin isn't in the menu | **Plugins > About plugins** says why. See [PLUGINS.md](PLUGINS.md) |
 
 The Linux build's files:

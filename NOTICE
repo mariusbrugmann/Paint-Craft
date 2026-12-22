@@ -4,5 +4,7 @@ The interface font in src/fonts is Open Sans, cut down to the characters that th
 Copyright 2010-2011 Google Corporation. Licensed under the Apache License, Version 2.0: see
 src/fonts/LICENSE.txt.
 
+The libraries that it's compiled with, and their licenses, are in THIRD-PARTY.txt.
+
 Paint-Craft isn't made, endorsed or supported by the makers of paint.net, or by Microsoft,
 Adobe or the GIMP project. Their names say only what it works with. It contains none of their code.

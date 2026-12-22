@@ -573,6 +573,23 @@ fn light(t: &mut Tests) {
     d.retone(crate::hdr::Tone { exposure: -2.0, highlights: 20.0 });
     d.refresh();
     t.check(d.layers[0].px[0] == 0xffff0000 && d.layers[0].px[20] != old[20] && same(&d, "exr", 1) < 0.001, "another tone mapping keeps the light");
+    // Light goes along with pixels that move.
+    d.rotate(true);
+    d.flip(true);
+    d.rotate(true);
+    d.flip(true);
+    d.refresh();
+    t.check(d.w == 64 && same(&d, "exr", 1) < 0.001, "turning an HDR picture keeps the light");
+    d.canvas_size(80, 20, 0xff808080);
+    d.retone(crate::hdr::Tone { exposure: 0.0, highlights: 50.0 });
+    d.canvas_size(64, 8, 0);
+    d.refresh();
+    t.check(same(&d, "exr", 1) < 0.001, "so does another canvas");
+    d.resize(32, 4, true);
+    t.check(d.hdr.is_none(), "resizing ends the full range");
+    d.step_back();
+    d.refresh();
+    t.check(d.hdr.is_some() && same(&d, "exr", 1) < 0.001, "and undo brings it back");
 }
 
 /// Drives the whole app, but for a window.
