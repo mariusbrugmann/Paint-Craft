@@ -16,6 +16,7 @@
   <a href="https://github.com/mariusbrugmann/Paint-Craft/releases/latest"><b>Download for Windows</b></a> ·
   <a href="docs/SETUP.md"><b>Setup guide</b></a> ·
   <a href="docs/PLUGINS.md"><b>Plugins</b></a> ·
+  <a href="#compared-with-paintnet"><b>Compared with paint.net</b></a> ·
   <a href="#status"><b>Status</b></a>
 </p>
 
@@ -69,20 +70,60 @@ scripts/build.sh && scripts/paintcraft
 
 The [setup guide](docs/SETUP.md) has more, and how to build it on Windows.
 
-## Speed
+## Compared with paint.net
 
-A stroke redraws only what it touched, and only the parts of the window that changed are sent to the screen. `target/release/paintcraft --bench` measures it on your machine, on a 3840 × 2160 picture with three layers:
+paint.net is the older and more complete editor, and Paint-Craft is young. This compares Paint-Craft 0.3 with paint.net 5.2.1, by paint.net's own documentation in December 2026.
 
-| | |
-|---|---|
-| One step of a 12 px brush stroke | 1.1 ms |
-| One step of a 200 px brush stroke | 4.2 ms |
-| Redrawing the whole window | 11 ms |
-| Undoing a stroke | 41 ms |
-| Hue and saturation, 8.3 megapixels | 62 ms |
-| Gaussian blur of 20 px, 8.3 megapixels | 462 ms |
+### Features
 
-These are from a four-core cloud machine with a virtual screen. A frame at 60 Hz lasts 16.7 ms.
+| | Paint-Craft | paint.net |
+|---|---|---|
+| Price | Free | [Free from its site, paid in the Microsoft Store](https://paint.net/download.html) |
+| Source code | In this repository | [Closed](https://en.wikipedia.org/wiki/Paint.NET) |
+| Runs on | 64-bit Windows 10 and 11, and Linux | [Windows 10 21H2 and later, and Windows 11](https://paint.net/doc/latest/SystemRequirements.html). [Linux and Mac through Wine, as an experiment](https://blog.paint.net/2026/11/10/paint-net-5-2-is-now-available/) |
+| Graphics card | Not needed | [Needs Direct3D 11](https://paint.net/doc/latest/SystemRequirements.html) |
+| Layers | Yes, with 14 blend modes | [Yes, with 14 blend modes](https://paint.net/doc/latest/BlendModes.html) |
+| Brush settings | Size, hardness, opacity, flow, spacing, angle, roundness, scatter, variation, paper grain and smoothing | [Size, hardness and spacing](https://paint.net/doc/latest/Paintbrush.html) |
+| Brush tips | 8 shapes, 14 ready-made brushes, and Photoshop and GIMP brush files | Round. Plugins add more |
+| Pen pressure | No | [Yes](https://paint.net/doc/latest/Paintbrush.html) |
+| Shapes | 16 | [29](https://paint.net/doc/latest/ShapeTools.html) |
+| Corners of shapes | Square, rounded or cut, on every shape with corners | [Rounded rectangle, with a corner size](https://paint.net/doc/latest/ShapeTools.html) |
+| Changing a shape after drawing it | No, only undo | [Yes, until you finish it](https://paint.net/doc/latest/ShapeTools.html) |
+| Curved lines | No | [Yes](https://paint.net/doc/latest/LineCurveTool.html) |
+| Adjustments and effects | 32, on the processor | A larger set, [on the graphics card](https://blog.paint.net/2024/11/) |
+| Opens and saves | PNG, JPEG, BMP and OpenRaster | [PDN, PNG, JPEG, JPEG XL, BMP, GIF, TIFF, WebP, AVIF, HEIC, TGA, DDS and more](https://paint.net/doc/latest/FileMenu.html) |
+| Colour profiles and HDR | No | [Yes](https://blog.paint.net/2024/11/) |
+| Plugins | [Some classic paint.net effects](docs/PLUGINS.md#paintnet-effects), `.cube` LUTs, Photoshop curves, Filter Factory filters | A very large collection made for it |
+| Dark and light mode | Follows Windows | [Follows Windows, or your choice](https://blog.getpaint.net/2017/12/11/coming-in-4-0-20-dark-theme/) |
+| Languages | English | [More than 30](https://paint.net/download.html) |
+
+**In short:** choose paint.net for file formats, pen pressure, HDR and its plugins. Choose Paint-Craft for detailed brushes without plugins, for Linux, or for a PC with a weak graphics card.
+
+### Speed
+
+**The two haven't been timed side by side yet,** so nobody can say from this page which is faster. These are Paint-Craft's own times, on a 3840 × 2160 picture with three layers:
+
+| | Paint-Craft | paint.net |
+|---|---|---|
+| Starting, with no picture | 50 to 90 ms | Not measured |
+| Starting with a 24-megapixel PNG | 1.0 to 1.8 s | Not measured |
+| Memory with that PNG open | 202 MB | Not measured |
+| One step of a 12 px brush stroke | 1.1 ms | Not measured |
+| One step of a 200 px brush stroke | 4.2 ms | Not measured |
+| Redrawing the whole window | 11 ms | Not measured |
+| Undoing a stroke | 41 ms | Not measured |
+| Hue and saturation, 8.3 megapixels | 62 ms | Not measured |
+| Gaussian blur of 20 px, 8.3 megapixels | 462 ms | Not measured |
+
+They are from the Linux build on a four-core cloud machine with a virtual screen. A frame at 60 Hz lasts 16.7 ms. paint.net couldn't run there, since it needs Windows and a graphics card. It runs its effects on that card, so it may well be faster at blurs and other heavy effects.
+
+To compare them on your own PC, install both, close both, and run this in PowerShell in a copy of this repository. It opens the same picture in each, in turns, and shows the time, memory and processor use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\compare.ps1
+```
+
+The script is new and hasn't run on a real PC yet. `target/release/paintcraft --bench` measures the strokes and effects of Paint-Craft alone.
 
 ## Shortcuts
 
@@ -123,7 +164,7 @@ The brush takes the accent, and its shaft is white in dark mode and black in lig
 | [`plugin-host`](plugin-host) | The .NET process that runs paint.net effects |
 | [`plugins/examples`](plugins/examples) | A filter, a LUT, brushes and palettes to try |
 | [`installer`](installer) | The Windows installer |
-| [`scripts`](scripts) | Building, starting, and the Start menu shortcut |
+| [`scripts`](scripts) | Building, starting, the Start menu shortcut, and timing against paint.net |
 | [`assets`](assets), [`docs`](docs) | The logo, and the guides |
 
 After a change, `target/release/paintcraft --self-test` checks the file formats, painting, history, effects and plugins.
