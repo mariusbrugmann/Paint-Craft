@@ -3,7 +3,7 @@
 # host for paint.net plugins if there are any.
 set -u
 here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
-app=${PAINTCRAFT_BIN:-$here/build/paintcraft}
+app=${PAINTCRAFT_BIN:-$here/target/release/paintcraft}
 host=${PAINTCRAFT_HOST:-$here/build/plugin-host/PaintCraft.PluginHost.dll}
 config=${PAINTCRAFT_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/paintcraft}
 export PAINTCRAFT_HOME=$config

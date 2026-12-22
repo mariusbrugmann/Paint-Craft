@@ -2,7 +2,7 @@
 
 use crate::effects::{each, from_hsv, Input};
 use crate::image::{be16, be32};
-use crate::paint::Tip;
+use crate::brush::Tip;
 use crate::raster::{alpha, argb, blue, green, red};
 use std::rc::Rc;
 

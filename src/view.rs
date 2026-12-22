@@ -4,7 +4,9 @@ use crate::app::{param_kind, App, Cmd, Drag, Files, Item, Menu, Overlay, Preview
 use crate::doc::BLENDS;
 use crate::effects::{from_hsv, to_hsv};
 use crate::raster::{alpha, argb, blue, green, mix, over_opaque, red, with_alpha, Canvas, Paint, Path, Rect};
-use crate::theme::{luminance, parse_hex, WINDOWS_ACCENTS};
+use crate::brush::PRESETS;
+use crate::panels::{self, is_brush, is_shape};
+use crate::theme::parse_hex;
 use crate::ui::BODY;
 
 const GAP: i32 = 8;
@@ -46,8 +48,10 @@ pub fn canvas(app: &mut App, clip: Rect) {
         Some(s) => Some(&s.mask[..]),
         None => None,
     };
-    let n = if z < 1.0 { ((1.0 / z).ceil() as i32).min(4) } else { 1 };
-    let step = 1.0 / z / n as f32;
+    // Zoomed out, a pixel of the screen is the mean of several samples spread evenly over it.
+    let n = if z < 1.0 { ((1.0 / z).ceil() as i32 + 1).min(4) } else { 1 };
+    let sample = |v: i32, u: i32, o: f32, max: i32| (((v as f32 + (u as f32 + 0.5) / n as f32 - o) / z) as i32).max(0).min(max - 1) as usize;
+    let across: Vec<usize> = if n > 1 { (r.x..r.right()).flat_map(|x| (0..n).map(move |u| (x, u))).map(|(x, u)| sample(x, u, ox, dw)).collect() } else { Vec::new() };
     let phase = app.ants;
     let grid = z >= 12.0;
     let w = app.ui.c.w as usize;
@@ -62,6 +66,12 @@ pub fn canvas(app: &mut App, clip: Rect) {
             return;
         }
         let line = dy as usize * dw as usize;
+        let mut down = [0usize; 4];
+        if n > 1 {
+            for v in 0..n {
+                down[v as usize] = sample(y, v, oy, dh) * dw as usize;
+            }
+        }
         for (k, out) in row.iter_mut().enumerate() {
             let dx = xs[k + 1];
             if dx < 0 {
@@ -73,9 +83,9 @@ pub fn canvas(app: &mut App, clip: Rect) {
             if n > 1 {
                 let mut s = [0u32; 4];
                 for v in 0..n {
-                    let sy = ((dy as f32 + v as f32 * step) as i32).min(dh - 1) as usize * dw as usize;
-                    for u in 0..n {
-                        let p = px[sy + ((dx as f32 + u as f32 * step) as i32).min(dw - 1) as usize];
+                    let sy = down[v as usize];
+                    for sx in &across[k * n as usize..(k + 1) * n as usize] {
+                        let p = px[sy + sx];
                         let a = alpha(p);
                         s[0] += a;
                         s[1] += red(p) * a;
@@ -108,7 +118,8 @@ pub fn canvas(app: &mut App, clip: Rect) {
 
 fn ring_size(app: &App) -> f32 {
     match app.tool {
-        Tool::Brush | Tool::Eraser | Tool::Clone => app.size * app.docs[app.at].zoom / 2.0,
+        Tool::Brush | Tool::Eraser | Tool::Clone => app.brush.size * app.docs[app.at].zoom / 2.0,
+        Tool::Pencil if app.pencil > 1.0 => app.pencil * app.docs[app.at].zoom / 2.0,
         _ => 0.0,
     }
 }
@@ -122,12 +133,19 @@ fn ring(app: &mut App) {
         return;
     }
     let (fx, fy) = app.ui.fine;
-    let i = r.ceil() as i32 + 3;
+    // A square's corners are further out.
+    let i = (r * 1.42).ceil() as i32 + 3;
     app.ring = Rect::new(x - i, y - i, i * 2 + 1, i * 2 + 1).intersect(&app.view);
     app.ui.c.set_clip(app.view);
     for (r, c) in [(r + 0.6, 0xa0000000u32), (r - 0.4, 0xd0ffffff)] {
-        let mut p = Path::new();
-        p.ellipse(fx, fy, r, r);
+        let b = if app.tool == Tool::Pencil { crate::brush::PRESETS[3].1 } else { app.brush };
+        let p = if app.tip.is_some() && app.tool != Tool::Pencil {
+            let mut p = Path::new();
+            p.ellipse(fx, fy, r, r);
+            p
+        } else {
+            b.outline(r * 2.0, b.angle).transform(1.0, fx, fy)
+        };
         app.ui.c.fill_path(&p.stroke(1.0, true), Paint::Solid(c));
     }
     app.ui.c.unclip();
@@ -213,8 +231,8 @@ fn hint(app: &App) -> &'static str {
         Tool::Clone => "Ctrl+click sets the source, then paint.",
         Tool::Picker => "Click for the primary color, right-click for the secondary.",
         Tool::Text => "Click and type. Esc or a click elsewhere finishes.",
-        Tool::Line => "Drag to draw. Shift turns in steps.",
-        Tool::Rectangle | Tool::Rounded | Tool::Ellipse | Tool::Triangle => "Drag to draw. Shift keeps the sides equal.",
+        Tool::Line => "Drag to draw. Shift turns in steps, and Ctrl draws both ways from the middle.",
+        Tool::Rectangle | Tool::Ellipse | Tool::Triangle | Tool::Shape => "Drag to draw. Shift keeps the sides equal, and Ctrl draws from the middle.",
         Tool::Gradient => "Drag from the primary color to the secondary.",
         Tool::Fill => "Click to fill. Right-click uses the secondary color.",
         _ => "Left button paints the primary color, right button the secondary.",
@@ -255,8 +273,20 @@ pub fn draw(app: &mut App) {
     let side = w - SIDE - GAP;
     let top = 92;
     let bottom = h - 32;
-    let tabs = Rect::new(TOOLBOX + GAP * 2, top, side - TOOLBOX - GAP * 3, 36);
+    let docked = app.dock && (is_brush(app.tool) || is_shape(app.tool));
+    let dock = if docked { panels::WIDTH + GAP } else { 0 };
+    let tabs = Rect::new(TOOLBOX + GAP * 2, top, side - TOOLBOX - GAP * 3 - dock, 36);
+    let view = app.view;
     app.view = Rect::new(tabs.x, top + 40, tabs.w, bottom - top - 40);
+    // The picture stays where it is on the screen when the panel comes or goes.
+    if docked != app.docked {
+        app.docked = docked;
+        if app.docs[app.at].fitted {
+            for d in app.docs.iter_mut() {
+                d.pan.0 += (view.x * 2 + view.w - app.view.x * 2 - app.view.w) as f32 / 2.0;
+            }
+        }
+    }
     if !app.docs[app.at].fitted {
         app.fit();
     }
@@ -274,6 +304,9 @@ pub fn draw(app: &mut App) {
     options(app, Rect::new(GAP, 44, w - GAP * 2, 40));
     toolbox(app, Rect::new(GAP, top, TOOLBOX, bottom - top));
     tab_strip(app, tabs);
+    if docked && app.dock && (is_brush(app.tool) || is_shape(app.tool)) {
+        panels::panel(app, Rect::new(side - dock, top, panels::WIDTH, bottom - top));
+    }
     // The card grows with the palette, up to the 96 colours that paint.net's palettes hold.
     let shown = if app.palette == 0 || app.palette > app.plugins.palettes.len() { PALETTE.len() } else { app.plugins.palettes[app.palette - 1].colors.len() };
     let rows = ((shown as i32 + 15) / 16).max(2).min(6);
@@ -334,37 +367,62 @@ fn top_bar(app: &mut App) {
     app.ui.live = live;
     let (undo, redo) = (!app.docs[app.at].undo.is_empty(), !app.docs[app.at].redo.is_empty());
     let b = |k: i32| Rect::new(w - GAP - 34 * k, 6, 32, 32);
-    if app.ui.icon_button(b(1), "settings", false, true, "Settings") {
-        app.run_command(Cmd::Settings);
-    }
-    if app.ui.icon_button(b(2), if t.dark { "sun" } else { "moon" }, false, true, if t.dark { "Light mode" } else { "Dark mode" }) {
-        app.run_command(Cmd::Theme(Some(!t.dark)));
-    }
-    if app.ui.icon_button(b(4), "redo", false, redo, "Redo (Ctrl+Y)") {
+    if app.ui.icon_button(b(1), "redo", false, redo, "Redo (Ctrl+Y)") {
         app.run_command(Cmd::Redo);
     }
-    if app.ui.icon_button(b(5), "undo", false, undo, "Undo (Ctrl+Z)") {
+    if app.ui.icon_button(b(2), "undo", false, undo, "Undo (Ctrl+Z)") {
         app.run_command(Cmd::Undo);
     }
-    if app.ui.icon_button(b(7), "save", false, true, "Save (Ctrl+S)") {
+    if app.ui.icon_button(b(4), "save", false, true, "Save (Ctrl+S)") {
         app.run_command(Cmd::Save);
     }
-    if app.ui.icon_button(b(8), "open", false, true, "Open (Ctrl+O)") {
+    if app.ui.icon_button(b(5), "open", false, true, "Open (Ctrl+O)") {
         app.run_command(Cmd::Open);
     }
-    if app.ui.icon_button(b(9), "new", false, true, "New (Ctrl+N)") {
+    if app.ui.icon_button(b(6), "new", false, true, "New (Ctrl+N)") {
         app.run_command(Cmd::New);
     }
 }
 
 /// A slider with its name and number on one line.
+/// The size of the brush, the pencil or a shape's line: a slider, a number, and a list of common sizes.
+fn size_control(app: &mut App, x: i32, y: i32, name: &str) -> i32 {
+    let dim = app.ui.t.dim;
+    let max = app.max_size();
+    let v = app.size().map_or(1.0, |s| *s);
+    let w = app.ui.width(name, BODY);
+    app.ui.label(name, Rect::new(x, y, w + 2, 40), BODY, dim);
+    let mut n = panels::size_slider(app, "size", Rect::new(x + w + 4, y + 6, 120, 28), v, max);
+    let f = Rect::new(x + w + 128, y + 7, 50, 26);
+    if let Some(s) = app.ui.field("size#", f, &format!("{}", n.round() as i32)) {
+        if let Ok(q) = s.trim().parse::<f32>() {
+            if q.is_finite() {
+                n = q.max(1.0).min(max);
+            }
+        }
+    }
+    if n != v {
+        if let Some(s) = app.size() {
+            *s = n;
+        }
+        app.ui.again = true;
+    }
+    let b = Rect::new(f.right() + 2, y + 7, 24, 26);
+    if app.ui.icon_button(b, "chevron", false, true, "Common sizes") {
+        let all = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 64, 80, 100, 150, 200, 300, 400, 500, 750, 1000];
+        let v = all.iter().filter(|n| **n as f32 <= max).map(|n| choice(&format!("{} px", n), Cmd::Size(*n))).collect();
+        app.popup(v, f.x, f.bottom() + 6, None);
+    }
+    b.right() + 14
+}
+
 fn inline(app: &mut App, x: i32, y: i32, id: &str, name: &str, v: f32, min: f32, max: f32, unit: &str) -> (f32, i32) {
     let t = app.ui.t;
     let w = app.ui.width(name, BODY);
     app.ui.label(name, Rect::new(x, y, w + 2, 40), BODY, t.dim);
-    let n = app.ui.slider(id, Rect::new(x + w + 4, y + 6, 140, 28), v, min, max);
+    let n = app.ui.slider(id, Rect::new(x + w + 4, y + 6, 110, 28), v, min, max);
     let n = if n != v { n.round() } else { n };
-    let f = Rect::new(x + w + 148, y + 7, 52, 26);
+    let f = Rect::new(x + w + 118, y + 7, 52, 26);
     let mut out = n;
     if let Some(s) = app.ui.field(&format!("{}#", id), f, &format!("{}{}", n.round() as i32, unit)) {
         if let Ok(q) = s.trim().trim_end_matches('%').parse::<f32>() {
@@ -373,7 +431,7 @@ fn inline(app: &mut App, x: i32, y: i32, id: &str, name: &str, v: f32, min: f32,
             }
         }
     }
-    (out, x + w + 218)
+    (out, x + w + 184)
 }
 
 fn options(app: &mut App, r: Rect) {
@@ -394,38 +452,65 @@ fn options(app: &mut App, r: Rect) {
     x = app.ui.bold(name, x + 28, y + 25, BODY, t.text) + 18;
     app.ui.c.fill_rect(Rect::new(x, y + 9, 1, 22), t.line);
     x += 16;
-    let shape = matches!(tool, Tool::Line | Tool::Rectangle | Tool::Rounded | Tool::Ellipse | Tool::Triangle);
-    if matches!(tool, Tool::Brush | Tool::Eraser | Tool::Clone) || shape {
-        let v = inline(app, x, y, "size", if shape { "Width" } else { "Size" }, app.size, 1.0, 300.0, "");
-        app.size = v.0;
-        x = v.1;
+    let shape = is_shape(tool);
+    if is_brush(tool) || shape || tool == Tool::Pencil {
+        x = size_control(app, x, y, if shape { "Width" } else { "Size" });
     }
-    if matches!(tool, Tool::Brush | Tool::Eraser | Tool::Clone) {
-        if app.tip.is_none() {
-            let v = inline(app, x, y, "hardness", "Hardness", app.hardness, 0.0, 100.0, "%");
-            app.hardness = v.0;
-            x = v.1;
+    if is_brush(tool) || shape {
+        let b = Rect::new(r.right() - 36, y + 4, 32, 32);
+        if app.ui.icon_button(b, "settings", app.dock, true, if app.dock { "Hide the options panel (F5)" } else { "More options (F5)" }) {
+            app.run_command(Cmd::Panel);
         }
+    }
+    let end = r.right() - 44;
+    if is_brush(tool) {
         let name = match app.tip {
             Some(k) if k < app.plugins.tips.len() => app.plugins.tips[k].name.clone(),
-            _ => String::from("Round brush"),
+            _ => PRESETS.iter().find(|p| crate::brush::Brush { size: app.brush.size, ..p.1 } == app.brush).map_or("Custom brush", |p| p.0).to_string(),
         };
-        let b = Rect::new(x, y + 5, 170, 30);
+        let b = Rect::new(x, y + 5, 160, 30);
         if app.ui.dropdown(b, &name) {
-            let mut v = vec![choice("Round brush", Cmd::Tip(None))];
+            let mut v: Vec<Item> = PRESETS.iter().enumerate().map(|(k, p)| choice(p.0, Cmd::Preset(k))).collect();
+            if !app.plugins.tips.is_empty() {
+                v.push(choice("", Cmd::None));
+            }
             for (k, p) in app.plugins.tips.iter().enumerate() {
-                v.push(choice(&p.name, Cmd::Tip(Some(k))));
+                v.push(choice(&p.name, Cmd::Tip(k)));
             }
             app.popup(v, b.x, b.bottom() + 3, None);
+        }
+        x += 176;
+        if app.tip.is_none() && x + 240 < end {
+            let v = inline(app, x, y, "hardness", "Hardness", app.brush.hardness, 0.0, 100.0, "%");
+            app.brush.hardness = v.0;
+            x = v.1;
+        }
+        if x + 230 < end {
+            let v = inline(app, x, y, "opacity", "Opacity", app.brush.opacity, 1.0, 100.0, "%");
+            app.brush.opacity = v.0;
+            x = v.1;
+        }
+        if x + 210 < end {
+            app.brush.flow = inline(app, x, y, "flow", "Flow", app.brush.flow, 1.0, 100.0, "%").0;
+        }
+    }
+    if tool == Tool::Line {
+        app.shape.heads = app.ui.segments(x, y + 5, &["No arrow", "End", "Start", "Both"], app.shape.heads);
+    } else if shape {
+        app.shape.fill = app.ui.segments(x, y + 5, &["Outline", "Filled", "Both"], app.shape.fill);
+        x += 214;
+        if crate::shapes::Shape::has_corners(app.kind()) && x + 220 < end {
+            app.shape.corners = app.ui.segments(x, y + 5, &["Square", "Rounded", "Cut"], app.shape.corners);
+            x += 216;
+            if app.shape.corners != crate::shapes::SQUARE && x + 260 < end {
+                app.shape.radius = inline(app, x, y, "radius", "Corner size", app.shape.radius, 1.0, 200.0, "").0;
+            }
         }
     }
     if matches!(tool, Tool::Fill | Tool::Wand) {
         let v = inline(app, x, y, "tolerance", "Tolerance", app.tolerance, 0.0, 100.0, "%");
         app.tolerance = v.0;
         app.joined = app.ui.toggle(v.1, y + 5, "Only joined pixels", app.joined);
-    }
-    if shape && tool != Tool::Line {
-        app.filled = app.ui.segments(x, y + 5, &["Outline", "Filled", "Both"], app.filled);
     }
     if tool == Tool::Gradient {
         app.gradient = app.ui.segments(x, y + 5, &["Linear", "Radial", "Diamond", "Conical"], app.gradient);
@@ -1022,13 +1107,12 @@ fn dialog(app: &mut App) {
         Overlay::Resize(s) => size_dialog(app, s, true),
         Overlay::CanvasSize(s) => size_dialog(app, s, false),
         Overlay::Files(f) => files_dialog(app, f),
-        Overlay::Settings => settings_dialog(app),
         Overlay::About => {
             let r = window(app, 460, 330, "");
             let t = app.ui.t;
             crate::logo::draw(&mut app.ui.c, (r.x + 170) as f32, (r.y + 26) as f32, 120.0, t.accent, t.dark);
-            app.ui.center("Paint-Craft 0.2", Rect::new(r.x, r.y + 152, r.w, 40), 20.0, t.text);
-            app.ui.center("A layered image editor, written in Rattle.", Rect::new(r.x, r.y + 192, r.w, 24), BODY, t.dim);
+            app.ui.center(concat!("Paint-Craft ", env!("CARGO_PKG_VERSION")), Rect::new(r.x, r.y + 152, r.w, 40), 20.0, t.text);
+            app.ui.center("A layered image editor, written in Rust.", Rect::new(r.x, r.y + 192, r.w, 24), BODY, t.dim);
             app.ui.center("Not affiliated with paint.net or Microsoft.", Rect::new(r.x, r.y + 216, r.w, 24), 12.0, t.faint);
             if buttons(app, r, "Close", "") == 0 { Some(Overlay::About) } else { None }
         }
@@ -1235,66 +1319,6 @@ fn size_dialog(app: &mut App, mut s: Size, scale: bool) -> Option<Overlay> {
         2 => None,
         _ => Some(if scale { Overlay::Resize(s) } else { Overlay::CanvasSize(s) }),
     }
-}
-
-fn settings_dialog(app: &mut App) -> Option<Overlay> {
-    let r = window(app, 520, 480, "Settings");
-    let t = app.ui.t;
-    let x = r.x + 24;
-    app.ui.label("Mode", Rect::new(x, r.y + 60, 200, 22), 12.0, t.dim);
-    let at = match app.settings.dark {
-        None => 0,
-        Some(false) => 1,
-        Some(true) => 2,
-    };
-    let new = app.ui.segments(x, r.y + 84, &["Follow Windows", "Light", "Dark"], at);
-    let mut changed = new != at;
-    app.settings.dark = match new {
-        0 => None,
-        1 => Some(false),
-        _ => Some(true),
-    };
-    app.ui.label("Accent color", Rect::new(x, r.y + 128, 200, 22), 12.0, t.dim);
-    let follow = app.settings.accent.is_none();
-    let on = app.ui.toggle(x, r.y + 150, "Follow Windows' accent color", follow);
-    if on != follow {
-        app.settings.accent = if on { None } else { Some(t.accent) };
-        changed = true;
-    }
-    for (k, c) in WINDOWS_ACCENTS.iter().enumerate() {
-        let k = k as i32;
-        let b = Rect::new(x + (k % 12) * 40, r.y + 190 + (k / 12) * 40, 34, 34);
-        app.ui.c.round(b, 5.0, *c);
-        if app.ui.over(&b) {
-            app.ui.c.round_border(b.inset(-2), 7.0, t.text);
-        }
-        if app.settings.accent == Some(*c) || (follow && *c == t.accent) {
-            let mark = if luminance(*c) > 150 { 0xff000000 } else { 0xffffffff };
-            app.ui.icons.draw(&mut app.ui.c, "check", b.x + 7, b.y + 7, 20, mark);
-        }
-        if app.ui.clicked(&b) {
-            app.settings.accent = Some(*c);
-            changed = true;
-        }
-    }
-    app.ui.label("Custom", Rect::new(x, r.y + 358, 60, 30), 12.0, t.dim);
-    if let Some(s) = app.ui.field("accent", Rect::new(x + 56, r.y + 358, 110, 30), &format!("{:06X}", t.accent & 0xffffff)) {
-        if let Some(c) = parse_hex(&s) {
-            if c != t.accent {
-                app.settings.accent = Some(c | 0xff00_0000);
-                changed = true;
-            }
-        }
-    }
-    if app.ui.button(Rect::new(r.right() - 24 - 150, r.y + 358, 150, 30), "About Paint-Craft", false) {
-        return Some(Overlay::About);
-    }
-    if changed {
-        app.settings.save();
-        app.retheme();
-        app.ui.again = true;
-    }
-    if buttons(app, r, "Done", "") == 0 { Some(Overlay::Settings) } else { None }
 }
 
 fn files_dialog(app: &mut App, mut f: Files) -> Option<Overlay> {

@@ -1,0 +1,17 @@
+[package]
+name = "paintcraft"
+version = "0.3.0"
+edition = "2021"
+description = "A fast, layered image editor in the spirit of paint.net"
+repository = "https://github.com/mariusbrugmann/Paint-Craft"
+publish = false
+
+# The app itself uses no crates. This one gives the .exe its icon and manifest.
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

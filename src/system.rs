@@ -10,7 +10,7 @@ mod here {
 
     pub fn start() {}
     pub fn complain(_text: &str) {}
-    /// `scripts/paintcraft` starts it, since Rattle's programs can't start another.
+    /// `scripts/paintcraft` starts it.
     pub fn start_host(_plugins: &str) {}
     pub fn connect_host() -> Option<UnixStream> {
         let s = UnixStream::connect(format!("{}/host.sock", crate::theme::config_dir()).as_str()).ok()?;
@@ -25,7 +25,7 @@ mod here {
         format!("{}/paintcraft", base)
     }
     /// `scripts/paintcraft` writes the system's theme to a file instead.
-    pub fn theme() -> Option<(bool, Option<u32>)> {
+    pub fn theme() -> Option<crate::theme::Look> {
         None
     }
     pub fn windows_fonts() -> String {
@@ -171,11 +171,19 @@ mod here {
     pub fn config_dir() -> String {
         format!("{}/Paint-Craft", var("APPDATA", "."))
     }
-    pub fn theme() -> Option<(bool, Option<u32>)> {
-        let light = win32::registry("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "AppsUseLightTheme")?;
-        // Windows stores the accent as AABBGGRR.
-        let accent = win32::registry("Software\\Microsoft\\Windows\\DWM", "AccentColor");
-        Some((light == 0, accent.map(|c| 0xff00_0000 | (c & 0xff) << 16 | c & 0xff00 | c >> 16 & 0xff)))
+    pub fn theme() -> Option<crate::theme::Look> {
+        let light = win32::registry("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "AppsUseLightTheme").unwrap_or(1);
+        let palette = win32::registry_bytes("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent", "AccentPalette");
+        // Eight colours as R, G, B and a spare byte: three lighter shades, the accent, three darker ones, and another.
+        let shade = |k: usize| palette.get(k * 4..k * 4 + 3).map(|c| 0xff00_0000 | (c[0] as u32) << 16 | (c[1] as u32) << 8 | c[2] as u32);
+        // Windows stores this one as AABBGGRR.
+        let accent = win32::registry("Software\\Microsoft\\Windows\\DWM", "AccentColor")
+            .map(|c| 0xff00_0000 | (c & 0xff) << 16 | c & 0xff00 | c >> 16 & 0xff)
+            .or(shade(3))
+            .unwrap_or(crate::theme::LOGO_ACCENTS[0].1);
+        // The same two shades that Windows' own buttons and switches have, unless they are of an older accent.
+        let shades = if shade(3) == Some(accent) { shade(1).zip(shade(4)) } else { None };
+        Some(crate::theme::Look { dark: light == 0, accent, shades })
     }
     pub fn windows_fonts() -> String {
         format!("{}/Fonts", var("SystemRoot", "C:/Windows"))

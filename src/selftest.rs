@@ -4,8 +4,10 @@ use std::path::{Path, PathBuf};
 use crate::doc::{blend, Doc, Layer, BLENDS};
 use crate::effects::{self, Input, EFFECTS};
 use crate::image::{self, Image};
-use crate::paint::{self, Ink, Stroke};
+use crate::brush::{Brush, Ink, Stroke, NIBS, PLAIN, PRESETS};
+use crate::paint;
 use crate::raster::{alpha, argb, blue, green, red, Rect};
+use crate::shapes::{Shape, CUT, INSIDE, KINDS, OUTSIDE, ROUNDED};
 use crate::{deflate, factory, jpeg, ora, resources};
 use std::rc::Rc;
 
@@ -115,7 +117,7 @@ fn documents(t: &mut Tests) {
     d.layers[1].opacity = 100;
     d.save_state("Layer settings");
     let before = d.layers[1].px.clone();
-    let mut s = Stroke::new(&d, 14.0, 80.0, false, Ink::Color(0xffff8800), None, 10.0, 10.0);
+    let mut s = Stroke::new(&d, Brush { size: 14.0, ..PLAIN }, Ink::Color(0xffff8800), None, 10.0, 10.0);
     s.to(&mut d, 10.0, 10.0);
     s.to(&mut d, 100.0, 60.0);
     d.save_pixels("Brush", &before, s.area);
@@ -312,17 +314,125 @@ fn plugins(t: &mut Tests) {
     }
     let mut d = Doc::blank("tip", 60, 60, 0);
     if let Ok(b) = resources::load_abr("b", &abr) {
-        let mut s = Stroke::new(&d, 20.0, 100.0, false, Ink::Color(0xff00ff00), b.into_iter().next(), 30.0, 30.0);
+        let mut s = Stroke::new(&d, Brush { size: 20.0, ..PLAIN }, Ink::Color(0xff00ff00), b.into_iter().next(), 30.0, 30.0);
         s.to(&mut d, 30.0, 30.0);
         s.to(&mut d, 45.0, 30.0);
         t.check(d.layers[0].px.iter().any(|p| alpha(*p) > 100), "a stroke with a plugin brush");
     }
 }
 
+fn brushes(t: &mut Tests) {
+    let line = |b: Brush, w: i32, h: i32| {
+        let mut d = Doc::blank("brush", w, h, 0);
+        let mut s = Stroke::new(&d, b, Ink::Color(0xff000000), None, 40.0, 60.0);
+        s.to(&mut d, 40.0, 60.0);
+        s.to(&mut d, 80.0, 60.0);
+        s.to(&mut d, 160.0, 60.0);
+        s.end(&mut d);
+        let area = s.area;
+        let px = d.layers[0].px.to_vec();
+        // Nothing may change outside the area that a stroke names, or undo would miss it.
+        let kept = (0..w * h).all(|i| area.contains(i % w, i / w) || px[i as usize] == 0);
+        (px, kept)
+    };
+    let at = |px: &[u32], x: i32, y: i32| alpha(px[(y * 200 + x) as usize]);
+    for (name, b) in PRESETS {
+        let (px, kept) = line(b, 200, 120);
+        t.check(px.iter().any(|p| alpha(*p) > 60 || (b.flow < 10.0 && alpha(*p) > 0)), &format!("the brush {} paints", name));
+        t.check(kept, &format!("the brush {} keeps to its area", name));
+        t.check(Brush::from_numbers(&b.numbers()) == Some(b), &format!("the brush {} is kept in a file", name));
+    }
+    for (nib, name) in NIBS.iter().enumerate() {
+        for (hardness, spacing) in [(100.0, 0.0), (30.0, 0.0), (100.0, 40.0)] {
+            let (px, kept) = line(Brush { nib, size: 30.0, hardness, spacing, angle: 20.0, ..PLAIN }, 200, 120);
+            t.check(at(&px, 160, 60) > 200 && kept, &format!("a {} nib with a hardness of {} and spacing of {}", name, hardness, spacing));
+        }
+    }
+    let (px, _) = line(Brush { nib: 1, size: 20.0, ..PLAIN }, 200, 120);
+    t.check(at(&px, 30, 50) == 255 && at(&px, 169, 69) == 255 && at(&px, 29, 50) == 0 && at(&px, 170, 60) == 0, "a square brush has square ends");
+    let (px, _) = line(Brush { size: 20.0, ..PLAIN }, 200, 120);
+    t.check(at(&px, 30, 50) == 0 && at(&px, 100, 50) == 255, "a round brush has round ends");
+    let (px, _) = line(Brush { size: 20.0, opacity: 50.0, ..PLAIN }, 200, 120);
+    t.check(px.iter().all(|p| alpha(*p) <= 128) && at(&px, 100, 60) == 128, "opacity limits a whole stroke");
+    let (px, _) = line(Brush { nib: 2, size: 21.0, angle: 13.0, smooth_edges: false, ..PLAIN }, 200, 120);
+    t.check(px.iter().all(|p| matches!(alpha(*p), 0 | 255)), "a brush without smooth edges");
+    let (px, _) = line(Brush { size: 10.0, spacing: 200.0, ..PLAIN }, 200, 120);
+    t.check(at(&px, 40, 60) == 255 && at(&px, 50, 60) == 0 && at(&px, 60, 60) == 255, "spacing leaves gaps");
+    let (px, _) = line(Brush { size: 10.0, smoothing: 100.0, ..PLAIN }, 200, 120);
+    t.check(at(&px, 160, 60) == 255, "a smoothed stroke ends at the mouse");
+
+    let mut d = Doc::blank("pencil", 40, 40, 0);
+    let mut s = Stroke::pencil(&d, 3.0, Ink::Color(0xff000000), 10.4, 10.6);
+    s.to(&mut d, 10.4, 10.6);
+    s.to(&mut d, 20.0, 10.6);
+    s.end(&mut d);
+    let n = d.layers[0].px.iter().filter(|p| **p == 0xff000000).count();
+    t.check(n % 3 == 0 && n >= 36 && d.layers[0].px.iter().all(|p| *p == 0 || *p == 0xff000000), "a pencil draws whole pixels");
+    t.check(Brush::from_numbers(&[f32::NAN; 16]).is_none() && Brush::from_numbers(&[1.0]).is_none(), "a damaged brush is refused");
+}
+
+fn shapes(t: &mut Tests) {
+    let draw = |s: Shape, kind: usize, line: bool| {
+        let mut d = Doc::blank("shape", 200, 160, 0);
+        let before = d.layers[0].px.clone();
+        let mut p = s.outline(kind, 40.0, 40.0, 120.0, 80.0);
+        if line {
+            p.contours = vec![vec![(40.0, 80.0), (160.0, 80.0)]];
+        }
+        let area = s.draw(&mut d, &before, &p, line, 0xff000000, 0xffff0000);
+        let px = d.layers[0].px.to_vec();
+        let kept = (0..200 * 160).all(|i| area.contains(i % 200, i / 200) || px[i as usize] == 0);
+        (px, kept)
+    };
+    let at = |px: &[u32], x: i32, y: i32| alpha(px[(y * 200 + x) as usize]);
+    let plain = Shape { width: 10.0, ..Shape::new() };
+    for (kind, name) in KINDS.iter().enumerate() {
+        for corners in 0..3 {
+            for fill in 0..3 {
+                for dash in 0..4 {
+                    let (px, kept) = draw(Shape { corners, fill, dash, ..plain }, kind, false);
+                    let n = px.iter().filter(|p| alpha(**p) > 0).count();
+                    t.check(kept && n > 500 && n < 22_000, &format!("{} with corners {}, fill {} and dash {}", name, corners, fill, dash));
+                }
+            }
+        }
+        // Filled, it touches all four sides of its box, and stays in it.
+        let (px, _) = draw(Shape { fill: 1, ..plain }, kind, false);
+        let b = crate::doc::bounds_of(&px.iter().map(|p| alpha(*p) as u8).collect::<Vec<_>>(), 200, 160);
+        t.check((b.x - 40).abs() <= 1 && (b.y - 40).abs() <= 1 && (b.w - 120).abs() <= 2 && (b.h - 80).abs() <= 2, &format!("{} fills its box", name));
+    }
+    let (px, _) = draw(plain, 0, false);
+    t.check(at(&px, 35, 35) == 255 && at(&px, 164, 124) == 255 && at(&px, 34, 35) == 0, "a square rectangle has sharp corners");
+    let (px, _) = draw(Shape { corners: ROUNDED, radius: 20.0, ..plain }, 0, false);
+    t.check(at(&px, 36, 36) == 0 && at(&px, 100, 36) == 255, "a rounded rectangle has round ones");
+    let (px, _) = draw(Shape { corners: CUT, radius: 20.0, ..plain }, 0, false);
+    t.check(at(&px, 38, 38) == 0 && at(&px, 50, 50) == 255, "a cut rectangle has none");
+    let (px, _) = draw(Shape { place: INSIDE, ..plain }, 0, false);
+    t.check(at(&px, 39, 80) == 0 && at(&px, 40, 80) == 255 && at(&px, 49, 80) == 255 && at(&px, 50, 80) == 0, "an outline inside the edge");
+    let (px, _) = draw(Shape { place: OUTSIDE, ..plain }, 0, false);
+    t.check(at(&px, 29, 80) == 0 && at(&px, 30, 80) == 255 && at(&px, 39, 80) == 255 && at(&px, 40, 80) == 0, "an outline outside the edge");
+    let (px, _) = draw(Shape { width: 3.0, ..plain }, 0, false);
+    t.check(px.iter().all(|p| matches!(alpha(*p), 0 | 255)), "an odd outline is sharp");
+    let (px, _) = draw(Shape { fill: 2, opacity: 50.0, ..plain }, 0, false);
+    t.check(px[80 * 200 + 40] == 0x80000000 && px[80 * 200 + 100] == 0x80ff0000, "opacity is of the whole shape");
+    let (px, _) = draw(Shape { smooth_edges: false, ..plain }, 1, false);
+    t.check(px.iter().all(|p| matches!(alpha(*p), 0 | 255)), "a shape without smooth edges");
+    for cap in 0..3 {
+        let (px, kept) = draw(Shape { cap, ..plain }, 0, true);
+        t.check(kept && at(&px, 100, 80) == 255 && (at(&px, 36, 80) == 255) == (cap > 0) && (at(&px, 36, 76) == 255) == (cap == 2), &format!("a line's end {}", cap));
+    }
+    for heads in 1..4 {
+        let (px, kept) = draw(Shape { heads, width: 6.0, ..plain }, 0, true);
+        t.check(kept && (at(&px, 144, 86) == 255) == (heads != 2) && (at(&px, 56, 86) == 255) == (heads != 1), &format!("arrowheads {}", heads));
+    }
+    let s = Shape { sides: 9.0, corners: CUT, dash: 3, ..plain };
+    t.check(Shape::from_numbers(&s.numbers()) == Some(s) && Shape::from_numbers(&[0.0; 3]).is_none(), "a shape is kept in a file");
+}
+
 pub fn run() -> Result<(), String> {
     let mut t = Tests { done: 0, failed: Vec::new() };
-    let parts: [(&str, fn(&mut Tests)); 5] =
-        [("codecs", codecs), ("documents", documents), ("effects", filters), ("formulas", formulas), ("plugins", plugins)];
+    let parts: [(&str, fn(&mut Tests)); 7] =
+        [("codecs", codecs), ("brushes", brushes), ("shapes", shapes), ("documents", documents), ("effects", filters), ("formulas", formulas), ("plugins", plugins)];
     for (name, f) in parts {
         let n = t.done;
         f(&mut t);

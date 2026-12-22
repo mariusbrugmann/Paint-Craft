@@ -1,5 +1,4 @@
 /build/
-/bazel-*
-user.bazelrc
+/target/
 bin/
 obj/

@@ -1,4 +1,4 @@
-//! A native window on Windows. Rattle can't compile to Windows, so only `rustc` builds this file.
+//! A native window on Windows. It calls Windows' own functions directly.
 //!
 //! The window has a thread of its own, which passes events on through a channel. So it stays
 //! responsive while an effect runs, and the app redraws while the window is being resized.
@@ -615,6 +615,13 @@ pub fn registry(key: &str, name: &str) -> Option<u32> {
     let (mut v, mut n) = (0u32, 4u32);
     let r = unsafe { RegGetValueW(0x8000_0001u32 as i32 as isize, wide(key).as_ptr(), wide(name).as_ptr(), 0x10, std::ptr::null_mut(), &mut v as *mut u32 as *mut c_void, &mut n) };
     if r == 0 { Some(v) } else { None }
+}
+
+/// Up to 64 bytes from the current user's registry.
+pub fn registry_bytes(key: &str, name: &str) -> Vec<u8> {
+    let (mut v, mut n) = ([0u8; 64], 64u32);
+    let r = unsafe { RegGetValueW(0x8000_0001u32 as i32 as isize, wide(key).as_ptr(), wide(name).as_ptr(), 8, std::ptr::null_mut(), v.as_mut_ptr() as *mut c_void, &mut n) };
+    if r == 0 { v[..(n as usize).min(64)].to_vec() } else { Vec::new() }
 }
 
 pub fn drives() -> u32 {

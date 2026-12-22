@@ -1,18 +1,8 @@
 #!/usr/bin/env bash
-# Builds build/paintcraft with Rattle, and the plugin host if .NET is here.
-#   RATTLE=/path/to/rattle scripts/build.sh
-#   scripts/build.sh --rustc        Build with rustc instead, to try the app without building Rattle
+# Builds target/release/paintcraft, and the host for .dll plugins if .NET is here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p build
-
-if [ "${1:-}" = --rustc ]; then
-  rustc --edition 2021 -C opt-level=3 -C codegen-units=1 -C panic=abort --crate-name paintcraft -o build/paintcraft src/main.rs
-else
-  : "${RATTLE:?Set RATTLE to the rattle folder of your clone of anthropics/rattle, or pass --rustc. See docs/SETUP.md.}"
-  scripts/rattle-build.sh "$RATTLE"
-fi
-echo "Built build/paintcraft"
+cargo build --release
 
 if command -v dotnet > /dev/null; then
   export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1

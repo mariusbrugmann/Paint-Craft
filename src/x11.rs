@@ -1,4 +1,4 @@
-//! A window, by speaking X11's protocol to its socket. Rattle has no C library to call, so there is
+//! A window, by speaking X11's protocol to its socket. It uses no C library, so there is
 //! no Xlib or GTK here. Under WSL, WSLg is the X server.
 
 use crate::image::{le16, le32};

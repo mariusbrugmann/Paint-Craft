@@ -4,10 +4,13 @@ use crate::doc::{Doc, Layer};
 use crate::effects::{Input, Kind, EFFECTS, GROUPS};
 use crate::font::Font;
 use crate::image::Image;
-use crate::paint::{self, Ink, Stroke};
+use crate::brush::{Brush, Ink, Stroke, MAX_SIZE, PLAIN, PRESETS};
+use crate::paint;
+use crate::panels::is_shape;
 use crate::plugins::Plugins;
 use crate::raster::{Canvas, Path, Rect};
-use crate::theme::Settings;
+use crate::shapes::Shape;
+use crate::theme::Look;
 use crate::ui::{typed, Key, Ui};
 use crate::window::{self, Event, Window};
 use std::rc::Rc;
@@ -15,8 +18,8 @@ use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Tool {
-    Select, SelectEllipse, Lasso, Wand, Move, Zoom, Pan, Brush, Pencil, Eraser, Fill, Gradient, Clone, Picker, Text, Line, Rectangle, Rounded,
-    Ellipse, Triangle,
+    Select, SelectEllipse, Lasso, Wand, Move, Zoom, Pan, Brush, Pencil, Eraser, Fill, Gradient, Clone, Picker, Text, Line, Rectangle, Ellipse,
+    Triangle, Shape,
 }
 
 pub const TOOLS: [(Tool, &str, &str); 20] = [
@@ -37,17 +40,17 @@ pub const TOOLS: [(Tool, &str, &str); 20] = [
     (Tool::Text, "text", "Text (T)"),
     (Tool::Line, "line", "Line (O)"),
     (Tool::Rectangle, "rectangle", "Rectangle (O)"),
-    (Tool::Rounded, "rounded", "Rounded rectangle (O)"),
     (Tool::Ellipse, "ellipse", "Ellipse (O)"),
     (Tool::Triangle, "triangle", "Triangle (O)"),
+    (Tool::Shape, "star", "More shapes (O)"),
 ];
 
 #[derive(Clone, PartialEq)]
 pub enum Cmd {
     None, New, Open, Save, SaveAs, Close, Quit, Undo, Redo, Cut, Copy, Paste, PasteNew, Erase, FillSelection, SelectAll, Deselect,
     InvertSelection, ZoomIn, ZoomOut, Fit, Actual, Crop, Resize, CanvasSize, RotateLeft, RotateRight, FlipAcross, FlipDown, Flatten, AddLayer,
-    CopyLayer, DeleteLayer, Merge, LayerUp, LayerDown, Rename, Settings, Reload, PluginFolder, Theme(Option<bool>), Effect(usize),
-    Plugin(usize), Blend(usize), Tip(Option<usize>), Palette(usize), Font(usize), Param(usize, usize),
+    CopyLayer, DeleteLayer, Merge, LayerUp, LayerDown, Rename, About, Reload, PluginFolder, Panel, Effect(usize),
+    Plugin(usize), Blend(usize), Tip(usize), Preset(usize), Size(u32), Palette(usize), Font(usize), Param(usize, usize),
 }
 
 pub struct Item {
@@ -112,7 +115,6 @@ pub enum Overlay {
     Resize(Size),
     CanvasSize(Size),
     Files(Files),
-    Settings,
     About,
     Message(String, String),
     /// Asks about unsaved work before a picture closes. True if the program is to end after it.
@@ -141,18 +143,26 @@ pub struct TextEdit {
 pub struct App {
     pub ui: Ui,
     pub win: Option<Window>,
-    pub settings: Settings,
+    pub looks: Look,
     pub plugins: Plugins,
     pub docs: Vec<Doc>,
     pub at: usize,
     pub tool: Tool,
     pub primary: u32,
     pub secondary: u32,
-    pub size: f32,
-    pub hardness: f32,
+    pub brush: Brush,
+    /// The pencil's size, which is apart from the brush's.
+    pub pencil: f32,
+    pub shape: Shape,
+    /// Whether the panel with the options of brushes and shapes shows, and which page of it.
+    pub dock: bool,
+    pub page: usize,
+    /// Whether the panel showed when the window was last drawn.
+    pub docked: bool,
+    /// The stroke that the panel shows, and what it was drawn for.
+    pub sample: Option<((Brush, Option<usize>, i32, bool), Vec<u32>)>,
     pub tolerance: f32,
     pub joined: bool,
-    pub filled: usize,
     pub gradient: usize,
     pub tip: Option<usize>,
     pub text_size: f32,
@@ -203,24 +213,55 @@ fn font_files() -> Vec<(String, String)> {
     all
 }
 
+/// The brush, the pencil's size, the shape and whether their panel shows, as the last run left them.
+fn saved_tools() -> (Brush, f32, Shape, bool) {
+    let mut all = (PLAIN, 1.0, Shape::new(), true);
+    let text = std::fs::read_to_string(format!("{}/tools", crate::theme::config_dir())).unwrap_or_default();
+    for line in text.lines() {
+        if let Some((k, v)) = line.split_once('=') {
+            let v: Vec<f32> = v.split(',').filter_map(|n| n.trim().parse().ok()).collect();
+            match k {
+                "brush" => all.0 = Brush::from_numbers(&v).unwrap_or(all.0),
+                "pencil" if v.len() == 1 && v[0] >= 1.0 && v[0] <= 64.0 => all.1 = v[0].round(),
+                "shape" => all.2 = Shape::from_numbers(&v).unwrap_or(all.2),
+                "panel" => all.3 = v != [0.0],
+                _ => {}
+            }
+        }
+    }
+    all
+}
+
 impl App {
-    pub fn new(settings: Settings, w: i32, h: i32, scale: f32) -> App {
-        let ui = Ui::new(w, h, scale, settings.theme());
+    fn save_tools(&self) {
+        let list = |v: &[f32]| v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(",");
+        let text = format!("brush={}\npencil={}\nshape={}\npanel={}\n", list(&self.brush.numbers()), self.pencil, list(&self.shape.numbers()), self.dock as u8);
+        let _ = std::fs::create_dir_all(crate::theme::config_dir());
+        let _ = std::fs::write(format!("{}/tools", crate::theme::config_dir()), text);
+    }
+
+    pub fn new(looks: Look, w: i32, h: i32, scale: f32) -> App {
+        let ui = Ui::new(w, h, scale, looks.theme());
+        let (brush, pencil, shape, dock) = saved_tools();
         App {
             ui,
             win: None,
-            settings,
+            looks,
             plugins: Plugins::load(),
             docs: vec![Doc::blank("Untitled 1", 800, 600, 0xffffffff)],
             at: 0,
             tool: Tool::Brush,
             primary: 0xff000000,
             secondary: 0xffffffff,
-            size: 12.0,
-            hardness: 100.0,
+            brush,
+            pencil,
+            shape,
+            dock,
+            page: 0,
+            docked: false,
+            sample: None,
             tolerance: 32.0,
             joined: true,
-            filled: 0,
             gradient: 0,
             tip: None,
             text_size: 48.0,
@@ -327,7 +368,8 @@ impl App {
         match k {
             0 => vec![
                 item("New\u{2026}", "Ctrl+N", Cmd::New), item("Open\u{2026}", "Ctrl+O", Cmd::Open), gap(), item("Save", "Ctrl+S", Cmd::Save),
-                item("Save as\u{2026}", "Ctrl+Shift+S", Cmd::SaveAs), gap(), item("Close picture", "Ctrl+W", Cmd::Close), item("Exit", "Ctrl+Q", Cmd::Quit),
+                item("Save as\u{2026}", "Ctrl+Shift+S", Cmd::SaveAs), gap(), item("Close picture", "Ctrl+W", Cmd::Close), gap(),
+                item("About Paint-Craft", "", Cmd::About), item("Exit", "Ctrl+Q", Cmd::Quit),
             ],
             1 => vec![
                 on(item("Undo", "Ctrl+Z", Cmd::Undo), !d.undo.is_empty()), on(item("Redo", "Ctrl+Y", Cmd::Redo), !d.redo.is_empty()), gap(),
@@ -338,8 +380,8 @@ impl App {
             ],
             2 => vec![
                 item("Zoom in", "Ctrl++", Cmd::ZoomIn), item("Zoom out", "Ctrl+-", Cmd::ZoomOut), item("Fit to window", "Ctrl+B", Cmd::Fit),
-                item("Actual size", "Ctrl+0", Cmd::Actual), gap(), item("Dark mode", "", Cmd::Theme(Some(true))), item("Light mode", "", Cmd::Theme(Some(false))),
-                item("Follow Windows", "", Cmd::Theme(None)), gap(), item("Settings\u{2026}", "", Cmd::Settings),
+                item("Actual size", "Ctrl+0", Cmd::Actual), gap(),
+                item(if self.dock { "Hide brush and shape options" } else { "Show brush and shape options" }, "F5", Cmd::Panel),
             ],
             3 => vec![
                 on(item("Crop to selection", "Ctrl+Shift+X", Cmd::Crop), selected), item("Resize\u{2026}", "Ctrl+R", Cmd::Resize),
@@ -734,7 +776,8 @@ impl App {
                 self.ui.focus_on("rename", &n);
                 self.overlay = Overlay::Rename(n);
             }
-            Cmd::Settings => self.overlay = Overlay::Settings,
+            Cmd::About => self.overlay = Overlay::About,
+            Cmd::Panel => self.dock = !self.dock,
             Cmd::Reload => {
                 self.plugins = Plugins::load();
                 self.tip = None;
@@ -754,11 +797,6 @@ impl App {
                 }
                 self.overlay = Overlay::Message(String::from("Plugins"), s);
             }
-            Cmd::Theme(d) => {
-                self.settings.dark = d;
-                self.settings.save();
-                self.retheme();
-            }
             Cmd::Effect(k) => {
                 let v = EFFECTS[k].params.iter().map(|p| p.3).collect();
                 self.start_effect(String::from(EFFECTS[k].name), true, k, v);
@@ -776,9 +814,17 @@ impl App {
                 d.touch_all();
             }
             Cmd::Tip(t) => {
-                self.tip = t;
-                if let Some(k) = t {
-                    self.size = self.plugins.tips[k].w.max(self.plugins.tips[k].h).min(200) as f32;
+                self.tip = Some(t);
+                let size = self.plugins.tips[t].w.max(self.plugins.tips[t].h).min(200) as f32;
+                self.brush = Brush { size, ..PLAIN };
+            }
+            Cmd::Preset(k) => {
+                self.tip = None;
+                self.brush = PRESETS[k].1;
+            }
+            Cmd::Size(n) => {
+                if let Some(s) = self.size() {
+                    *s = n as f32;
                 }
             }
             Cmd::Palette(p) => self.palette = p,
@@ -807,7 +853,7 @@ impl App {
     }
 
     pub fn retheme(&mut self) {
-        self.ui.t = self.settings.theme();
+        self.ui.t = self.looks.theme();
         self.wheel_image = None;
         let mut icon = Canvas::new(64, 64, 0);
         crate::logo::draw(&mut icon, 0.0, 0.0, 64.0, self.ui.t.accent, self.ui.t.dark);
@@ -821,7 +867,7 @@ impl App {
 
     fn stroke(&mut self, x: f32, y: f32, right: bool) {
         let color = if right { self.secondary } else { self.primary };
-        let hard = self.tool == Tool::Pencil;
+        let pencil = self.tool == Tool::Pencil;
         let ink = match self.tool {
             Tool::Eraser => Ink::Erase,
             Tool::Clone => match self.source {
@@ -834,13 +880,11 @@ impl App {
             _ => Ink::Color(color),
         };
         let tip = match self.tip {
-            Some(k) if !hard && k < self.plugins.tips.len() => Some(self.plugins.tips[k].clone()),
+            Some(k) if k < self.plugins.tips.len() => Some(self.plugins.tips[k].clone()),
             _ => None,
         };
-        let (size, hardness) = if hard { (1.0, 1.0) } else { (self.size, self.hardness / 100.0) };
-        let (x, y) = if hard { (x.floor() + 0.5, y.floor() + 0.5) } else { (x, y) };
         let d = &mut self.docs[self.at];
-        let mut s = Stroke::new(d, size, hardness, hard, ink, tip, x, y);
+        let mut s = if pencil { Stroke::pencil(d, self.pencil, ink, x, y) } else { Stroke::new(d, self.brush, ink, tip, x, y) };
         s.to(d, x, y);
         self.drag = Drag::Stroke(s);
     }
@@ -959,7 +1003,36 @@ impl App {
         }
     }
 
-    pub fn shape(&self, a: (f32, f32), b: (f32, f32), square: bool) -> Path {
+    /// The size that `[` and `]` change with this tool, if any.
+    pub fn size(&mut self) -> Option<&mut f32> {
+        match self.tool {
+            Tool::Brush | Tool::Eraser | Tool::Clone => Some(&mut self.brush.size),
+            Tool::Pencil => Some(&mut self.pencil),
+            Tool::Text => Some(&mut self.text_size),
+            t if is_shape(t) => Some(&mut self.shape.width),
+            _ => None,
+        }
+    }
+    pub fn max_size(&self) -> f32 {
+        match self.tool {
+            Tool::Pencil => 64.0,
+            Tool::Text | Tool::Line | Tool::Rectangle | Tool::Ellipse | Tool::Triangle | Tool::Shape => 500.0,
+            _ => MAX_SIZE,
+        }
+    }
+
+    /// Which of `shapes::KINDS` the tool draws.
+    pub fn kind(&self) -> usize {
+        match self.tool {
+            Tool::Ellipse => 1,
+            Tool::Triangle => 2,
+            Tool::Shape => self.shape.kind,
+            _ => 0,
+        }
+    }
+
+    /// The outline from one corner to the other. `middle` means that the first is the middle.
+    pub fn outline(&self, a: (f32, f32), b: (f32, f32), square: bool, middle: bool) -> Path {
         let mut b = b;
         let mut p = Path::new();
         if self.tool == Tool::Line {
@@ -970,6 +1043,7 @@ impl App {
                 let l = (dx * dx + dy * dy).sqrt();
                 b = (a.0 + l * n.cos(), a.1 + l * n.sin());
             }
+            let a = if middle { (a.0 * 2.0 - b.0, a.1 * 2.0 - b.1) } else { a };
             p.move_to(a.0, a.1);
             p.line_to(b.0, b.1);
             return p;
@@ -978,13 +1052,23 @@ impl App {
             let l = (b.0 - a.0).abs().max((b.1 - a.1).abs());
             b = (a.0 + if b.0 < a.0 { -l } else { l }, a.1 + if b.1 < a.1 { -l } else { l });
         }
+        let a = if middle { (a.0 * 2.0 - b.0, a.1 * 2.0 - b.1) } else { a };
         let (x, y) = (a.0.min(b.0).round(), a.1.min(b.1).round());
         let (w, h) = ((a.0.max(b.0).round() - x).max(1.0), (a.1.max(b.1).round() - y).max(1.0));
         match self.tool {
-            Tool::Ellipse | Tool::SelectEllipse => p.ellipse(x + w / 2.0, y + h / 2.0, w / 2.0, h / 2.0),
-            Tool::Rounded => p.round_rect(x, y, w, h, (w.min(h) / 4.0).min(24.0)),
-            Tool::Triangle => p.contours.push(vec![(x + w / 2.0, y), (x + w, y + h), (x, y + h)]),
-            _ => p.rect(x, y, w, h),
+            Tool::SelectEllipse => p.ellipse(x + w / 2.0, y + h / 2.0, w / 2.0, h / 2.0),
+            Tool::Select => p.rect(x, y, w, h),
+            _ => {
+                p = self.shape.outline(self.kind(), x, y, w, h);
+                if self.shape.angle % 360.0 != 0.0 {
+                    let (s, k) = self.shape.angle.to_radians().sin_cos();
+                    let (mx, my) = (x + w / 2.0, y + h / 2.0);
+                    for v in p.contours[0].iter_mut() {
+                        let (dx, dy) = (v.0 - mx, v.1 - my);
+                        *v = (mx + dx * k - dy * s, my + dx * s + dy * k);
+                    }
+                }
+            }
         }
         p
     }
@@ -1000,7 +1084,6 @@ impl App {
                 self.hold_view();
             }
             Drag::Stroke(s) => {
-                let p = if s.hard_edge { (p.0.floor() + 0.5, p.1.floor() + 0.5) } else { p };
                 let d = &mut self.docs[self.at];
                 s.to(d, p.0, p.1);
             }
@@ -1014,7 +1097,7 @@ impl App {
                     points.push(p);
                     Path { contours: vec![points.clone()] }
                 } else {
-                    self.shape(*from, p, shift && !*add)
+                    self.outline(*from, p, shift && !*add, false)
                 };
                 let d = &mut self.docs[self.at];
                 let new = paint::path_mask(&path, d.w, d.h);
@@ -1057,20 +1140,11 @@ impl App {
                 paint::gradient(&mut self.docs[self.at], before, kind, *from, p, a, b);
             }
             Drag::Shape { before, from, last, color, back } => {
-                let path = self.shape(*from, p, shift);
+                let path = self.outline(*from, p, shift, self.ui.control);
                 let line = self.tool == Tool::Line;
-                let size = self.size;
-                let filled = self.filled;
                 let d = &mut self.docs[self.at];
                 paint::restore(d, before, *last);
-                let mut area = Rect::empty();
-                if !line && filled > 0 {
-                    area = paint::lay_path(d, &path, if filled == 1 { *color } else { *back });
-                }
-                if line || filled != 1 {
-                    area = area.union(&paint::lay_path(d, &path.stroke(size, !line), *color));
-                }
-                *last = area;
+                *last = self.shape.draw(d, before, &path, line, *color, *back);
             }
             Drag::None => {}
         }
@@ -1080,9 +1154,11 @@ impl App {
     fn drop_drag(&mut self) {
         let drag = std::mem::replace(&mut self.drag, Drag::None);
         let tool = self.tool;
+        let name = if tool == Tool::Line { "Line" } else { crate::shapes::KINDS[self.kind()] };
         let d = &mut self.docs[self.at];
         match drag {
-            Drag::Stroke(s) => {
+            Drag::Stroke(mut s) => {
+                s.end(d);
                 let name = match tool {
                     Tool::Eraser => "Eraser",
                     Tool::Pencil => "Pencil",
@@ -1111,7 +1187,7 @@ impl App {
                     d.save_pixels("Gradient", &before, r);
                 }
             }
-            Drag::Shape { before, last, .. } => d.save_pixels("Shape", &before, last),
+            Drag::Shape { before, last, .. } => d.save_pixels(name, &before, last),
             _ => {}
         }
     }
@@ -1245,6 +1321,7 @@ impl App {
             window::BACKSPACE => return self.run_command(Cmd::FillSelection),
             window::ESCAPE => return self.run_command(Cmd::Deselect),
             0xffc1 => return self.run_command(Cmd::Rename),
+            0xffc2 => return self.run_command(Cmd::Panel),
             _ => {}
         }
         // Repeated presses go round the tools that share a letter.
@@ -1262,7 +1339,7 @@ impl App {
             'l' => &[Tool::Clone],
             'k' => &[Tool::Picker],
             't' => &[Tool::Text],
-            'o' => &[Tool::Line, Tool::Rectangle, Tool::Rounded, Tool::Ellipse, Tool::Triangle],
+            'o' => &[Tool::Line, Tool::Rectangle, Tool::Ellipse, Tool::Triangle, Tool::Shape],
             _ => &[],
         };
         if !group.is_empty() {
@@ -1274,8 +1351,13 @@ impl App {
         }
         match ch {
             'x' => std::mem::swap(&mut self.primary, &mut self.secondary),
-            '[' => self.size = (self.size - (self.size / 10.0).max(1.0)).max(1.0).round(),
-            ']' => self.size = (self.size + (self.size / 10.0).max(1.0)).min(500.0).round(),
+            '[' | ']' => {
+                let max = self.max_size();
+                if let Some(s) = self.size() {
+                    let by = (*s / 10.0).max(1.0);
+                    *s = (*s + if ch == ']' { by } else { -by }).max(1.0).min(max).round();
+                }
+            }
             ' ' => self.space = true,
             _ => {}
         }
@@ -1463,7 +1545,7 @@ impl App {
             if self.look || last_look.elapsed().as_millis() > 1900 {
                 self.look = false;
                 last_look = Instant::now();
-                if self.settings.read_system() {
+                if self.looks.read() {
                     self.retheme();
                     full = true;
                 }
@@ -1496,6 +1578,7 @@ impl App {
                 again = true;
             }
         }
+        self.save_tools();
         Ok(())
     }
 }
@@ -1531,7 +1614,7 @@ impl App {
 
         for size in [12.0f32, 200.0] {
             self.tool = Tool::Brush;
-            self.size = size;
+            self.brush = Brush { size, ..PLAIN };
             let v = self.view;
             let at = |k: i32| {
                 let a = k as f32 * 0.09;

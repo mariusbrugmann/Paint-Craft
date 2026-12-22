@@ -3,7 +3,7 @@
 
 use crate::effects::{Input, Kind, Param};
 use crate::factory::Filter;
-use crate::paint::Tip;
+use crate::brush::Tip;
 use crate::resources::{Curves, Lut, Palette};
 use std::io::{Read, Write};
 

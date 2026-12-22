@@ -1,187 +1,8 @@
-//! What the tools do to pixels: strokes, fills, gradients, shapes and selections.
+//! What the tools do to pixels: fills, gradients, shapes and selections. Strokes are in `brush.rs`.
 
 use crate::doc::Doc;
-use crate::raster::{alpha, blue, div255, green, mix, over, rasterize, red, with_alpha, Path, Rect};
+use crate::raster::{alpha, argb, blue, div255, green, mix, over, rasterize, red, Mask, Path, Rect};
 use std::rc::Rc;
-
-/// A brush's tip, from a file. A round brush has none.
-#[derive(Clone)]
-pub struct Tip {
-    pub name: String,
-    pub w: i32,
-    pub h: i32,
-    pub cover: Rc<Vec<u8>>,
-    /// The distance between dabs, in percent of the size.
-    pub spacing: f32,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Ink {
-    Color(u32),
-    Erase,
-    /// Copies from this far away.
-    Clone(i32, i32),
-}
-
-/// A stroke in progress. Its coverage is gathered in one mask and laid over the pixels from before,
-/// so a stroke that crosses itself stays even.
-pub struct Stroke {
-    pub before: Rc<Vec<u32>>,
-    mask: Vec<u8>,
-    pub area: Rect,
-    last: (f32, f32),
-    left: f32,
-    pub size: f32,
-    pub hardness: f32,
-    pub hard_edge: bool,
-    pub ink: Ink,
-    pub tip: Option<Tip>,
-}
-
-impl Stroke {
-    pub fn new(doc: &Doc, size: f32, hardness: f32, hard_edge: bool, ink: Ink, tip: Option<Tip>, x: f32, y: f32) -> Stroke {
-        Stroke {
-            before: doc.layers[doc.active].px.clone(),
-            mask: vec![0; doc.w as usize * doc.h as usize],
-            area: Rect::empty(),
-            last: (x, y),
-            left: 0.0,
-            size: if size >= 1.0 { size } else { 1.0 },
-            hardness,
-            hard_edge,
-            ink,
-            tip,
-        }
-    }
-
-    pub fn to(&mut self, doc: &mut Doc, x: f32, y: f32) {
-        let (ax, ay) = self.last;
-        self.last = (x, y);
-        let r = self.size / 2.0;
-        let reach = r + 2.0;
-        let hit = Rect::new(
-            (ax.min(x) - reach).floor() as i32,
-            (ay.min(y) - reach).floor() as i32,
-            ((ax - x).abs() + reach * 2.0) as i32 + 3,
-            ((ay - y).abs() + reach * 2.0) as i32 + 3,
-        )
-        .intersect(&doc.bounds());
-        if self.tip.is_some() {
-            self.dabs(doc, ax, ay, x, y);
-        } else {
-            self.capsule(doc.w, hit, ax, ay, x, y);
-        }
-        if !hit.is_empty() {
-            self.area = self.area.union(&hit);
-            self.lay(doc, hit);
-        }
-    }
-
-    /// A round brush covers all that is within its radius of the line just drawn.
-    fn capsule(&mut self, w: i32, hit: Rect, ax: f32, ay: f32, bx: f32, by: f32) {
-        let r = self.size / 2.0;
-        let (dx, dy) = (bx - ax, by - ay);
-        let len2 = dx * dx + dy * dy;
-        let inner = r * self.hardness;
-        let soft = (r - inner).max(1.0);
-        for y in hit.y..hit.bottom() {
-            let py = y as f32 + 0.5 - ay;
-            for x in hit.x..hit.right() {
-                let px = x as f32 + 0.5 - ax;
-                let t = if len2 > 0.0 { ((px * dx + py * dy) / len2).max(0.0).min(1.0) } else { 0.0 };
-                let (ex, ey) = (px - dx * t, py - dy * t);
-                let d2 = ex * ex + ey * ey;
-                if d2 > (r + 1.0) * (r + 1.0) {
-                    continue;
-                }
-                let d = d2.sqrt();
-                let c = if self.hard_edge {
-                    if d <= r.max(0.71) { 1.0 } else { 0.0 }
-                } else if self.hardness > 0.98 {
-                    (r + 0.5 - d).max(0.0).min(1.0)
-                } else {
-                    let v = ((r + 0.5 - d) / (soft + 0.5)).max(0.0).min(1.0);
-                    v * v * (3.0 - 2.0 * v)
-                };
-                let c = (c * 255.0) as u8;
-                let i = (y * w + x) as usize;
-                if c > self.mask[i] {
-                    self.mask[i] = c;
-                }
-            }
-        }
-    }
-
-    fn dabs(&mut self, doc: &Doc, ax: f32, ay: f32, bx: f32, by: f32) {
-        let tip = match &self.tip {
-            Some(t) => t.clone(),
-            None => return,
-        };
-        let len = ((bx - ax) * (bx - ax) + (by - ay) * (by - ay)).sqrt();
-        let step = (self.size * tip.spacing / 100.0).max(1.0);
-        let mut at = self.left;
-        let scale = self.size / tip.w.max(tip.h) as f32;
-        let (tw, th) = (tip.w as f32 * scale, tip.h as f32 * scale);
-        while at <= len {
-            let t = if len > 0.0 { at / len } else { 0.0 };
-            let (cx, cy) = (ax + (bx - ax) * t - tw / 2.0, ay + (by - ay) * t - th / 2.0);
-            let r = Rect::new(cx.floor() as i32, cy.floor() as i32, tw as i32 + 2, th as i32 + 2).intersect(&doc.bounds());
-            for y in r.y..r.bottom() {
-                for x in r.x..r.right() {
-                    // Averages the part of the tip under this pixel.
-                    let x0 = ((x as f32 - cx) / scale).max(0.0) as i32;
-                    let y0 = ((y as f32 - cy) / scale).max(0.0) as i32;
-                    let x1 = (((x as f32 + 1.0 - cx) / scale).ceil() as i32).min(tip.w).min(x0 + 8);
-                    let y1 = (((y as f32 + 1.0 - cy) / scale).ceil() as i32).min(tip.h).min(y0 + 8);
-                    if x1 <= x0 || y1 <= y0 {
-                        continue;
-                    }
-                    let mut sum = 0u32;
-                    for v in y0..y1 {
-                        for u in x0..x1 {
-                            sum += tip.cover[(v * tip.w + u) as usize] as u32;
-                        }
-                    }
-                    let c = sum / ((x1 - x0) * (y1 - y0)) as u32;
-                    let i = (y * doc.w + x) as usize;
-                    let m = self.mask[i] as u32;
-                    self.mask[i] = (m + div255((255 - m) * c)) as u8;
-                }
-            }
-            at += step;
-        }
-        self.left = at - len;
-    }
-
-    fn lay(&self, doc: &mut Doc, r: Rect) {
-        let w = doc.w;
-        let h = doc.h;
-        let selection = doc.selection.clone();
-        let px = doc.layers[doc.active].edit();
-        for y in r.y..r.bottom() {
-            for x in r.x..r.right() {
-                let i = (y * w + x) as usize;
-                let mut m = self.mask[i] as u32;
-                if m == 0 {
-                    continue;
-                }
-                if let Some(s) = &selection {
-                    m = div255(m * s.mask[i] as u32);
-                }
-                let old = self.before[i];
-                px[i] = match self.ink {
-                    Ink::Color(c) => over(old, c, m),
-                    Ink::Erase => with_alpha(old, div255(alpha(old) * (255 - m))),
-                    Ink::Clone(dx, dy) => {
-                        let (sx, sy) = (x + dx, y + dy);
-                        if sx < 0 || sy < 0 || sx >= w || sy >= h { old } else { over(old, self.before[(sy * w + sx) as usize], m) }
-                    }
-                };
-            }
-        }
-        doc.touch(r);
-    }
-}
 
 fn near(a: u32, b: u32, tolerance: u32) -> bool {
     if alpha(a) == 0 && alpha(b) == 0 {
@@ -287,9 +108,13 @@ pub fn lay_mask(doc: &mut Doc, before: &Rc<Vec<u32>>, mask: &[u8], area: Rect, c
     doc.touch(r);
 }
 
-/// Draws a path over `before`, without a mask as large as the picture.
+/// Draws a path over what is there, without a mask as large as the picture.
 pub fn lay_path(doc: &mut Doc, path: &Path, color: u32) -> Rect {
     let m = rasterize(path, &doc.bounds());
+    lay_cover(doc, &m, color)
+}
+
+pub fn lay_cover(doc: &mut Doc, m: &Mask, color: u32) -> Rect {
     let r = m.rect;
     let w = doc.w;
     let selection = doc.selection.clone();
@@ -306,6 +131,27 @@ pub fn lay_path(doc: &mut Doc, path: &Path, color: u32) -> Rect {
     }
     doc.touch(r);
     r
+}
+
+/// Takes back a part of what changed in `area`, so that `opacity` of 255 of it stays.
+pub fn fade(doc: &mut Doc, before: &Rc<Vec<u32>>, area: Rect, opacity: u32) {
+    let r = area.intersect(&doc.bounds());
+    let w = doc.w;
+    let px = doc.layers[doc.active].edit();
+    for y in r.y..r.bottom() {
+        for x in r.x..r.right() {
+            let i = (y * w + x) as usize;
+            let (a, b) = (before[i], px[i]);
+            if a != b {
+                // Weighed by alpha, so that clear pixels don't add their colour.
+                let (p, q) = (alpha(a) * (255 - opacity), alpha(b) * opacity);
+                let all = p + q;
+                let ch = |c: u32, d: u32| if all == 0 { 0 } else { (c * p + d * q + all / 2) / all };
+                px[i] = argb(div255(all), ch(red(a), red(b)), ch(green(a), green(b)), ch(blue(a), blue(b)));
+            }
+        }
+    }
+    doc.touch(r);
 }
 
 /// Puts back a part of the active layer.

@@ -66,9 +66,9 @@ All of the language's operators, variables and functions work, among them `src`,
 ## From the command line
 
 ```bash
-build/paintcraft --list-plugins
+target/release/paintcraft --list-plugins
 ```
 
 ```bash
-build/paintcraft --apply "Golden Hour" photo.jpg out.png
+target/release/paintcraft --apply "Golden Hour" photo.jpg out.png
 ```

@@ -12,16 +12,6 @@ pub const LOGO_ACCENTS: [(&str, u32); 6] = [
     ("steel", 0xff68768a),
 ];
 
-/// The palette in Windows' Settings > Personalisation > Colours.
-pub const WINDOWS_ACCENTS: [u32; 48] = [
-    0xffffb900, 0xffff8c00, 0xfff7630c, 0xffca5010, 0xffda3b01, 0xffef6950, 0xffd13438, 0xffff4343,
-    0xffe74856, 0xffe81123, 0xffea005e, 0xffc30052, 0xffe3008c, 0xffbf0077, 0xffc239b3, 0xff9a0089,
-    0xff0078d4, 0xff0063b1, 0xff8e8cd8, 0xff6b69d6, 0xff8764b8, 0xff744da9, 0xffb146c2, 0xff881798,
-    0xff0099bc, 0xff2d7d9a, 0xff00b7c3, 0xff038387, 0xff00b294, 0xff018574, 0xff00cc6a, 0xff10893e,
-    0xff7a7574, 0xff5d5a58, 0xff68768a, 0xff515c6b, 0xff567c73, 0xff486860, 0xff498205, 0xff107c10,
-    0xff767676, 0xff4c4a48, 0xff69797e, 0xff4a5459, 0xff647c64, 0xff525e54, 0xff847545, 0xff7e735f,
-];
-
 #[derive(Clone, Copy)]
 pub struct Theme {
     pub dark: bool,
@@ -48,9 +38,13 @@ pub fn luminance(c: u32) -> u32 {
 }
 
 impl Theme {
-    pub fn new(dark: bool, accent: u32) -> Theme {
+    /// `shades` are the accent as Windows' own controls show it: on dark, and on light.
+    pub fn new(dark: bool, accent: u32, shades: Option<(u32, u32)>) -> Theme {
         let accent = accent | 0xff00_0000;
-        let fill = if dark { mix(accent, 0xffffffff, 72) } else { mix(accent, 0xff000000, 30) };
+        let fill = match shades {
+            Some(s) => if dark { s.0 } else { s.1 },
+            None => if dark { mix(accent, 0xffffffff, 72) } else { mix(accent, 0xff000000, 30) },
+        };
         let on_fill = if luminance(fill) > 135 { 0xff000000 } else { 0xffffffff };
         if dark {
             Theme {
@@ -109,13 +103,12 @@ pub fn parse_hex(text: &str) -> Option<u32> {
     }
 }
 
-/// Where the theme comes from. `None` means "follow Windows".
-#[derive(Clone)]
-pub struct Settings {
-    pub dark: Option<bool>,
-    pub accent: Option<u32>,
-    pub system_dark: bool,
-    pub system_accent: u32,
+/// How the system looks now. The app has no colours of its own to choose: Windows decides.
+#[derive(Clone, PartialEq)]
+pub struct Look {
+    pub dark: bool,
+    pub accent: u32,
+    pub shades: Option<(u32, u32)>,
 }
 
 pub fn config_dir() -> String {
@@ -125,65 +118,34 @@ pub fn config_dir() -> String {
     crate::system::config_dir()
 }
 
-impl Settings {
-    pub fn load() -> Settings {
-        let mut s = Settings { dark: None, accent: None, system_dark: true, system_accent: LOGO_ACCENTS[0].1 };
-        s.read_system();
-        if let Ok(text) = std::fs::read_to_string(format!("{}/settings", config_dir())) {
-            for line in text.lines() {
-                if let Some((k, v)) = line.split_once('=') {
-                    match k.trim() {
-                        "theme" => s.dark = mode(v),
-                        "accent" => s.accent = parse_hex(v),
-                        _ => {}
-                    }
-                }
-            }
-        }
+impl Look {
+    pub fn load() -> Look {
+        let mut s = Look { dark: true, accent: LOGO_ACCENTS[0].1, shades: None };
+        s.read();
         s
     }
-    /// The launcher keeps this file in step with Windows' registry. Returns whether it changed.
-    pub fn read_system(&mut self) -> bool {
-        let was = (self.system_dark, self.system_accent);
+    /// Asks the system again. Returns whether anything changed.
+    /// On Linux the launcher keeps a file in step with the desktop, or with Windows around WSL.
+    pub fn read(&mut self) -> bool {
+        let was = self.clone();
         if let Ok(text) = std::fs::read_to_string(format!("{}/system-theme", config_dir())) {
             for line in text.lines() {
-                if let Some((k, v)) = line.split_once('=') {
-                    match k.trim() {
-                        "theme" => self.system_dark = mode(v).unwrap_or(self.system_dark),
-                        "accent" => self.system_accent = parse_hex(v).unwrap_or(self.system_accent),
-                        _ => {}
-                    }
+                match line.split_once('=') {
+                    Some(("theme", "dark")) => self.dark = true,
+                    Some(("theme", "light")) => self.dark = false,
+                    Some(("accent", v)) => self.accent = parse_hex(v).unwrap_or(self.accent),
+                    _ => {}
                 }
             }
         }
-        if let Some((dark, accent)) = crate::system::theme() {
-            self.system_dark = dark;
-            self.system_accent = accent.unwrap_or(self.system_accent);
+        if let Some(l) = crate::system::theme() {
+            self.dark = l.dark;
+            self.accent = l.accent;
+            self.shades = l.shades;
         }
-        was.0 != self.system_dark || was.1 != self.system_accent
-    }
-    pub fn save(&self) {
-        let theme = match self.dark {
-            Some(true) => "dark",
-            Some(false) => "light",
-            None => "system",
-        };
-        let accent = match self.accent {
-            Some(c) => format!("{:06x}", c & 0xffffff),
-            None => String::from("system"),
-        };
-        let _ = std::fs::create_dir_all(config_dir());
-        let _ = std::fs::write(format!("{}/settings", config_dir()), format!("theme={}\naccent={}\n", theme, accent));
+        was != *self
     }
     pub fn theme(&self) -> Theme {
-        Theme::new(self.dark.unwrap_or(self.system_dark), self.accent.unwrap_or(self.system_accent))
-    }
-}
-
-pub fn mode(text: &str) -> Option<bool> {
-    match text.trim() {
-        "dark" => Some(true),
-        "light" => Some(false),
-        _ => None,
+        Theme::new(self.dark, self.accent, self.shades)
     }
 }

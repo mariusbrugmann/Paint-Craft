@@ -1,6 +1,10 @@
-//! Paint-Craft, a layered image editor in Rattle.
+//! Paint-Craft, a layered image editor.
+
+// No console window beside the app on Windows.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
+mod brush;
 mod deflate;
 mod doc;
 mod effects;
@@ -12,11 +16,13 @@ mod jpeg;
 mod logo;
 mod ora;
 mod paint;
+mod panels;
 mod par;
 mod plugins;
 mod raster;
 mod resources;
 mod selftest;
+mod shapes;
 mod system;
 mod theme;
 mod ui;
@@ -27,12 +33,10 @@ mod window;
 #[cfg(not(windows))]
 mod x11;
 
-const HELP: &str = "Paint-Craft 0.2, a layered image editor in Rattle
+const HELP: &str = concat!("Paint-Craft ", env!("CARGO_PKG_VERSION"), ", a layered image editor
 
 Usage: paintcraft [OPTION].. [PICTURE]..
 
-  --theme dark|light       Use this mode, and don't follow Windows
-  --accent RRGGBB          Use this accent colour
   --size WIDTHxHEIGHT      The window's size at the start
   --scale PERCENT          Draw the interface at 100 to 400 percent, whatever the screen's scale is
   --export-logos FOLDER    Write the logo in each accent and mode, and exit
@@ -41,7 +45,7 @@ Usage: paintcraft [OPTION].. [PICTURE]..
   --self-test              Check the codecs, painting and plugins, and exit
   --bench                  Time frames, strokes and effects in a window, and exit
   --help                   Show this
-";
+");
 
 fn export_logos(dir: &str) -> Result<(), String> {
     let write = |name: String, d: &[u8]| std::fs::write(format!("{}/{}", dir, name), d).map_err(|e| format!("{}: {}", name, e));
@@ -105,7 +109,6 @@ fn apply(name: &str, from: &str, to: &str) -> Result<(), String> {
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let mut settings = theme::Settings::load();
     let mut files = Vec::new();
     let (mut w, mut h) = (1360, 860);
     let mut bench = false;
@@ -141,14 +144,6 @@ fn run() -> Result<(), String> {
                 return Ok(());
             }
             "--bench" => bench = true,
-            "--theme" => {
-                settings.dark = theme::mode(next(1)?);
-                k += 1;
-            }
-            "--accent" => {
-                settings.accent = Some(theme::parse_hex(next(1)?).ok_or(String::from("--accent needs a colour such as 0078D4."))?);
-                k += 1;
-            }
             "--scale" => {
                 scale = Some(next(1)?.trim_end_matches('%').parse::<f32>().ok().filter(|n| *n >= 100.0 && *n <= 400.0).ok_or(String::from("--scale needs a percentage from 100 to 400."))? / 100.0);
                 k += 1;
@@ -170,7 +165,7 @@ fn run() -> Result<(), String> {
     }
     system::start_host(&plugins::folder());
     let win = window::Window::open("Paint-Craft", w, h, scale)?;
-    let mut app = app::App::new(settings, win.size.0, win.size.1, win.scale);
+    let mut app = app::App::new(theme::Look::load(), win.size.0, win.size.1, win.scale);
     app.win = Some(win);
     if bench {
         return app.bench();
